@@ -328,6 +328,7 @@ const CONFIG = {
   DEFAULT_LANG: 'ar',
   PHONE_LEN: 11,          // mobile = starts with 0, exactly 11 digits
   PW_MIN: 6,              // password min length (case-insensitive)
+  API_TIMEOUT_MS: 25000,  // give up on a hanging request (Apps Script cold start can take ~5-10s)
   API_URL: 'https://script.google.com/macros/s/AKfycbxiIeEyDoxNvH4elFwbXIAOogdb9GRT-CDFRm_JSMP2pL3pD9yivYgwK7N9GiGDgOz4yA/exec'             // Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
 };
 
@@ -362,7 +363,7 @@ const I18N = {
     fgReset:'تغيير كلمة المرور', fgDone:'تم تغيير كلمة المرور، أهلًا', fgNoWa:'رقم الواتساب لسه ما اتحددش، كلمي الأدمن',
     waMsg:'أهلًا، أنا صاحبة الرقم {p} ونسيت كلمة المرور في Moonz. ممكن كود إعادة تعيين؟',
     mcTitle:'غيّري كلمة المرور', mcMsg:'ده أول دخول بكلمة مرور مبدئية. اختاري كلمة مرور جديدة عشان تكملي.', pwChanged:'تم تغيير كلمة المرور',
-    e_api_missing:'رابط السيرفر لسه ما اتضافش', e_network:'مفيش اتصال، حاولي تاني', e_server_error:'حصلت مشكلة، حاولي تاني',
+    e_api_missing:'رابط السيرفر لسه ما اتضافش', e_network:'مفيش اتصال، حاولي تاني', e_timeout:'السيرفر اتأخر، حاولي تاني', e_server_error:'حصلت مشكلة، حاولي تاني',
     e_name_invalid:'الاسم مش صالح', e_phone_invalid:'رقم الموبايل مش صالح', e_password_short:'كلمة المرور قصيرة',
     e_phone_taken:'رقم الموبايل مسجّل قبل كده', e_name_taken:'الاسم ده مستخدم، اختاري اسم تاني', e_missing_fields:'كمّلي البيانات',
     e_bad_credentials:'البيانات غلط', e_unauthorized:'سجّلي دخولك تاني', e_token_expired:'انتهت الجلسة، سجّلي دخولك تاني',
@@ -389,7 +390,7 @@ const I18N = {
     fgReset:'Change password', fgDone:'Password changed, welcome', fgNoWa:'WhatsApp number is not set yet, contact the admin',
     waMsg:'Hi, my number is {p} and I forgot my Moonz password. Can I get a reset code?',
     mcTitle:'Change your password', mcMsg:'This is your first login with a temporary password. Choose a new one to continue.', pwChanged:'Password changed',
-    e_api_missing:'Server URL is not set yet', e_network:'No connection, please try again', e_server_error:'Something went wrong, please try again',
+    e_api_missing:'Server URL is not set yet', e_network:'No connection, please try again', e_timeout:'Server took too long, please try again', e_server_error:'Something went wrong, please try again',
     e_name_invalid:'Invalid name', e_phone_invalid:'Invalid mobile number', e_password_short:'Password is too short',
     e_phone_taken:'This mobile number is already registered', e_name_taken:'This name is taken, choose another', e_missing_fields:'Please fill in all fields',
     e_bad_credentials:'Wrong details', e_unauthorized:'Please log in again', e_token_expired:'Session expired, please log in again',
@@ -562,11 +563,16 @@ async function api(action, data = {}, opts = {}){
   const s = session();
   const call = async () => {
     let res;
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), CONFIG.API_TIMEOUT_MS);
     try{
       // no custom headers -> simple request, no CORS preflight (Apps Script)
-      const r = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: s && s.token }, data)) });
+      const r = await fetch(CONFIG.API_URL, { method: 'POST', credentials: 'omit', signal: ctl.signal,
+        body: JSON.stringify(Object.assign({ action, token: s && s.token }, data)) });
       res = await r.json();
-    }catch(e){ throw { code: 'network' }; }
+    }catch(e){
+      console.error('[moonz api]', action, e);
+      throw { code: e && e.name === 'AbortError' ? 'timeout' : 'network', detail: String(e && (e.message || e)) };
+    }finally{ clearTimeout(to); }
     if(!res.ok) throw { code: res.error || 'server_error' };
     return res.data;
   };
@@ -576,7 +582,7 @@ async function api(action, data = {}, opts = {}){
     throw e;
   }
 }
-const errMsg = e => { const k = 'e_' + ((e && e.code) || 'server_error'); const m = t(k); return m === k ? t('e_server_error') : m; };
+const errMsg = e => { const k = 'e_' + ((e && e.code) || 'server_error'); const m = t(k); return (m === k ? t('e_server_error') : m) + (e && e.code === 'network' && e.detail ? ' (' + e.detail + ')' : ''); };
 
 function onAuth(d, msgKey){
   saveSession(d.token, d.user);
