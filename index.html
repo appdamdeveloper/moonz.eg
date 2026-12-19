@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moonz</title>
+<meta name="theme-color" content="#fff4f6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   MOONZ · index.html
+   UI rules copied from the ArabianSSS reference (shapes, sizes, motion);
+   only colours / fonts / gradients are Moonz's.
+   1 tokens  2 base  3 header  3b drawer  3c bottom nav  3d components  4 splash  5 pages
+   ===================================================== */
+
+/* ---------- 1. Design tokens (--g / --g2 = accent pair, same roles as the reference) ---------- */
+:root{
+  --rose:#f28fae; --gold:#c9a063; --gold2:#ecd29c;
+  --g:#ee86a8; --g2:#e9c486;
+  --bg:#fdeef3; --bg1:#fff3f6; --bg2:#fff9ef;
+  --card:#ffffff; --tx:#4b2c3b; --mut:#a07c8b; --bd:#f3d9e1;
+  --acc:linear-gradient(135deg,var(--g),var(--g2));
+  --sh:0 8px 30px rgba(158,76,110,.16);
+  --h:60px;
+}
+[data-theme=dark]{
+  --rose:#e98bb1; --gold:#e8cb92; --gold2:#c9a063;
+  --g:#e98bb1; --g2:#c9a063;
+  --bg:#1b1124; --bg1:#150d1c; --bg2:#26152f;
+  --card:#2a1b36; --tx:#fdeff4; --mut:#b79aa9; --bd:#3d2a4a;
+  --sh:0 10px 34px rgba(0,0,0,.6);
+}
+
+/* ---------- 2. Base ---------- */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  min-height:100dvh;color:var(--tx);transition:background .3s,color .3s;
+  font-family:'Baloo Bhaijaan 2','Fredoka',system-ui,sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;
+}
+[lang=en] body{font-family:'Fredoka','Baloo Bhaijaan 2',system-ui,sans-serif}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+/* Theme intro: smooth colour change on every element */
+html.th-anim,html.th-anim *,html.th-anim *::before,html.th-anim *::after{
+  transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease,stroke .5s ease,box-shadow .5s ease,transform .5s ease!important}
+
+/* ---------- 3. Header (never mirrors: back/logo left, tools right, in both languages) ---------- */
+#bar{
+  position:fixed;inset:0 0 auto 0;z-index:20;direction:ltr;
+  height:calc(var(--h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;
+  display:flex;align-items:center;justify-content:space-between;
+  background:color-mix(in srgb,var(--bg1) 85%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);
+}
+#logo{
+  position:absolute;top:calc(50% + env(safe-area-inset-top)/2);left:14px;right:auto;transform:translateY(-50%);
+  display:flex;align-items:center;text-decoration:none;
+  transition:left .55s ease-in-out,transform .55s ease-in-out;
+}
+#logo svg{height:30px;width:auto;display:block}
+body.inner #logo{left:50%;transform:translate(-50%,-50%)}
+#tools{display:flex;align-items:center;gap:8px;z-index:2;margin-inline-start:auto}
+.icon-btn{position:relative;min-width:40px;height:40px;border-radius:12px;display:inline-flex;gap:3px;justify-content:center;align-items:center;padding:0 8px}
+.icon-btn:hover{background:var(--card)}
+.icon-btn svg.i{width:22px;height:22px;color:var(--g)}
+#lang{width:62px;flex:none}
+#langTxt{min-width:22px;text-align:center;font-weight:700;font-size:.85rem}
+#back{opacity:0;pointer-events:none;transition:opacity .4s ease-in-out;z-index:2}
+body.inner #back{opacity:1;pointer-events:auto}
+.toggle{width:46px;height:26px;border-radius:20px;background:var(--bd);position:relative;transition:background .3s;flex:none}
+.toggle i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  box-shadow:0 1px 4px #0005;transition:transform .3s}
+.toggle i svg{width:12px;height:12px;fill:none;stroke:var(--g);stroke-width:2;stroke-linecap:round}
+.toggle .moon{display:none}[data-theme=dark] .toggle .moon{display:block}[data-theme=dark] .toggle .sun{display:none}
+[data-theme=dark] .toggle{background:var(--acc)}
+[data-theme=dark] .toggle i{transform:translateX(20px)}
+/* burger -> X */
+.burger{flex-direction:column;gap:5px!important;width:42px;padding:0!important}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--tx);transition:transform .35s cubic-bezier(.6,-.4,.3,1.4),opacity .2s,width .3s}
+.burger span:nth-child(2){width:14px;margin-left:6px}
+.burger:hover span:nth-child(2){width:20px;margin-left:0}
+.burger.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.on span:nth-child(2){opacity:0;transform:scaleX(0)}
+.burger.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.burger.on{background:color-mix(in srgb,var(--g) 14%,transparent)}
+/* narrow phones: the centred logo on inner pages needs room, so the language button hides there */
+@media(max-width:480px){
+  #tools{gap:4px}#tools .icon-btn{min-width:36px;padding:0 4px}.toggle{width:42px}
+  [data-theme=dark] .toggle i{transform:translateX(16px)}
+  body.inner #lang{display:none}
+}
+
+/* ---------- 3b. Overlay + drawer (always slides in from the right, under the app bar) ---------- */
+#overlay{position:fixed;inset:0;background:#0007;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;animation:fade .25s}
+body.dopen #overlay{top:calc(var(--h) + env(safe-area-inset-top))}
+@keyframes fade{from{opacity:0}}
+#drawer{
+  position:fixed;z-index:40;top:calc(var(--h) + env(safe-area-inset-top));bottom:0;right:0;left:auto;
+  width:min(320px,86vw);background:var(--card);box-shadow:var(--sh);
+  padding:22px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto;border-radius:24px 0 0 24px;
+  animation:dIn2 .45s cubic-bezier(.2,.9,.25,1.08) both;transform-origin:100% 0;
+}
+@keyframes dIn2{from{transform:translateX(105%);opacity:.4}to{transform:none;opacity:1}}
+#drawer.out{animation:dOut .28s cubic-bezier(.5,0,.75,0) both}
+@keyframes dOut{to{transform:translateX(105%);opacity:.3}}
+.dh{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  margin:-8px -8px 12px;padding:14px 8px 18px;border-radius:18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g) 10%,transparent),color-mix(in srgb,var(--g) 4%,transparent) 55%,transparent)}
+#drawer .dh{animation:pop .45s .08s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.avatar{position:relative;border-radius:50%;background:var(--acc);color:#fff;display:inline-grid;place-items:center;font-weight:700;flex:none}
+.avatar.lg{width:96px;height:96px;font-size:1.8rem;border:3px solid var(--card);box-shadow:0 0 0 2px var(--g)}
+.avatar svg.i{width:40px;height:40px;stroke-width:1.6}
+.role{display:inline-block;padding:3px 12px;border-radius:20px;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);font-size:.8rem;font-weight:600}
+.tile{
+  display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border-radius:14px;
+  color:var(--tx);text-decoration:none;font-weight:600;text-align:start;
+  border:1px solid transparent;transition:background .2s,border-color .2s;
+}
+#drawer .tile{animation:tIn .38s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.12s + var(--i,0) * .045s)}
+@keyframes tIn{from{transform:translateX(40px);opacity:0}}
+.tile svg.i{color:var(--g)}
+.tile:hover,.tile.cur{background:var(--bg);border-color:var(--bd)}
+.tile.out{margin-top:10px;color:#e5484d}.tile.out svg.i{color:#e5484d}
+
+/* ---------- 3c. Bottom nav: floating glass bar, sliding pill, icon lift ---------- */
+#bnav{
+  position:fixed;z-index:25;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(420px,calc(100vw - 24px));height:64px;display:grid;grid-template-columns:repeat(3,1fr);direction:ltr;padding:6px;border-radius:22px;
+  background:color-mix(in srgb,var(--card) 78%,transparent);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid color-mix(in srgb,var(--bd) 80%,transparent);
+  box-shadow:0 12px 32px -10px #0007,inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent);
+  transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s;animation:bnIn .6s cubic-bezier(.3,1.3,.5,1) both;
+}
+@keyframes bnIn{from{transform:translate(-50%,120%);opacity:0}}
+body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.bpill{
+  position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:16px;background:var(--acc);
+  box-shadow:0 8px 20px -8px color-mix(in srgb,var(--g) 90%,transparent);
+  transform:translateX(calc(var(--k,1) * 100%));transition:transform .55s cubic-bezier(.35,1.45,.45,1),opacity .25s,width .3s;
+}
+#bnav[data-k="-1"] .bpill{opacity:0;transform:translateX(calc(var(--k,1) * 100%)) scale(.6)}
+#bnav a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--mut);text-decoration:none;font-size:.7rem;font-weight:600;border-radius:16px;transition:color .3s}
+#bnav a svg.i{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#bnav a span{transition:opacity .3s,transform .3s}
+#bnav a.on{color:#fff}#bnav a.on svg.i{transform:translateY(-1px) scale(1.08)}
+#bnav a:active svg.i{transform:scale(.85)}
+#bnav a.on.bump svg.i{animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bounce{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.18) rotate(3deg)}100%{transform:translateY(-1px) scale(1.08)}}
+
+/* ---------- 3d. Shared components: card, buttons, fields, loader, popup, toast ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 2px 12px #0000000d}
+.btn{width:100%;margin-top:18px;padding:13px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.6}
+.btn.sm{width:auto;margin:0;padding:6px 14px;font-size:.8rem}
+.btn.ghost{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.ghost:hover{background:var(--bd);filter:none}
+.btn.danger{background:#e5484d}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.field label{display:block;font-size:.8rem;color:var(--mut);margin:12px 0 5px}
+.inp{position:relative;display:flex;align-items:center}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;outline:0;transition:border .2s}
+.field input:focus{border-color:var(--g)}
+.field.bad input{border-color:#e5484d}
+.field .inp:has(.eye) input{padding-inline-end:46px}
+.eye{position:absolute;inset-inline-end:6px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--g)}
+.eye:active{transform:scale(.85)}
+.ferr{display:block;color:#e5484d;font-size:.8rem;margin-top:4px;min-height:1em}
+[dir=rtl] .field input[data-phone]{text-align:right;direction:ltr}
+
+/* Loader: wordmark only, blurred page behind, no container */
+#loader{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--bg1) 35%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fade .2s}
+#loader svg{width:min(52vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gold) 40%,transparent))}
+#loader .ghost{opacity:.2}
+#loader .trace{stroke-dasharray:1 2;animation:trace 1.9s ease-in-out infinite}
+@keyframes trace{from{stroke-dashoffset:1.05}50%{stroke-dashoffset:0}to{stroke-dashoffset:-1.05}}
+@media(prefers-reduced-motion:reduce){#loader .trace{animation:none;stroke-dasharray:none}}
+
+/* Popup: reference shape (22px radius, 28px padding, round tinted icon) + bounce entrance */
+.mback{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#0007;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fade .25s}
+.mback.closing{animation:fadeOut .2s forwards}
+@keyframes fadeOut{to{opacity:0}}
+.modal{width:min(380px,100%);max-height:88dvh;overflow:auto;padding:28px;text-align:center;
+  background:var(--card);border:1px solid var(--bd);border-radius:22px;
+  box-shadow:0 24px 60px -18px #0008,0 2px 10px #0003;animation:bounceIn .55s cubic-bezier(.3,1.6,.5,1) both}
+.mback.closing .modal{animation:bounceOut .2s ease-in forwards}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.55) translateY(24px)}60%{opacity:1;transform:scale(1.06)}100%{transform:none}}
+@keyframes bounceOut{to{opacity:0;transform:scale(.85) translateY(10px)}}
+.modal .mic{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center;margin:0 auto 12px}
+.modal .mic.danger{background:color-mix(in srgb,#e5484d 16%,transparent);color:#e5484d}
+.modal .mic svg.i{width:28px;height:28px}
+.modal h3{font-size:1.2rem;margin-bottom:4px}.modal .mbody{color:var(--mut)}
+.modal .mact{display:flex;gap:10px}.modal .mact .btn{margin-top:14px;flex:1}
+
+/* Toasts */
+#toasts{position:fixed;z-index:95;inset-inline:0;top:calc(var(--h) + env(safe-area-inset-top) + 10px);
+  display:grid;gap:8px;justify-items:center;pointer-events:none;padding:0 14px}
+.toast{display:flex;align-items:center;gap:10px;max-width:min(420px,100%);padding:11px 16px;border-radius:14px;
+  background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;animation:bounceIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.toast.out{animation:bounceOut .22s ease-in forwards}
+.toast svg.i{width:20px;height:20px;flex:none}
+.toast.ok svg.i{color:#2fb37a}.toast.err svg.i{color:#e5484d}.toast.info svg.i{color:var(--g)}
+
+/* ---------- 4. Splash (2s, shine bottom-left -> top-right) ---------- */
+#splash{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+  background:radial-gradient(120% 90% at 50% 40%,#2c1736 0%,#120a18 70%);
+  animation:splashOut .3s ease forwards;animation-delay:1.7s;
+}
+#splash svg{width:min(72vw,380px);height:auto;overflow:visible;animation:logoIn .5s ease-out both}
+@keyframes logoIn{from{opacity:0;transform:scale(.94)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash .shine{display:none}#splash svg{animation:none}}
+
+/* ---------- 5. Pages ---------- */
+main{padding:calc(var(--h) + env(safe-area-inset-top) + 20px) 16px calc(100px + env(safe-area-inset-bottom));max-width:1100px;margin:auto}
+.page{animation:pin .35s ease-in-out}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}}
+.empty{text-align:center;display:grid;gap:8px;justify-items:center;padding:28px;color:var(--mut)}
+.empty .eic{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center}
+.empty .eic svg.i{width:28px;height:28px}
+.empty h2{font-size:1.2rem;color:var(--tx)}
+.hero{text-align:center;display:grid;gap:10px;justify-items:center}
+.hero h1{font-size:1.7rem;font-weight:700;line-height:1.25;background:var(--acc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut)}
+.dots{display:flex;gap:8px;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:bob 1.6s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.auth h2{font-size:1.25rem}.auth .sub{color:var(--mut);font-size:.85rem;margin-top:4px}.auth+.auth{margin-top:16px}
+.alinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;font-size:.85rem}.alinks a{color:var(--g);font-weight:700}
+@media(prefers-reduced-motion:reduce){#drawer,#drawer .dh,#drawer .tile,.page,.dots i,#bnav,.bpill,#bnav a svg{animation:none!important;transition:none!important}}
+@media(min-width:768px){:root{--h:68px}#logo svg{height:34px}main{padding-inline:28px}}
+</style>
+</head>
+<body>
+
+<!-- Shared SVG defs: Moonz line-art wordmark + gradients -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9a063"/><stop offset=".5" stop-color="#f3e1b5"/><stop offset="1" stop-color="#c9a063"/>
+    </linearGradient>
+    <symbol id="wordmark" viewBox="0 0 250 80">
+      <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path id="wm-m" pathLength="1" d="M6 72V8l28 42L62 8v64"/>
+        <circle id="wm-o1" pathLength="1" cx="88" cy="50" r="22"/>
+        <circle id="wm-o2" pathLength="1" cx="116" cy="50" r="22"/>
+        <path id="wm-n" pathLength="1" d="M152 72V46a16 16 0 0 1 32 0V72"/>
+        <path id="wm-z" pathLength="1" d="M196 32h40l-40 40h46"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Splash -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 250 80">
+    <defs>
+      <linearGradient id="shineG" gradientUnits="userSpaceOnUse" x1="-90" y1="110" x2="-40" y2="60">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate"
+          from="0 0" to="420 -420" begin="0.3s" dur="1.3s" fill="freeze"/>
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#wordmark"/>
+    </g>
+    <g class="shine" fill="none" stroke="url(#shineG)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#wordmark"/>
+    </g>
+  </svg>
+</div>
+
+<header id="bar">
+  <button id="back" class="icon-btn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <a id="logo" href="#/" aria-label="Moonz">
+    <svg viewBox="0 0 250 80" fill="none" stroke="url(#gold)"><use href="#wordmark"/></svg>
+  </a>
+  <div id="tools">
+    <button id="lang" class="icon-btn" type="button">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      <span id="langTxt">EN</span>
+    </button>
+    <button id="theme" class="toggle" type="button" role="switch" aria-checked="false">
+      <i>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </i>
+    </button>
+    <button id="menuBtn" class="icon-btn burger" type="button" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="view"></main>
+<nav id="bnav"></nav>
+<div id="overlay" hidden></div>
+<aside id="drawer" hidden></aside>
+
+<div id="loader" hidden aria-live="polite" aria-busy="true">
+  <svg viewBox="0 0 250 80" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <g class="ghost"><use href="#wordmark"/></g>
+    <g class="trace"><use href="#wordmark"/></g>
+  </svg>
+</div>
+<div id="modalHost"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =====================================================
+   MOONZ · app (Phase 1)
+   config · store · i18n · theme · splash/intro · boot
+   ===================================================== */
+const CONFIG = {
+  SPLASH_MS: 2000,        // splash length
+  INTRO_ONCE: true,       // theme intro (light > dark > light): true = first launch only, false = every launch
+  DEFAULT_LANG: 'ar',
+  PHONE_LEN: 11,          // mobile = starts with 0, exactly 11 digits
+  PW_MIN: 6,              // password min length (case-insensitive)
+  API_URL: 'https://script.google.com/macros/s/AKfycbxiIeEyDoxNvH4elFwbXIAOogdb9GRT-CDFRm_JSMP2pL3pD9yivYgwK7N9GiGDgOz4yA/exec'             // Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
+};
+
+/* ---------- store (safe localStorage) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('moonz.' + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('moonz.' + k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+
+/* ---------- i18n ---------- */
+const I18N = {
+  ar: {
+    langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
+    welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
+    navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
+    dHome:'الرئيسية', dFavs:'المفضلة', dHub:'لوحة الأدمن', dAccount:'حسابي', dPrivacy:'سياسة الخصوصية',
+    dInquiry:'إرسال استفسار', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
+    guest:'زائرة', roleAdmin:'أدمن', roleCustomer:'عميلة', roleGuest:'زائر',
+    emptyCart:'السلة فاضية. أضيفي منتجات تعجبك', emptyFavs:'مفيش مفضلات لسه. دوسي على القلب في أي منتج',
+    emptyOrders:'مفيش طلبات لسه', soonMsg:'الصفحة دي هتتجهز في مرحلة قادمة',
+    ok:'تمام', cancel:'إلغاء', confirm:'تأكيد', close:'إغلاق',
+    phoneLabel:'رقم الموبايل', pwLabel:'كلمة المرور', showPw:'إظهار كلمة المرور', hidePw:'إخفاء كلمة المرور',
+    errPhone:'رقم الموبايل لازم يبدأ بـ 0 ويكون 11 رقم', errPw:'كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل',
+    idLabel:'الاسم أو رقم الموبايل', nameLabel:'الاسم', errId:'اكتبي الاسم أو رقم الموبايل', errName:'الاسم لازم يكون حرفين على الأقل',
+    lgSub:'سجّلي دخولك بالاسم أو رقم الموبايل', forgotLink:'نسيتي كلمة المرور؟', noAcc:'ليكي حساب جديد؟ سجّلي',
+    rgTitle:'حساب جديد', rgSub:'رقم الموبايل هو الـ ID بتاعك', rgBtn:'إنشاء الحساب', haveAcc:'عندك حساب؟ سجّلي دخول',
+    welcomeBack:'أهلًا بيكي', welcomeNew:'تم إنشاء حسابك، أهلًا', 
+    fgTitle:'نسيتي كلمة المرور؟', fgSub:'اكتبي رقمك وابعتي طلب الكود للأدمن على واتساب', fgReq:'اطلبي كود على واتساب',
+    fgHave:'عندي كود', codeLabel:'كود إعادة التعيين', errCode:'الكود 8 أرقام', newPw:'كلمة المرور الجديدة', oldPw:'كلمة المرور الحالية',
+    fgReset:'تغيير كلمة المرور', fgDone:'تم تغيير كلمة المرور، أهلًا', fgNoWa:'رقم الواتساب لسه ما اتحددش، كلمي الأدمن',
+    waMsg:'أهلًا، أنا صاحبة الرقم {p} ونسيت كلمة المرور في Moonz. ممكن كود إعادة تعيين؟',
+    mcTitle:'غيّري كلمة المرور', mcMsg:'ده أول دخول بكلمة مرور مبدئية. اختاري كلمة مرور جديدة عشان تكملي.', pwChanged:'تم تغيير كلمة المرور',
+    e_api_missing:'رابط السيرفر لسه ما اتضافش', e_network:'مفيش اتصال، حاولي تاني', e_server_error:'حصلت مشكلة، حاولي تاني',
+    e_name_invalid:'الاسم مش صالح', e_phone_invalid:'رقم الموبايل مش صالح', e_password_short:'كلمة المرور قصيرة',
+    e_phone_taken:'رقم الموبايل مسجّل قبل كده', e_name_taken:'الاسم ده مستخدم، اختاري اسم تاني', e_missing_fields:'كمّلي البيانات',
+    e_bad_credentials:'البيانات غلط', e_unauthorized:'سجّلي دخولك تاني', e_token_expired:'انتهت الجلسة، سجّلي دخولك تاني',
+    e_forbidden:'مش مسموح', e_bad_code:'الكود غلط أو منتهي', e_too_many_attempts:'محاولات كتير، جرّبي بعد ساعة', e_user_not_found:'الحساب مش موجود'
+  },
+  en: {
+    langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
+    welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
+    navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
+    dHome:'Home', dFavs:'Favorites', dHub:'Admin Hub', dAccount:'My account', dPrivacy:'Privacy policy',
+    dInquiry:'Send an inquiry', dLogin:'Log in', dLogout:'Log out',
+    guest:'Guest', roleAdmin:'Admin', roleCustomer:'Customer', roleGuest:'Visitor',
+    emptyCart:'Your cart is empty. Add something you love', emptyFavs:'No favorites yet. Tap the heart on any product',
+    emptyOrders:'No orders yet', soonMsg:'This page is coming in a later phase',
+    ok:'OK', cancel:'Cancel', confirm:'Confirm', close:'Close',
+    phoneLabel:'Mobile number', pwLabel:'Password', showPw:'Show password', hidePw:'Hide password',
+    errPhone:'Mobile must start with 0 and be 11 digits', errPw:'Password must be at least 6 characters',
+    idLabel:'Name or mobile number', nameLabel:'Name', errId:'Enter your name or mobile number', errName:'Name must be at least 2 characters',
+    lgSub:'Log in with your name or mobile number', forgotLink:'Forgot password?', noAcc:'New here? Create an account',
+    rgTitle:'Create account', rgSub:'Your mobile number is your ID', rgBtn:'Create account', haveAcc:'Have an account? Log in',
+    welcomeBack:'Welcome back', welcomeNew:'Account created, welcome',
+    fgTitle:'Forgot password?', fgSub:'Enter your number and send the admin a code request on WhatsApp', fgReq:'Request a code on WhatsApp',
+    fgHave:'I have a code', codeLabel:'Reset code', errCode:'The code is 8 digits', newPw:'New password', oldPw:'Current password',
+    fgReset:'Change password', fgDone:'Password changed, welcome', fgNoWa:'WhatsApp number is not set yet, contact the admin',
+    waMsg:'Hi, my number is {p} and I forgot my Moonz password. Can I get a reset code?',
+    mcTitle:'Change your password', mcMsg:'This is your first login with a temporary password. Choose a new one to continue.', pwChanged:'Password changed',
+    e_api_missing:'Server URL is not set yet', e_network:'No connection, please try again', e_server_error:'Something went wrong, please try again',
+    e_name_invalid:'Invalid name', e_phone_invalid:'Invalid mobile number', e_password_short:'Password is too short',
+    e_phone_taken:'This mobile number is already registered', e_name_taken:'This name is taken, choose another', e_missing_fields:'Please fill in all fields',
+    e_bad_credentials:'Wrong details', e_unauthorized:'Please log in again', e_token_expired:'Session expired, please log in again',
+    e_forbidden:'Not allowed', e_bad_code:'Wrong or expired code', e_too_many_attempts:'Too many attempts, try again in an hour', e_user_not_found:'Account not found'
+  }
+};
+let lang = store.get('lang', CONFIG.DEFAULT_LANG);
+const t = k => (I18N[lang] && I18N[lang][k]) || k;
+function applyLang(){
+  root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $('#langTxt').textContent = t('langBtn');
+  $('#lang').setAttribute('aria-label', t('langLabel'));
+  $('#theme').setAttribute('aria-label', t('themeLabel'));
+  $('#menuBtn').setAttribute('aria-label', t('menuLabel'));
+  $('#back').setAttribute('aria-label', t('backLabel'));
+}
+function setLang(l){ lang = l; store.set('lang', l); applyLang(); renderChrome(); render(); }
+
+/* ---------- theme ---------- */
+const THEME_COLOR = { light: '#fff4f6', dark: '#150d1c' };
+function setTheme(m, save = true){
+  root.dataset.theme = m;
+  $('#theme').setAttribute('aria-checked', m === 'dark');
+  document.querySelector('meta[name=theme-color]').content = THEME_COLOR[m];
+  if(save) store.set('theme', m);
+}
+
+/* Intro: light -> dark -> light so users discover both modes */
+function themeIntro(done){
+  root.classList.add('th-anim');
+  setTheme('light', false);
+  setTimeout(() => setTheme('dark', false), 800);
+  setTimeout(() => setTheme('light', false), 1800);
+  setTimeout(() => { root.classList.remove('th-anim'); store.set('introDone', true); done && done(); }, 2500);
+}
+
+/* ---------- icons ---------- */
+const ICONS = {
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
+  cart:'<path d="M3 4h2l2.4 11h9.2L19 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  hub:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H4"/>',
+  logout:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H8"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 5.2A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'
+};
+const ico = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+
+/* =====================================================
+   Shared components (Phase 3): Loader · Popup · Toast · Fields
+   ===================================================== */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Loader: use around anything that waits (network, DB, location). Counter-based so nested calls are safe. */
+const Loader = (() => {
+  let n = 0, timer = null;
+  const el = () => $('#loader');
+  return {
+    show(){ n++; if(n === 1){ timer = setTimeout(() => { el().hidden = false; }, 120); } },   // 120ms grace: no flash on instant calls
+    hide(){ n = Math.max(0, n - 1); if(n === 0){ clearTimeout(timer); el().hidden = true; } },
+    async wrap(p){ this.show(); try{ return await (typeof p === 'function' ? p() : p); } finally{ this.hide(); } }
+  };
+})();
+
+/* Popup: Popup.open({icon,title,html,actions:[{label,kind,onClick,keep}],dismissible}) -> {el,close}
+   Every dialog in the app must go through this (bounce animation lives here). */
+const Popup = (() => {
+  const stack = [];
+  function open(o){
+    const back = document.createElement('div'); back.className = 'mback';
+    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      ${o.icon ? `<div class="mic${o.danger ? ' danger' : ''}">${ico(o.icon)}</div>` : ''}
+      ${o.title ? `<h3>${o.title}</h3>` : ''}<div class="mbody">${o.html || ''}</div>
+      <div class="mact"></div></div>`;
+    const api = { el: back.firstElementChild, close };
+    (o.actions || []).forEach(a => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'btn' + (a.kind ? ' ' + a.kind : ''); b.textContent = a.label;
+      b.onclick = async () => { const r = a.onClick ? await a.onClick(api) : undefined; if(!a.keep && r !== false) close(); };
+      back.querySelector('.mact').appendChild(b);
+    });
+    if(!(o.actions || []).length) back.querySelector('.mact').remove();
+    if(o.dismissible !== false) back.addEventListener('mousedown', e => { if(e.target === back) close(); });
+    function close(){
+      const i = stack.indexOf(api); if(i < 0) return; stack.splice(i, 1);
+      back.classList.add('closing'); setTimeout(() => { back.remove(); o.onClose && o.onClose(); }, 200);
+    }
+    api.dismissible = o.dismissible !== false;
+    stack.push(api); $('#modalHost').appendChild(back);
+    return api;
+  }
+  const confirm = o => new Promise(res => open({
+    icon: o.danger ? 'trash' : 'alert', danger: o.danger, title: o.title, html: o.msg || '',
+    actions: [
+      { label: o.cancelLabel || t('cancel'), kind: 'ghost', onClick: () => res(false) },
+      { label: o.okLabel || t('confirm'), kind: o.danger ? 'danger' : '', onClick: () => res(true) }
+    ],
+    onClose: () => res(false)
+  }));
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && stack.length){ const top = stack[stack.length - 1]; if(top.dismissible) top.close(); }
+  });
+  return { open, confirm };
+})();
+
+/* Toast: toast('text','ok'|'err'|'info') */
+function toast(msg, type = 'ok'){
+  const el = document.createElement('div'); el.className = 'toast ' + type;
+  el.innerHTML = ico(type === 'ok' ? 'check' : type === 'err' ? 'alert' : 'info') + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 230); }, 2600);
+}
+
+/* Fields: HTML builders + validators. Phone: starts with 0, max 11 digits. Password: eye toggle, min length, case-insensitive. */
+const Fields = {
+  text:  (id, label, ph = '', extra = '') => `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" type="text" placeholder="${ph}" ${extra}></div><small class="ferr" data-for="${id}"></small></div>`,
+  phone: (id, label = t('phoneLabel')) => `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="${CONFIG.PHONE_LEN}" placeholder="01xxxxxxxxx" data-phone></div><small class="ferr" data-for="${id}"></small></div>`,
+  pw:    (id, label = t('pwLabel'), ac = 'current-password') => `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" type="password" autocomplete="${ac}" data-pw><button type="button" class="eye" data-eye="${id}" aria-label="${t('showPw')}">${ico('eye')}</button></div><small class="ferr" data-for="${id}"></small></div>`,
+  normPhone(v){
+    v = String(v).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776).replace(/\D/g, '');
+    if(v && v[0] !== '0') v = '0' + v;
+    return v.slice(0, CONFIG.PHONE_LEN);
+  },
+  phoneOk: v => v.length === CONFIG.PHONE_LEN && v[0] === '0',
+  normPw:  v => String(v).toLowerCase(),          // case is ignored everywhere (login + register)
+  pwOk:    v => String(v).length >= CONFIG.PW_MIN,
+  err(id, msg){
+    const i = document.getElementById(id); if(!i) return;
+    i.closest('.field').classList.toggle('bad', !!msg);
+    const e = document.querySelector(`.ferr[data-for="${id}"]`); if(e) e.textContent = msg || '';
+  }
+};
+document.addEventListener('input', e => {
+  const i = e.target;
+  if(i.matches && i.matches('[data-phone]')){ const v = Fields.normPhone(i.value); if(v !== i.value) i.value = v; }
+  if(i.matches && i.matches('[data-phone],[data-pw]')) Fields.err(i.id, '');
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-eye]'); if(!b) return;
+  const i = document.getElementById(b.dataset.eye), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.innerHTML = ico(show ? 'eyeoff' : 'eye'); b.setAttribute('aria-label', t(show ? 'hidePw' : 'showPw'));
+});
+
+/* =====================================================
+   Phase 4/5: session · api · auth pages (login / register / forgot)
+   ===================================================== */
+const session = () => store.get('session', null);
+const role = () => (session() && session().role) || 'guest';
+function saveSession(token, u){
+  store.set('session', { token, id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl || '', mustChange: !!u.mustChange });
+}
+function clearSession(){ store.set('session', null); }
+
+/* api(action, data, {silent}) -> data. Throws {code}. Wrapped by Loader unless silent. */
+async function api(action, data = {}, opts = {}){
+  if(!CONFIG.API_URL) throw { code: 'api_missing' };
+  const s = session();
+  const call = async () => {
+    let res;
+    try{
+      // no custom headers -> simple request, no CORS preflight (Apps Script)
+      const r = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: s && s.token }, data)) });
+      res = await r.json();
+    }catch(e){ throw { code: 'network' }; }
+    if(!res.ok) throw { code: res.error || 'server_error' };
+    return res.data;
+  };
+  try{ return await (opts.silent ? call() : Loader.wrap(call)); }
+  catch(e){
+    if(e.code === 'unauthorized' || e.code === 'token_expired'){ clearSession(); renderChrome(); }
+    throw e;
+  }
+}
+const errMsg = e => { const k = 'e_' + ((e && e.code) || 'server_error'); const m = t(k); return m === k ? t('e_server_error') : m; };
+
+function onAuth(d, msgKey){
+  saveSession(d.token, d.user);
+  renderChrome();
+  location.hash = '#/';
+  toast(t(msgKey || 'welcomeBack') + ' ' + d.user.name, 'ok');
+  if(d.user.mustChange) setTimeout(forceChangePw, 400);
+}
+async function refreshSession(){
+  const s = session(); if(!s || !CONFIG.API_URL) return;
+  try{
+    const d = await api('me', {}, { silent: true });
+    saveSession(s.token, d.user); renderChrome();
+    if(d.user.mustChange) forceChangePw();
+  }catch(e){ if(!session()) render(); }
+}
+function forceChangePw(){
+  if(document.querySelector('#cpOld')) return;
+  Popup.open({ icon: 'shield', title: t('mcTitle'), dismissible: false,
+    html: `<p style="color:var(--mut);font-size:.85rem">${t('mcMsg')}</p>` + Fields.pw('cpOld', t('oldPw')) + Fields.pw('cpNew', t('newPw'), 'new-password'),
+    actions: [{ label: t('confirm'), keep: true, onClick: async pop => {
+      const o = $('#cpOld').value, n = $('#cpNew').value; let bad = false;
+      if(!o){ Fields.err('cpOld', t('errPw')); bad = true; }
+      if(!Fields.pwOk(n)){ Fields.err('cpNew', t('errPw')); bad = true; }
+      if(bad) return false;
+      try{
+        await api('changePassword', { oldPassword: Fields.normPw(o), newPassword: Fields.normPw(n) });
+        const s = session(); if(s){ s.mustChange = false; store.set('session', s); }
+        pop.close(); toast(t('pwChanged'), 'ok');
+      }catch(e){ toast(errMsg(e), 'err'); return false; }
+    } }] });
+}
+
+/* ----- Login ----- */
+const loginPage = () => `<section class="card auth"><h2>${t('dLogin')}</h2><p class="sub">${t('lgSub')}</p>
+  ${Fields.text('lgId', t('idLabel'), '', 'autocomplete="username" autocapitalize="off"')}
+  ${Fields.pw('lgPw')}
+  <button class="btn" id="lgGo" type="button">${t('dLogin')}</button>
+  <div class="alinks"><a href="#/forgot">${t('forgotLink')}</a><a href="#/register">${t('noAcc')}</a></div></section>`;
+function initLogin(){
+  const idEl = $('#lgId'); idEl.value = store.get('lastId', '');
+  idEl.addEventListener('input', () => Fields.err('lgId', ''));
+  const go = async () => {
+    const id = idEl.value.trim(), pw = $('#lgPw').value; let bad = false;
+    if(!id){ Fields.err('lgId', t('errId')); bad = true; }
+    if(!pw){ Fields.err('lgPw', t('errPw')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('login', { id, password: Fields.normPw(pw) }); store.set('lastId', id); onAuth(d); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#lgGo').onclick = go;
+  $('#lgPw').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+
+/* ----- Register ----- */
+const registerPage = () => `<section class="card auth"><h2>${t('rgTitle')}</h2><p class="sub">${t('rgSub')}</p>
+  ${Fields.text('rgName', t('nameLabel'), '', 'autocomplete="name" maxlength="40"')}
+  ${Fields.phone('rgPh')}
+  ${Fields.pw('rgPw', t('pwLabel'), 'new-password')}
+  <button class="btn" id="rgGo" type="button">${t('rgBtn')}</button>
+  <div class="alinks"><a href="#/login">${t('haveAcc')}</a></div></section>`;
+function initRegister(){
+  $('#rgName').addEventListener('input', () => Fields.err('rgName', ''));
+  const go = async () => {
+    const name = $('#rgName').value.trim(), ph = $('#rgPh').value, pw = $('#rgPw').value; let bad = false;
+    if(name.length < 2){ Fields.err('rgName', t('errName')); bad = true; }
+    if(!Fields.phoneOk(ph)){ Fields.err('rgPh', t('errPhone')); bad = true; }
+    if(!Fields.pwOk(pw)){ Fields.err('rgPw', t('errPw')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('register', { name, phone: ph, password: Fields.normPw(pw) }); store.set('lastId', ph); onAuth(d, 'welcomeNew'); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#rgGo').onclick = go;
+  $('#rgPw').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+
+/* ----- Forgot password: ask admin for a code on WhatsApp, then enter code + new password ----- */
+const forgotPage = () => `<section class="card auth"><h2>${t('fgTitle')}</h2><p class="sub">${t('fgSub')}</p>
+  ${Fields.phone('fgPh1')}
+  <button class="btn" id="fgReq" type="button">${t('fgReq')}</button></section>
+  <section class="card auth"><h2>${t('fgHave')}</h2>
+  ${Fields.phone('fgPh2')}
+  ${Fields.text('fgCode', t('codeLabel'), '', 'inputmode="numeric" maxlength="8" autocomplete="one-time-code"')}
+  ${Fields.pw('fgPw', t('newPw'), 'new-password')}
+  <button class="btn" id="fgGo" type="button">${t('fgReset')}</button>
+  <div class="alinks"><a href="#/login">${t('dLogin')}</a></div></section>`;
+function waLink(num, text){
+  let d = String(num).replace(/\D/g, '');
+  if(d[0] === '0') d = '20' + d.slice(1);       // Egypt local -> international
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text);
+}
+function initForgot(){
+  const last = store.get('lastId', ''); if(/^\d+$/.test(last)) $('#fgPh1').value = last;
+  $('#fgCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); Fields.err('fgCode', ''); });
+  $('#fgReq').onclick = async () => {
+    const ph = $('#fgPh1').value;
+    if(!Fields.phoneOk(ph)){ Fields.err('fgPh1', t('errPhone')); return; }
+    try{
+      const s = await api('settings');
+      if(!s.whatsapp){ toast(t('fgNoWa'), 'err'); return; }
+      $('#fgPh2').value = ph;
+      window.open(waLink(s.whatsapp, t('waMsg').replace('{p}', ph)), '_blank');
+    }catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#fgGo').onclick = async () => {
+    const ph = $('#fgPh2').value, code = $('#fgCode').value, pw = $('#fgPw').value; let bad = false;
+    if(!Fields.phoneOk(ph)){ Fields.err('fgPh2', t('errPhone')); bad = true; }
+    if(code.length < 8){ Fields.err('fgCode', t('errCode')); bad = true; }
+    if(!Fields.pwOk(pw)){ Fields.err('fgPw', t('errPw')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('resetPassword', { phone: ph, code, newPassword: Fields.normPw(pw) }); store.set('lastId', ph); onAuth(d, 'fgDone'); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+}
+
+/* ---------- routes ---------- */
+const emptyPage = (icon, title, msg) =>
+  () => `<section class="card empty"><div class="eic">${ico(icon)}</div><h2>${t(title)}</h2><p>${t(msg)}</p></section>`;
+const homePage = () => `<section class="card hero"><h1>${t('welcomeTitle')}</h1><p>${t('welcomeSub')}</p><div class="dots"><i></i><i></i><i></i></div></section>`;
+const ROUTES = {
+  '/':        { html: homePage },
+  '/cart':    { html: emptyPage('cart','navCart','emptyCart') },
+  '/favs':    { html: emptyPage('heart','navFavs','emptyFavs') },
+  '/hub':     { html: emptyPage('hub','dHub','soonMsg'), admin: true },
+  '/orders':  { html: emptyPage('orders','navOrders','emptyOrders'), admin: true },
+  '/account': { html: emptyPage('user','dAccount','soonMsg'), inner: true },
+  '/privacy': { html: emptyPage('shield','dPrivacy','soonMsg'), inner: true },
+  '/inquiry': { html: emptyPage('chat','dInquiry','soonMsg'), inner: true },
+  '/login':    { html: loginPage, inner: true, guest: true, init: initLogin },
+  '/register': { html: registerPage, inner: true, guest: true, init: initRegister },
+  '/forgot':   { html: forgotPage, inner: true, guest: true, init: initForgot }
+};
+const curPath = () => (location.hash.slice(1) || '/');
+
+/* ---------- bottom nav (Home always in the middle) ---------- */
+const tabs = () => role() === 'admin'
+  ? [{r:'/hub',i:'hub',k:'navHub'},{r:'/',i:'home',k:'navHome'},{r:'/orders',i:'orders',k:'navOrders'}]
+  : [{r:'/cart',i:'cart',k:'navCart'},{r:'/',i:'home',k:'navHome'},{r:'/favs',i:'heart',k:'navFavs'}];
+function buildNav(){
+  $('#bnav').innerHTML = '<i class="bpill"></i>' +
+    tabs().map(x => `<a href="#${x.r}">${ico(x.i)}<span>${t(x.k)}</span></a>`).join('');
+}
+function updateNav(p){
+  const k = tabs().findIndex(x => x.r === p), n = $('#bnav');
+  n.style.setProperty('--k', Math.max(k, 0)); n.dataset.k = k;
+  n.querySelectorAll('a').forEach((a, i) => {
+    const on = i === k;
+    if(on && !a.classList.contains('on')){ a.classList.add('bump'); setTimeout(() => a.classList.remove('bump'), 700); }
+    a.classList.toggle('on', on);
+  });
+}
+
+/* ---------- drawer ---------- */
+function buildDrawer(){
+  const s = session(), r = role(), p = curPath();
+  const items = [['home','dHome','/'], ['heart','dFavs','/favs']];
+  if(r === 'admin') items.push(['hub','dHub','/hub']);
+  if(s) items.push(['user','dAccount','/account']);
+  items.push(['shield','dPrivacy','/privacy'], ['chat','dInquiry','/inquiry']);
+  if(!s) items.push(['login','dLogin','/login']);
+  const name = s ? s.name : t('guest');
+  const roleTxt = r === 'admin' ? t('roleAdmin') : s ? t('roleCustomer') : t('roleGuest');
+  const avatar = s ? esc(name.trim().charAt(0).toUpperCase()) : ico('user');
+  $('#drawer').innerHTML =
+    `<div class="dh"><div class="avatar lg">${avatar}</div><b>${esc(name)}</b><span class="role">${roleTxt}</span></div>` +
+    items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span></a>`).join('') +
+    (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '');
+}
+function openDrawer(){
+  buildDrawer();
+  const d = $('#drawer'); d.classList.remove('out');
+  $('#overlay').hidden = false; d.hidden = false;
+  $('#menuBtn').classList.add('on'); $('#menuBtn').setAttribute('aria-expanded', 'true'); document.body.classList.add('dopen');
+}
+function closeDrawer(instant){
+  const d = $('#drawer'); if(d.hidden) return;
+  $('#menuBtn').classList.remove('on'); $('#menuBtn').setAttribute('aria-expanded', 'false'); document.body.classList.remove('dopen');
+  const hide = () => { d.hidden = true; $('#overlay').hidden = true; d.classList.remove('out'); };
+  if(instant){ hide(); } else { d.classList.add('out'); setTimeout(hide, 280); }
+}
+function logout(){ clearSession(); closeDrawer(true); renderChrome(); location.hash = '#/'; render(); }
+
+/* ---------- render ---------- */
+function renderChrome(){ buildNav(); updateNav(curPath()); }
+function render(){
+  let p = curPath(), R = ROUTES[p];
+  if(!R){ p = '/'; R = ROUTES['/']; }
+  if(R.admin && role() !== 'admin'){ location.replace('#/'); return; }
+  if(R.guest && session()){ location.replace('#/'); return; }
+  closeDrawer(true);
+  $('#view').innerHTML = `<div class="page">${R.html()}</div>`;
+  R.init && R.init();
+  document.body.classList.toggle('inner', !!R.inner);
+  updateNav(p);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  applyLang(); renderChrome(); render();
+  window.addEventListener('hashchange', render);
+  $('#lang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
+  $('#theme').addEventListener('click', () => {
+    root.classList.add('th-anim');
+    setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    setTimeout(() => root.classList.remove('th-anim'), 700);
+  });
+  $('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
+  $('#menuBtn').addEventListener('click', () => $('#drawer').hidden ? openDrawer() : closeDrawer());
+  $('#overlay').addEventListener('click', () => closeDrawer());
+  $('#drawer').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if(a && a.dataset.act === 'logout') logout();
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+  // hide the bottom bar while the keyboard is open
+  document.addEventListener('focusin', e => { if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) document.body.classList.add('kb'); });
+  document.addEventListener('focusout', () => document.body.classList.remove('kb'));
+
+  const intro = !(CONFIG.INTRO_ONCE && store.get('introDone', false));
+  setTheme(intro ? 'light' : store.get('theme', 'light'), false);
+  // splash removes itself after SPLASH_MS (CSS fades it out at 1.7s)
+  setTimeout(() => { $('#splash').remove(); if(intro) themeIntro(); }, CONFIG.SPLASH_MS);
+  refreshSession();
+}
+boot();
+</script>
+</body>
+</html>
