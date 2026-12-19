@@ -98,6 +98,8 @@ body.inner #back{opacity:1;pointer-events:auto}
 /* ---------- 3b. Overlay + drawer (always slides in from the right, under the app bar) ---------- */
 #overlay{position:fixed;inset:0;background:#0007;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;animation:fade .25s}
 body.dopen #overlay{top:calc(var(--h) + env(safe-area-inset-top))}
+#overlay.out{animation:fadeOut .28s both}
+@keyframes fadeOut{to{opacity:0}}
 @keyframes fade{from{opacity:0}}
 #drawer{
   position:fixed;z-index:40;top:calc(var(--h) + env(safe-area-inset-top));bottom:0;right:0;left:auto;
@@ -754,15 +756,18 @@ function buildDrawer(){
 }
 function openDrawer(){
   buildDrawer();
-  const d = $('#drawer'); d.classList.remove('out');
+  const d = $('#drawer'); d.classList.remove('out'); $('#overlay').classList.remove('out');
   $('#overlay').hidden = false; d.hidden = false;
   $('#menuBtn').classList.add('on'); $('#menuBtn').setAttribute('aria-expanded', 'true'); document.body.classList.add('dopen');
 }
 function closeDrawer(instant){
   const d = $('#drawer'); if(d.hidden) return;
-  $('#menuBtn').classList.remove('on'); $('#menuBtn').setAttribute('aria-expanded', 'false'); document.body.classList.remove('dopen');
-  const hide = () => { d.hidden = true; $('#overlay').hidden = true; d.classList.remove('out'); };
-  if(instant){ hide(); } else { d.classList.add('out'); setTimeout(hide, 280); }
+  if(!instant && d.classList.contains('out')) return;   // already closing
+  $('#menuBtn').classList.remove('on'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+  const ov = $('#overlay');
+  // keep body.dopen (overlay stays BELOW the header) until the exit animation ends, otherwise the blurred overlay jumps over the header
+  const hide = () => { d.hidden = true; ov.hidden = true; ov.classList.remove('out'); d.classList.remove('out'); document.body.classList.remove('dopen'); };
+  if(instant){ hide(); } else { d.classList.add('out'); ov.classList.add('out'); setTimeout(hide, 280); }
 }
 function logout(){ clearSession(); closeDrawer(true); renderChrome(); location.hash = '#/'; render(); }
 
