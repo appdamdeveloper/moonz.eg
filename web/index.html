@@ -806,8 +806,8 @@ const I18N = {
     ok:'تمام', cancel:'إلغاء', confirm:'تأكيد', close:'إغلاق',
     phoneLabel:'رقم الموبايل', pwLabel:'كلمة المرور', showPw:'إظهار كلمة المرور', hidePw:'إخفاء كلمة المرور',
     errPhone:'رقم الموبايل لازم يبدأ بـ 0 ويكون 11 رقم', errPw:'كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل',
-    idLabel:'الاسم أو رقم الموبايل', nameLabel:'الاسم', errId:'اكتبي الاسم أو رقم الموبايل', errName:'الاسم لازم يكون حرفين على الأقل',
-    lgSub:'سجّلي دخولك بالاسم أو رقم الموبايل', forgotLink:'نسيتي كلمة المرور؟', noAcc:'ليكي حساب جديد؟ سجّلي',
+    idLabel:'الاسم أو رقم الموبايل', nameLabel:'الاسم', errId:'اكتبي الاسم أو رقم الموبايل', errName:'اكتبي الاسم ثنائي على الأقل (الاسم الأول والأخير)', e_name_two:'الاسم لازم يكون ثنائي على الأقل', e_color_name:'اكتبي اسم اللون جنب كل لون عشان يظهر في رسالة الواتس',
+    lgSub:'سجّلي دخولك بالاسم أو رقم الموبايل', forgotLink:'نسيتي كلمة المرور؟', noAcc:'حساب جديد',
     rgTitle:'حساب جديد', rgSub:'رقم الموبايل هو الـ ID بتاعك', rgBtn:'إنشاء الحساب', haveAcc:'عندك حساب؟ سجّلي دخول',
     welcomeBack:'أهلًا بيكي', welcomeNew:'تم إنشاء حسابك، أهلًا', 
     fgTitle:'نسيتي كلمة المرور؟', fgSub:'اكتبي رقمك وابعتي طلب الكود للأدمن على واتساب', fgReq:'اطلبي كود على واتساب',
@@ -829,7 +829,7 @@ const I18N = {
     cartTitle:'السلة', cItems:'المنتجات', cSub:'المجموع', cShip:'مصاريف الشحن', cTotal:'الإجمالي', cCheckout:'إتمام الطلب', cRemove:'شيلي من السلة', cMissing:'المنتج ده مبقاش متاح',
     ckTitle:'تأكيد الطلب', ckAddr:'العنوان بالتفصيل', ckLoc:'حدّدي موقعي', ckLocing:'بنحدد موقعك…', ckLocHint:'اختياري لكن بيساعدنا نوصلك أسرع. اسحبي الدبوس لو محتاجة تظبطي المكان', ckLocOk:'تم تحديد الموقع', ckLocErr:'مقدرناش نحدد موقعك، اتأكدي إن الموقع (GPS) شغال وإنك سمحتي للمتصفح',
     ckConfirm:'تأكيد الطلب وإنشاء حساب', ckConfirmIn:'تأكيد الطلب', ckDone:'تم تسجيل طلبك', ckWaNo:'تم تسجيل الطلب. رقم الواتساب لسه ما اتحددش، هنتواصل معاكي', errAddr:'اكتبي العنوان', e_cart_empty:'السلة فاضية', e_product_missing:'في منتج في السلة مبقاش متاح',
-    waOrder:'طلب جديد من Moonz 🌙', waName:'الاسم', waPhone:'الموبايل', waAddr:'العنوان', waMap:'الموقع', waItems:'الطلب', waSub:'المجموع', waShip:'الشحن', waTot:'الإجمالي', waId:'رقم الطلب',
+    waOrder:'طلب جديد من Moonz 🌙', waName:'الاسم', waPhone:'الموبايل', waAddr:'العنوان', waMap:'الموقع', waItems:'الطلب', waSub:'المجموع', waShip:'الشحن', waShipExtra:'+ مصاريف الشحن', waTot:'الإجمالي', waId:'رقم الطلب',
     hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟',
     thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
@@ -858,7 +858,7 @@ const I18N = {
     ok:'OK', cancel:'Cancel', confirm:'Confirm', close:'Close',
     phoneLabel:'Mobile number', pwLabel:'Password', showPw:'Show password', hidePw:'Hide password',
     errPhone:'Mobile must start with 0 and be 11 digits', errPw:'Password must be at least 6 characters',
-    idLabel:'Name or mobile number', nameLabel:'Name', errId:'Enter your name or mobile number', errName:'Name must be at least 2 characters',
+    idLabel:'Name or mobile number', nameLabel:'Name', errId:'Enter your name or mobile number', errName:'Enter your first and last name', e_name_two:'Name must have at least two words', e_color_name:'Type a name next to every colour so it shows in the WhatsApp order',
     lgSub:'Log in with your name or mobile number', forgotLink:'Forgot password?', noAcc:'New here? Create an account',
     rgTitle:'Create account', rgSub:'Your mobile number is your ID', rgBtn:'Create account', haveAcc:'Have an account? Log in',
     welcomeBack:'Welcome back', welcomeNew:'Account created, welcome',
@@ -881,7 +881,7 @@ const I18N = {
     cartTitle:'Cart', cItems:'Items', cSub:'Subtotal', cShip:'Shipping', cTotal:'Total', cCheckout:'Checkout', cRemove:'Remove from cart', cMissing:'This product is no longer available',
     ckTitle:'Confirm order', ckAddr:'Full address', ckLoc:'Locate me', ckLocing:'Finding your location…', ckLocHint:'Optional, but helps us deliver faster. Drag the pin to adjust', ckLocOk:'Location set', ckLocErr:'Could not get your location. Make sure GPS is on and the browser is allowed to use it',
     ckConfirm:'Confirm order & create account', ckConfirmIn:'Confirm order', ckDone:'Your order is placed', ckWaNo:'Order placed. The WhatsApp number is not set yet, we will contact you', errAddr:'Enter your address', e_cart_empty:'Your cart is empty', e_product_missing:'A product in your cart is no longer available',
-    waOrder:'New Moonz order 🌙', waName:'Name', waPhone:'Phone', waAddr:'Address', waMap:'Location', waItems:'Order', waSub:'Subtotal', waShip:'Shipping', waTot:'Total', waId:'Order #',
+    waOrder:'New Moonz order 🌙', waName:'Name', waPhone:'Phone', waAddr:'Address', waMap:'Location', waItems:'Order', waSub:'Subtotal', waShip:'Shipping', waShipExtra:'+ shipping fees', waTot:'Total', waId:'Order #',
     hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?',
     thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
@@ -976,6 +976,7 @@ const ico = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 /* =====================================================
    Shared components (Phase 3): Loader · Popup · Toast · Fields
    ===================================================== */
+const nameOk = n => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return w.length >= 2 && w.every(x => x.length >= 2); };   // first + last name at least
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1369,7 +1370,7 @@ function initRegister(){
   $('#rgName').addEventListener('input', () => Fields.err('rgName', ''));
   const go = async () => {
     const name = $('#rgName').value.trim(), ph = $('#rgPh').value, pw = $('#rgPw').value; let bad = false;
-    if(name.length < 2){ Fields.err('rgName', t('errName')); bad = true; }
+    if(!nameOk(name)){ Fields.err('rgName', t('errName')); bad = true; }
     if(!Fields.phoneOk(ph)){ Fields.err('rgPh', t('errPhone')); bad = true; }
     if(!Fields.pwOk(pw)){ Fields.err('rgPw', t('errPw')); bad = true; }
     if(bad) return;
@@ -1866,7 +1867,7 @@ function openCheckout(){
         const addr = $('#ckAddr').value.trim(); let bad = false, name = '', ph = '', pw = '';
         if(!known){
           name = $('#ckName').value.trim(); ph = $('#ckPh').value; pw = $('#ckPw').value;
-          if(name.length < 2){ Fields.err('ckName', t('errName')); bad = true; }
+          if(!nameOk(name)){ Fields.err('ckName', t('errName')); bad = true; }
           if(!Fields.phoneOk(ph)){ Fields.err('ckPh', t('errPhone')); bad = true; }
           if(!Fields.pwOk(pw)){ Fields.err('ckPw', t('errPw')); bad = true; }
         }
@@ -1912,9 +1913,9 @@ function openCheckout(){
 function sendOrderWa(d, c){
   const o = d.order, wa = d.whatsapp;
   if(!wa){ toast(t('ckWaNo'), 'info'); return; }
-  const lines = o.items.map(i => `• ${lang === 'ar' ? (i.nameAr || i.nameEn) : (i.nameEn || i.nameAr)}${i.color ? ' (' + i.color + ')' : ''} × ${i.qty} = ${fmtPrice(i.price * i.qty)}`);
+  const lines = o.items.map(i => `• ${lang === 'ar' ? (i.nameAr || i.nameEn) : (i.nameEn || i.nameAr)}${i.color && !/^#[0-9a-f]{3,8}$/i.test(String(i.color).trim()) ? ' (' + String(i.color).split('=')[0] + ')' : ''} × ${i.qty} = ${fmtPrice(i.price * i.qty)}`);
   const map = c.loc && c.loc.lat ? `\n${t('waMap')}: https://www.google.com/maps?q=${c.loc.lat.toFixed(6)},${c.loc.lng.toFixed(6)}` : '';
-  const msg = `${t('waOrder')}\n${t('waId')}: ${o.id}\n${t('waName')}: ${c.name}\n${t('waPhone')}: ${c.phone}\n${t('waAddr')}: ${c.addr}${map}\n\n${t('waItems')}:\n${lines.join('\n')}\n\n${t('waSub')}: ${fmtPrice(o.subtotal)}\n${t('waShip')}: ${fmtPrice(o.shipping)}\n${t('waTot')}: ${fmtPrice(o.total)}`;
+  const msg = `${t('waOrder')}\n${t('waId')}: ${o.id}\n${t('waName')}: ${c.name}\n${t('waPhone')}: ${c.phone}\n${t('waAddr')}: ${c.addr}${map}\n\n${t('waItems')}:\n${lines.join('\n')}\n\n${t('waSub')}: ${fmtPrice(o.subtotal)}${o.shipping > 0 ? `\n${t('waShip')}: ${fmtPrice(o.shipping)}` : ''}\n${t('waTot')}: ${fmtPrice(o.total)}${o.shipping > 0 ? '' : ' ' + t('waShipExtra')}`;
   window.open(waLink(wa, msg), '_blank');
 }
 
@@ -2085,13 +2086,14 @@ function editProduct(id){
     const s = $('#pmAccS'); if(s) s.firstElementChild.textContent = acc.size ? M.accessories.filter(a => acc.has(a.id)).map(a => a.name).join('، ') : t('noneSel');
   };
   const drawImgs = () => { $('#pmImgs').innerHTML = imgs.map((u, i) => `<button type="button" data-rm="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><b>${ico('x')}</b></button>`).join('') + (imgs.length < 4 ? `<button type="button" data-add>${ico('plus')}</button>` : ''); };
-  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => `<div class="rw" data-i="${i}"><button type="button" class="cball" data-pc style="background:${esc(c.hex)}" aria-label="${t('pickColor')}"></button><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')}" maxlength="30"><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
+  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => `<div class="rw" data-i="${i}"><button type="button" class="cball" data-pc style="background:${esc(c.hex)}" aria-label="${t('pickColor')}"></button><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')} *" maxlength="30"${c.name ? '' : ' style="border-color:#e5484d"'}><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
   const thrLbl = m => m ? esc(m.type) + (m.color ? ' · ' + esc(m.color) : '') : t('pickThread');
   const drawThr = () => { if(!$('#pmThr')) return; $('#pmThr').innerHTML = thr.map((x, i) => { const cm = M.threads.find(y => y.id === x.id);
     return `<div class="trow" data-i="${i}"><div class="rw" data-i="${i}"><button type="button" class="xsel" data-xthr><span>${thrLbl(cm)}</span>${CHEV}</button><input type="text" class="g" inputmode="decimal" value="${esc(x.g)}" placeholder="${t('gramsL')}"><button type="button" class="cdel" data-rmt>${ico('x')}</button></div>
       <div class="xlist"><div>${M.threads.map(m => `<button type="button" class="xo${m.id === x.id ? ' cur' : ''}" data-xo="${esc(m.id)}">${thrLbl(m)}<small>${fmtPrice(m.spoolPrice)}</small></button>`).join('')}</div></div></div>`; }).join(''); };
   formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price },
     async o => {
+      if(cols.some(c => !String(c.name || '').trim())) throw { code: 'color_name' };      // the name is what shows in the WhatsApp order
       const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price),
         images: imgs, colors: cols.filter(c => c.name || c.hex).map(c => (c.name ? c.name + '=' : '') + c.hex),
         threads: thr.filter(x => x.id && Number(x.g) > 0).map(x => ({ id: x.id, g: Number(x.g) })), accessories: [...acc],
@@ -2119,8 +2121,8 @@ function editProduct(id){
         const rm = e.target.closest('#pmImgs [data-rm]'), ad = e.target.closest('#pmImgs [data-add]'), row = e.target.closest('.rw');
         if(rm){ imgs.splice(Number(rm.dataset.rm), 1); drawImgs(); }
         else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'product', title: t('pImgs'), host: ad }); if(r){ imgs.push(r.url); drawImgs(); } }
-        else if(e.target.closest('[data-addc]')) pickColor(c => { cols.push(c); drawCols(); });
-        else if(e.target.closest('[data-pc]') && row){ const k = Number(row.dataset.i); pickColor(c => { cols[k].hex = c.hex; if(!cols[k].name) cols[k].name = c.name; drawCols(); }); }
+        else if(e.target.closest('[data-addc]')) pickColor(c => { cols.push(c); drawCols(); if(!c.name){ const ins = $('#pmCols').querySelectorAll('input[type=text]'); ins[ins.length - 1].focus(); } });
+        else if(e.target.closest('[data-pc]') && row){ const k = Number(row.dataset.i); pickColor(c => { cols[k].hex = c.hex; if(!cols[k].name) cols[k].name = c.name; drawCols(); if(!cols[k].name) $('#pmCols').querySelectorAll('input[type=text]')[k].focus(); }); }
         else if(e.target.closest('[data-addt]')){ thr.push({ id: M.threads[0].id, g: '' }); drawThr(); drawCost(); }
         else if(e.target.closest('[data-rmc]') && row){ cols.splice(Number(row.dataset.i), 1); drawCols(); }
         else if(e.target.closest('[data-rmt]') && row){ thr.splice(Number(row.dataset.i), 1); drawThr(); drawCost(); }
