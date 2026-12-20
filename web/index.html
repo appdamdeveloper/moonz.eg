@@ -354,7 +354,7 @@ button.avatar{padding:0;cursor:pointer}
   box-shadow:0 2px 12px #0000000d;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;
   animation:pin .4s calc(var(--i,0) * 40ms) both;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .pc:active{transform:scale(.96)}
-.pc .pi{aspect-ratio:16/9;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 12%,var(--bg)),color-mix(in srgb,var(--g2) 12%,var(--bg)));display:grid;place-items:center;color:var(--g);overflow:hidden}
+.pc .pi{aspect-ratio:1/1;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 12%,var(--bg)),color-mix(in srgb,var(--g2) 12%,var(--bg)));display:grid;place-items:center;color:var(--g);overflow:hidden}
 .pc .pi img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .pc .pb{display:grid;gap:5px;padding:10px 12px 12px;min-width:0;align-content:start}
 .pc .pn{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -367,20 +367,44 @@ button.avatar{padding:0;cursor:pointer}
 .pg.m3 .pb{padding:7px 8px 9px}.pg.m3 .pn{font-size:.78rem}.pg.m3 .pp{font-size:.78rem}.pg.m3 .cd i{width:10px;height:10px}.pg.m3 .pbs{display:none}
 .pg.m1{--cols:1}
 .pg.m1 .pc{flex-direction:row;align-items:stretch}
-.pg.m1 .pi{flex:0 0 42%;aspect-ratio:16/9;align-self:center}
+.pg.m1 .pi{flex:0 0 36%;aspect-ratio:1/1;align-self:center}
 .pg.m1 .pb{flex:1;align-content:center;padding:12px 14px}
 .pvk,.pvk *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pvk{pointer-events:none}
 .pg,.pg *{-webkit-touch-callout:none}
-.pv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--bg)}
+.pv{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--bg)}
 .pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
 .pv img.on{opacity:1}
 .pvi{margin-top:12px;display:grid;gap:4px}.pvi b{color:var(--tx);font-size:1.05rem}.pvi span{color:var(--g);font-weight:700}
 @media(min-width:768px){.pg{--cols:4}.pg.m3{--cols:6}.pg.m1{--cols:2}}
 @media(prefers-reduced-motion:reduce){.pc{animation:none;transition:none}.pv img{transition:none}}
 
+
+/* ---------- custom colour · custom order (cute) ---------- */
+:root{--mix:conic-gradient(#f4a6b8,#f6d55c,#7bd389,#6ec6f0,#a98be8,#f4a6b8)}
+.mix{background:var(--mix)}
+.pal .mixc i{background:var(--mix)}
+.cuw{display:grid;gap:8px;margin-top:14px;animation:pin .35s both}
+.cuw label{font-size:.8rem;color:var(--mut)}
+.cuw .cuin{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;border:2px dashed color-mix(in srgb,var(--g) 55%,transparent);background:color-mix(in srgb,var(--g) 9%,var(--card));transition:border-color .2s,box-shadow .2s}
+.cuw .cuin:focus-within{border-style:solid;border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 18%,transparent)}
+.cuw .cuin i{width:28px;height:28px;border-radius:50%;flex:none;background:var(--mix);box-shadow:inset 0 0 0 2px #fff6}
+.cuw input{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);font:inherit;padding:8px 4px;outline:none}
+.cuw.shake{animation:cushk .45s}
+@keyframes cushk{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.coBtn{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 4px;padding:13px 16px;border-radius:22px;cursor:pointer;font:inherit;text-align:start;color:var(--tx);position:relative;overflow:hidden;
+  border:2px dashed color-mix(in srgb,var(--g) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--g) 14%,var(--card)),color-mix(in srgb,var(--g2) 20%,var(--card)));
+  box-shadow:0 8px 20px color-mix(in srgb,var(--g) 18%,transparent);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.coBtn:active{transform:scale(.96)}
+.coBtn .coi{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--g),var(--gold));box-shadow:0 5px 14px color-mix(in srgb,var(--g) 45%,transparent);animation:cowig 3s ease-in-out infinite}
+.coBtn .coi svg.i{width:23px;height:23px}
+.coBtn .cot{flex:1;min-width:0;display:grid;gap:2px}.coBtn .cot b{font-size:1rem}.coBtn .cot small{color:var(--mut);font-size:.76rem;line-height:1.45}
+.coBtn .cos{flex:none;font-size:1.25rem;animation:cowig 3s ease-in-out infinite reverse}
+@keyframes cowig{50%{transform:rotate(-9deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.coBtn .coi,.coBtn .cos,.cuw{animation:none}}
+
 /* ---------- 4d. Product page + favourites (Phase 9) ---------- */
 .pdp{display:grid;gap:16px}
-.pgal .sls{cursor:default}
+.pgal .sls{cursor:default;aspect-ratio:1/1}
 .pfav{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
   background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--g);box-shadow:0 2px 10px #0003;
   transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -422,7 +446,7 @@ button.avatar{padding:0;cursor:pointer}
 .cart{display:grid;gap:14px}
 .cl{display:grid;gap:10px}
 .ci{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--card);border:1px solid var(--bd);animation:pin .3s ease-in-out}
-.ci .cim{width:78px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--bg);flex:none;display:grid;place-items:center;color:var(--g)}
+.ci .cim{width:78px;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--bg);flex:none;display:grid;place-items:center;color:var(--g)}
 .ci .cim img{width:100%;height:100%;object-fit:cover}
 .ci .cin{flex:1;min-width:0;display:grid;gap:3px;text-align:start}
 .ci .cin b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1020,7 +1044,7 @@ const I18N = {
         hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟',
     thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
-    pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', pickColor:'اختاري اللون', customColor:'لون مخصص', pickThread:'اختاري الخيط', noneSel:'لسه مفيش اختيار', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
+    pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', pickColor:'اختاري اللون', customColor:'لون مخصص', otherShade:'درجة تانية', customLbl:'اكتبي اللون اللي نفسك فيه', customPh:'مثلًا: أخضر زيتي مع أبيض', customNeed:'اكتبي اللون اللي نفسك فيه الأول 🎨', pTags:'كلمات البحث (Tags) — كلمة بعد كلمة بمسافة', coBtn:'اطلبي منتج مخصص', coSub:'قوليلنا اللي في بالك ونعمله مخصوص ليكي 💕', coLogin:'سجلي دخول الأول عشان نبدأ الشات 💕', coTitle:'طلب مخصص', coHead:'ابعتي تفاصيل اللي نفسك فيه', coMsg:'أهلًا 💕 عاوزة أطلب منتج كروشيه مخصص بمواصفات معينة. ممكن أحكيلك التفاصيل (الشكل، الألوان، المقاس)؟', pickThread:'اختاري الخيط', noneSel:'لسه مفيش اختيار', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
     hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slCat:'القسم', slProd:'المنتج', slPickProd:'اختاري منتج', slPickImg:'اختاري الصورة', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
     annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
     hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
@@ -1072,7 +1096,7 @@ const I18N = {
         hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?',
     thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
-    pThreads:'Threads used', addThread:'Add thread', pickColor:'Pick a colour', customColor:'Custom', pickThread:'Pick a thread', noneSel:'Nothing selected yet', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
+    pThreads:'Threads used', addThread:'Add thread', pickColor:'Pick a colour', customColor:'Custom', otherShade:'Other shade', customLbl:'Type the colour you want', customPh:'e.g. olive green with white', customNeed:'Type the colour you want first 🎨', pTags:'Search tags — words separated by a space', coBtn:'Order a custom piece', coSub:'Tell us what you have in mind and we will make it just for you 💕', coLogin:'Log in first so we can start the chat 💕', coTitle:'Custom order', coHead:'Send us the details you have in mind', coMsg:'Hi 💕 I would like to order a custom crochet piece with specific details. Can I tell you what I have in mind (design, colours, size)?', pickThread:'Pick a thread', noneSel:'Nothing selected yet', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
     hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slCat:'Category', slProd:'Product', slPickProd:'Pick a product', slPickImg:'Pick the photo', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
     annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
     hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
@@ -1318,7 +1342,7 @@ document.addEventListener('click', e => {
    Use for EVERY image input in the app (avatar / slider / product / category).
    ===================================================== */
 const ImageTool = (() => {
-  const PRESETS = { avatar:{aspect:1,outW:512,round:true}, product:{aspect:16/9,outW:1280}, slider:{aspect:16/9,outW:1280}, category:{aspect:1,outW:800}, ad:{aspect:16/9,outW:1280} };
+  const PRESETS = { avatar:{aspect:1,outW:512,round:true}, product:{aspect:1,outW:1080}, slider:{aspect:16/9,outW:1280}, category:{aspect:1,outW:800}, ad:{aspect:16/9,outW:1280} };
   const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
   const toBlob = (cv, q) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
@@ -1649,6 +1673,8 @@ const HomeState = { cat: store.get('homeCat', null), q: '' };            // Phas
 let catData = store.get('catalog', null), catChecked = 0, slideTimer = null;
 const pickL = (o, k) => (lang === 'ar' ? (o[k + 'Ar'] || o[k + 'En']) : (o[k + 'En'] || o[k + 'Ar'])) || '';
 const fmtPrice = n => Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur');
+const prodText = p => normQ([p.nameAr, p.nameEn, p.tags].join(' '));
+const prodMatch = (p, q) => { const s = prodText(p); return s.includes(q) || q.split(/\s+/).every(w => s.includes(w)); };
 const normQ = s => String(s || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
 const openProduct = id => { location.hash = '#/product/' + encodeURIComponent(id); };
 const openLink = l => { l = String(l || '').trim(); if(!l) return; if(/^https?:\/\//i.test(l)) window.open(l, '_blank', 'noopener'); else openProduct(l); };
@@ -1660,12 +1686,20 @@ const homePage = () => `<div class="home">
     <button type="button" class="sx" id="sx" aria-label="${t('clear')}" hidden>${ico('x')}</button></label>
     <div class="sdd" id="sdd" hidden></div>
   </div>
-  <div id="adsHost"></div><div id="slHost"></div><div id="catHost"></div><div id="homeEmpty"></div><div id="prodHost"></div>
+  <div id="adsHost"></div><div id="slHost"></div><div id="catHost"></div>
+  ${role() === 'admin' ? '' : `<button type="button" class="coBtn" id="coBtn"><span class="coi">${ico('sparkle')}</span><span class="cot"><b>${t('coBtn')}</b><small>${t('coSub')}</small></span><span class="cos" aria-hidden="true">✨</span></button>`}
+  <div id="homeEmpty"></div><div id="prodHost"></div>
 </div>`;
 
+/* custom order: opens a direct chat with the admin and sends the ready message from the customer (server: customChat) */
+async function openCustomOrder(){
+  if(!session()){ toast(t('coLogin'), 'info'); location.hash = '#/login'; return; }
+  try{ const d = await api('customChat', { msg: t('coMsg') }); goChat(d.orderId); }catch(e){ toast(errMsg(e), 'err'); }
+}
 function initHome(){
   clearInterval(slideTimer);
   initSearch();
+  const cob = $('#coBtn'); if(cob) cob.onclick = openCustomOrder;
   if(catData) paintHome();
   if(catData && Date.now() - catChecked < 60000) return;     // checked a minute ago -> no network
   refreshCatalog();
@@ -1764,21 +1798,22 @@ function paintCats(list){
 const VIEW_MODES = ['m2', 'm3', 'm1'], VIEW_ICON = { m2: 'grid2', m3: 'grid3', m1: 'list' };
 const nextMode = m => VIEW_MODES[(VIEW_MODES.indexOf(m) + 1) % VIEW_MODES.length];
 let viewMode = store.get('viewMode', 'm2');
+const CUSTOM_TOKEN = '*custom', CUSTOM_PFX = { ar: 'لون مخصص: ', en: 'Custom: ' }, isCustomColor = s => /^(لون مخصص|Custom): /.test(String(s || ''));
 function colorOf(c){
-  c = String(c).trim(); const m = c.match(/^(?:(.*?)\s*[=:]\s*)?(#[0-9a-f]{3,8})$/i);
+  c = String(c).trim(); if(c === CUSTOM_TOKEN) return { hex: '', name: '', custom: true }; const m = c.match(/^(?:(.*?)\s*[=:]\s*)?(#[0-9a-f]{3,8})$/i);
   if(m) return { hex: m[2], name: (m[1] || '').trim() };
   if(window.CSS && CSS.supports('color', c)) return { hex: c, name: c };
   return { hex: '#cfc3c9', name: c };
 }
 const dotsHtml = cols => {
   const a = (cols || []).map(colorOf); if(!a.length) return '';
-  return `<div class="cd">${a.slice(0, 5).map(c => `<i style="background:${esc(c.hex)}" title="${esc(c.name)}"></i>`).join('')}${a.length > 5 ? `<small>+${a.length - 5}</small>` : ''}</div>`;
+  return `<div class="cd">${a.slice(0, 5).map(c => c.custom ? `<i class="mix" title="${esc(t('customColor'))}"></i>` : `<i style="background:${esc(c.hex)}" title="${esc(c.name)}"></i>`).join('')}${a.length > 5 ? `<small>+${a.length - 5}</small>` : ''}</div>`;
 };
 function filteredProducts(){
   store.set('homeCat', HomeState.cat);
   const q = normQ(HomeState.q);
   return ((catData && catData.products) || []).filter(p =>
-    (!HomeState.cat || String(p.catId) === String(HomeState.cat)) && (!q || normQ(p.nameAr + ' ' + p.nameEn).includes(q)));
+    (!HomeState.cat || String(p.catId) === String(HomeState.cat)) && (!q || prodMatch(p, q)));
 }
 const prodCard = (p, i) => `<button type="button" class="pc" data-pid="${esc(p.id)}" style="--i:${Math.min(i, 12)}">
   <div class="pi">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">` : ico('sparkle')}</div>
@@ -1892,7 +1927,7 @@ function productPage(){
   const p = findProduct(pdpId());
   if(!p) return catData ? notFoundCard() : `<div class="home"></div>`;     // no cache yet: initProduct loads, then re-renders
   const imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
-  const cols = (p.colors || []).map(colorOf), desc = lang === 'ar' ? (p.descAr || p.descEn) : (p.descEn || p.descAr);
+  const cols = (p.colors || []).map(colorOf), firstCol = Math.max(0, cols.findIndex(c => !c.custom)), desc = lang === 'ar' ? (p.descAr || p.descEn) : (p.descEn || p.descAr);
   const w = String(p.weight || '').trim(), wTxt = /^[\d.]+$/.test(w) ? w + ' ' + t('gram') : w;
   const rel = ((catData && catData.products) || []).filter(x => String(x.catId) === String(p.catId) && String(x.id) !== String(p.id)).slice(0, 8);
   return `<div class="pdp">
@@ -1902,8 +1937,10 @@ function productPage(){
       ${imgs.length > 1 ? `<div class="sld">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</section>
     <div class="pright">
       <section class="card pinfo"><h1>${esc(pickL(p, 'name'))}</h1><div class="ppr">${fmtPrice(p.price)}</div>
-        ${cols.length ? `<div class="plbl">${t('pColor')}</div><div class="cchs" id="pCols">${cols.map((c, i) =>
-          `<button type="button" class="cch${i ? '' : ' on'}" data-c="${esc(c.name || c.hex)}" aria-label="${esc(c.name || c.hex)}" title="${esc(c.name || '')}"><i style="background:${esc(c.hex)}"></i></button>`).join('')}</div>` : ''}
+        ${cols.length ? `<div class="plbl">${t('pColor')}</div><div class="cchs" id="pCols">${cols.map((c, i) => c.custom
+          ? `<button type="button" class="cch${i === firstCol ? ' on' : ''}" data-c="${CUSTOM_TOKEN}" aria-label="${esc(t('customColor'))}" title="${esc(t('customColor'))}"><i class="mix"></i></button>`
+          : `<button type="button" class="cch${i === firstCol ? ' on' : ''}" data-c="${esc(c.name || c.hex)}" aria-label="${esc(c.name || c.hex)}" title="${esc(c.name || '')}"><i style="background:${esc(c.hex)}"></i></button>`).join('')}</div>
+        ${cols.some(c => c.custom) ? `<div class="cuw" id="pCustom"${cols[firstCol] && cols[firstCol].custom ? '' : ' hidden'}><label for="pCustomIn">${t('customLbl')}</label><div class="cuin"><i></i><input id="pCustomIn" type="text" maxlength="50" autocomplete="off" placeholder="${esc(t('customPh'))}"></div></div>` : ''}` : ''}
         ${desc ? `<p class="pdesc">${esc(desc)}</p>` : ''}
         ${p.dims || wTxt ? `<div class="specs">${p.dims ? `<div><span>${t('pDims')}</span><b>${esc(p.dims)}</b></div>` : ''}${wTxt ? `<div><span>${t('pWeight')}</span><b>${esc(wTxt)}</b></div>` : ''}</div>` : ''}
       </section>
@@ -1924,13 +1961,21 @@ function initProduct(){
     const on = toggleFav(p.id); fb.classList.toggle('on', on); fb.setAttribute('aria-label', t(on ? 'favRemove' : 'favAdd'));
     fb.classList.remove('pop'); void fb.offsetWidth; fb.classList.add('pop');
   };
-  const cc = $('#pCols'); let color = cc ? cc.querySelector('.cch').dataset.c : '';
+  const cc = $('#pCols'), cw = $('#pCustom'), ci = $('#pCustomIn'); let color = cc ? cc.querySelector('.cch.on').dataset.c : '';
   if(cc) cc.onclick = e => {
     const b = e.target.closest('.cch'); if(!b) return;
     color = b.dataset.c; cc.querySelectorAll('.cch').forEach(x => x.classList.toggle('on', x === b));
+    if(cw){ cw.hidden = color !== CUSTOM_TOKEN; if(!cw.hidden) setTimeout(() => ci.focus(), 60); }
   };
-  $('#pCart').onclick = () => { Cart.add(p.id, color); toast(t('addedCart'), 'ok'); };
-  $('#pBuy').onclick = () => { Cart.add(p.id, color); buyNowFlag = true; location.hash = '#/cart'; };
+  // the colour that goes to the cart: a normal chip, or "Custom: <what she typed>" (null = she still has to type it)
+  const chosenColor = () => {
+    if(color !== CUSTOM_TOKEN) return color;
+    const v = ci.value.replace(/[=\n\r]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
+    if(!v){ cw.classList.remove('shake'); void cw.offsetWidth; cw.classList.add('shake'); ci.focus(); toast(t('customNeed'), 'err'); return null; }
+    return CUSTOM_PFX[lang] + v;
+  };
+  $('#pCart').onclick = () => { const c = chosenColor(); if(c === null) return; Cart.add(p.id, c); toast(t('addedCart'), 'ok'); };
+  $('#pBuy').onclick = () => { const c = chosenColor(); if(c === null) return; Cart.add(p.id, c); buyNowFlag = true; location.hash = '#/cart'; };
   bindProductGesture($('#pgRel'));
 }
 
@@ -1964,7 +2009,7 @@ function initSearch(){
       h = `<div class="sdh"><span>${t('recent')}</span><button type="button" data-clr>${t('clearAll')}</button></div>` +
         r.map((x, i) => `<div class="sr" data-rec="${i}">${ico('clock')}<b>${esc(x)}</b><button type="button" class="rx" data-del="${i}" aria-label="${t('clear')}">${ico('x')}</button></div>`).join('');
     }else{
-      const list = ((catData && catData.products) || []).filter(p => normQ(p.nameAr + ' ' + p.nameEn).includes(q)).slice(0, 6);
+      const list = ((catData && catData.products) || []).filter(p => prodMatch(p, q)).slice(0, 6);
       h = list.length ? list.map(p => `<button type="button" class="sr" data-pid="${esc(p.id)}">${
           p.image ? `<img class="th" src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="th">${ico('sparkle')}</span>`
         }<span class="st"><b>${esc(pickL(p, 'name'))}</b><small>${fmtPrice(p.price)}</small></span></button>`).join('')
@@ -2038,10 +2083,10 @@ function cartPage(){
   if(!L.length) return emptyPage('cart', 'navCart', 'emptyCart')();
   const sub = cartSub();
   return `<div class="cart"><div class="cl">${L.map(({ x, p }, i) => {
-    const c = x.color ? ((p.colors || []).map(colorOf).find(k => (k.name || k.hex) === x.color) || colorOf(x.color)) : null;
+    const c = !x.color ? null : isCustomColor(x.color) ? { hex: '', name: x.color, custom: true } : ((p.colors || []).map(colorOf).find(k => (k.name || k.hex) === x.color) || colorOf(x.color));
     return `<div class="ci" data-i="${Cart.get().indexOf(x)}">
       <div class="cim">${p.image ? `<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : ico('sparkle')}</div>
-      <div class="cin"><b>${esc(pickL(p, 'name'))}</b>${c ? `<small><i style="background:${esc(c.hex)}"></i>${esc(c.name || '')}</small>` : ''}<span class="cpr">${fmtPrice(p.price * x.qty)}</span></div>
+      <div class="cin"><b>${esc(pickL(p, 'name'))}</b>${c ? `<small>${c.custom ? '<i class="mix"></i>' : `<i style="background:${esc(c.hex)}"></i>`}${esc(c.name || '')}</small>` : ''}<span class="cpr">${fmtPrice(p.price * x.qty)}</span></div>
       <div class="qty"><button type="button" data-q="-1" aria-label="${t('zoomOut')}">${ico('minus')}</button><span>${x.qty}</span><button type="button" data-q="1" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
       <button type="button" class="cdel" data-del aria-label="${t('cRemove')}">${ico('trash')}</button></div>`;
   }).join('')}</div>
@@ -2288,24 +2333,26 @@ const PALETTE = [['أبيض','White','#ffffff'],['كريمي','Cream','#f5ecd9']
   ['نعناعي','Mint','#b8e2c8'],['أخضر','Green','#5fb87a'],['زيتي','Olive','#7d8a3c'],['أخضر غامق','Forest','#2f6b4a'],['تركواز','Teal','#3fb5ad'],
   ['سماوي','Sky','#a9d6f0'],['أزرق','Blue','#4a8fd6'],['كحلي','Navy','#243b6b'],['لافندر','Lavender','#cdb8ee'],['بنفسجي','Purple','#8f5fc4']];
 /* colour palette popup: tap a ball -> cb({name, hex}); the last tile opens the device colour picker for anything custom */
-function pickColor(cb){
+function pickColor(cb, allowCustom = true){
   const pop = Popup.open({ icon: 'sparkle', title: t('pickColor'),
     html: `<div class="pal">${PALETTE.map((c, i) => `<button type="button" data-p="${i}"><i style="background:${c[2]}"></i><small>${c[lang === 'ar' ? 0 : 1]}</small></button>`).join('')}
-      <button type="button" class="cust"><i><input type="color" value="#f4a6b8" aria-label="${t('customColor')}"></i><small>${t('customColor')}</small></button></div>`,
+      ${allowCustom ? `<button type="button" class="mixc" data-mix><i></i><small>${t('customColor')}</small></button>` : ''}
+      <button type="button" class="cust"><i><input type="color" value="#f4a6b8" aria-label="${t('otherShade')}"></i><small>${t('otherShade')}</small></button></div>`,
     actions: [{ label: t('close'), kind: 'ghost' }] });
   pop.el.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b) return; const c = PALETTE[Number(b.dataset.p)]; cb({ name: c[lang === 'ar' ? 0 : 1], hex: c[2] }); pop.close(); });
+  const mx = pop.el.querySelector('[data-mix]'); if(mx) mx.onclick = () => { cb({ custom: true, name: '', hex: '' }); pop.close(); };
   pop.el.querySelector('.cust input').addEventListener('change', e => { cb({ name: '', hex: e.target.value }); pop.close(); });
 }
 const CHEV = '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>', CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function editProduct(id){
   const cur = admProds.find(p => p.id === id) || { active: true };
   let imgs = (cur.images || []).slice(0, 4);
-  let cols = (cur.colors || []).map(colorOf).map(c => ({ name: c.name, hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#f4a6b8' }));
+  let cols = (cur.colors || []).map(colorOf).map(c => c.custom ? { custom: true, name: '', hex: '' } : ({ name: c.name, hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#f4a6b8' }));
   let thr = (cur.threads || []).map(x => ({ id: String(x.id), g: x.g }));
   const acc = new Set((cur.accessories || []).map(String));
   const M = matData || { threads: [], accessories: [] };
   const F = [{ k: 'nameAr', label: t('pnAr'), req: 1 }, { k: 'nameEn', label: t('pnEn') }, { k: 'descAr', label: t('pdAr'), max: 600 }, { k: 'descEn', label: t('pdEn'), max: 600 },
-    { k: 'dims', label: t('pDims') }, { k: 'weight', label: t('pWeightG'), type: 'num' }, { k: 'price', label: t('accPrice'), type: 'num', req: 1 }];
+    { k: 'dims', label: t('pDims') }, { k: 'weight', label: t('pWeightG'), type: 'num' }, { k: 'price', label: t('accPrice'), type: 'num', req: 1 }, { k: 'tags', label: t('pTags'), max: 300 }];
   const extra = `<div class="field"><label>${t('pImgs')}</label><div class="cvEd" id="pmImgs"></div></div>
     <div class="field"><label>${t('pColors')}</label><div id="pmCols"></div><button type="button" class="mini" data-addc>${t('addColor')}</button></div>
     <div class="field"><label>${t('pThreads')}</label><div id="pmThr"></div>${M.threads.length ? `<button type="button" class="mini" data-addt>${t('addThread')}</button>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
@@ -2326,16 +2373,18 @@ function editProduct(id){
     const s = $('#pmAccS'); if(s) s.firstElementChild.textContent = acc.size ? M.accessories.filter(a => acc.has(a.id)).map(a => a.name).join('، ') : t('noneSel');
   };
   const drawImgs = () => { $('#pmImgs').innerHTML = imgs.map((u, i) => `<button type="button" data-rm="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><b>${ico('x')}</b></button>`).join('') + (imgs.length < 4 ? `<button type="button" data-add>${ico('plus')}</button>` : ''); };
-  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => `<div class="rw" data-i="${i}"><button type="button" class="cball" data-pc style="background:${esc(c.hex)}" aria-label="${t('pickColor')}"></button><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')} *" maxlength="30"${c.name ? '' : ' style="border-color:#e5484d"'}><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
+  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => c.custom
+    ? `<div class="rw" data-i="${i}"><span class="cball mix" aria-hidden="true"></span><input type="text" value="${esc(t('customColor'))}" disabled><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`
+    : `<div class="rw" data-i="${i}"><button type="button" class="cball" data-pc style="background:${esc(c.hex)}" aria-label="${t('pickColor')}"></button><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')} *" maxlength="30"${c.name ? '' : ' style="border-color:#e5484d"'}><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
   const thrLbl = m => m ? esc(m.type) + (m.color ? ' · ' + esc(m.color) : '') : t('pickThread');
   const drawThr = () => { if(!$('#pmThr')) return; $('#pmThr').innerHTML = thr.map((x, i) => { const cm = M.threads.find(y => y.id === x.id);
     return `<div class="trow" data-i="${i}"><div class="rw" data-i="${i}"><button type="button" class="xsel" data-xthr><span>${thrLbl(cm)}</span>${CHEV}</button><input type="text" class="g" inputmode="decimal" value="${esc(x.g)}" placeholder="${t('gramsL')}"><button type="button" class="cdel" data-rmt>${ico('x')}</button></div>
       <div class="xlist"><div>${M.threads.map(m => `<button type="button" class="xo${m.id === x.id ? ' cur' : ''}" data-xo="${esc(m.id)}">${thrLbl(m)}<small>${fmtPrice(m.spoolPrice)}</small></button>`).join('')}</div></div></div>`; }).join(''); };
-  formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price },
+  formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price, tags: cur.tags },
     async o => {
-      if(cols.some(c => !String(c.name || '').trim())) throw { code: 'color_name' };      // the name is what shows in the WhatsApp order
-      const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price),
-        images: imgs, colors: cols.filter(c => c.name || c.hex).map(c => (c.name ? c.name + '=' : '') + c.hex),
+      if(cols.some(c => !c.custom && !String(c.name || '').trim())) throw { code: 'color_name' };      // the name is what shows in the WhatsApp order
+      const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price), tags: o.tags,
+        images: imgs, colors: cols.filter(c => c.custom || c.name || c.hex).map(c => c.custom ? CUSTOM_TOKEN : (c.name ? c.name + '=' : '') + c.hex),
         threads: thr.filter(x => x.id && Number(x.g) > 0).map(x => ({ id: x.id, g: Number(x.g) })), accessories: [...acc],
         bestSeller: $('#pmBest').checked, active: $('#pmAct').checked };
       await api('saveProduct', body); await reloadCat(); await loadAdmProds();
@@ -2361,8 +2410,8 @@ function editProduct(id){
         const rm = e.target.closest('#pmImgs [data-rm]'), ad = e.target.closest('#pmImgs [data-add]'), row = e.target.closest('.rw');
         if(rm){ imgs.splice(Number(rm.dataset.rm), 1); drawImgs(); }
         else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'product', title: t('pImgs'), host: ad }); if(r){ imgs.push(r.url); drawImgs(); } }
-        else if(e.target.closest('[data-addc]')) pickColor(c => { cols.push(c); drawCols(); if(!c.name){ const ins = $('#pmCols').querySelectorAll('input[type=text]'); ins[ins.length - 1].focus(); } });
-        else if(e.target.closest('[data-pc]') && row){ const k = Number(row.dataset.i); pickColor(c => { cols[k].hex = c.hex; if(!cols[k].name) cols[k].name = c.name; drawCols(); if(!cols[k].name) $('#pmCols').querySelectorAll('input[type=text]')[k].focus(); }); }
+        else if(e.target.closest('[data-addc]')) pickColor(c => { cols.push(c); drawCols(); if(!c.name && !c.custom){ const ins = $('#pmCols').querySelectorAll('input[type=text]'); ins[ins.length - 1].focus(); } }, !cols.some(x => x.custom));
+        else if(e.target.closest('[data-pc]') && row){ const k = Number(row.dataset.i); pickColor(c => { if(c.custom) return; cols[k].hex = c.hex; if(!cols[k].name) cols[k].name = c.name; drawCols(); if(!cols[k].name) $('#pmCols').querySelectorAll('input[type=text]')[k].focus(); }, false); }
         else if(e.target.closest('[data-addt]')){ thr.push({ id: M.threads[0].id, g: '' }); drawThr(); drawCost(); }
         else if(e.target.closest('[data-rmc]') && row){ cols.splice(Number(row.dataset.i), 1); drawCols(); }
         else if(e.target.closest('[data-rmt]') && row){ thr.splice(Number(row.dataset.i), 1); drawThr(); drawCost(); }
@@ -2791,7 +2840,7 @@ function paintChats(){
   const adm = role() === 'admin';
   el.innerHTML = chatsData.length ? chatsData.map(c => `<button type="button" class="arow chrow${c.unread ? ' unread' : ''}" data-id="${esc(c.orderId)}">
     ${adm ? avatarHtml(c) : `<span class="avatar">${ico('msg')}</span>`}
-    <div class="ain"><b>${adm ? esc(c.name) + ' · ' : esc(t('msgOrder')) + ' '}<bdi dir="ltr">#${esc(c.orderId)}</bdi></b><small class="chp">${chPreview(c)}</small><small><i class="stdot ${esc(c.status)}"></i>${ordSt(c.status)} · ${fmtPrice(c.total)}</small></div>
+    <div class="ain"><b>${isCustomChat(c.orderId) ? (adm ? esc(c.name) + ' · ' : '') + esc(t('coTitle')) : (adm ? esc(c.name) + ' · ' : esc(t('msgOrder')) + ' ') + `<bdi dir="ltr">#${esc(c.orderId)}</bdi>`}</b><small class="chp">${chPreview(c)}</small>${isCustomChat(c.orderId) ? '' : `<small><i class="stdot ${esc(c.status)}"></i>${ordSt(c.status)} · ${fmtPrice(c.total)}</small>`}</div>
     <span class="ctm">${fmtChatTime(c.lastAt)}</span>${c.unread ? `<i class="bdg inl">${c.unread > 9 ? '9+' : c.unread}</i>` : ''}</button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('msgNone')}</p>`;
 }
@@ -2863,6 +2912,7 @@ function chSave(){
   const list = chMsgs.filter(m => !m.pending && !m.failed && String(m.id).indexOf('tmp') !== 0).slice(-60);
   store.set(chCvKey(), { me: chMe, order: chOrder, messages: list });
 }
+const isCustomChat = id => String(id).indexOf('CU-') === 0;
 function chDetHtml(o){
   const adm = role() === 'admin'; let i = 0; const R = (a, b) => `<div class="rw" style="--i:${i++}"><span>${a}</span><b>${b}</b></div>`;
   const items = (o.items || []).map(l => R(`${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}`, fmtPrice(l.price * l.qty))).join('');
@@ -2878,6 +2928,12 @@ function paintChatHead(force){
   const el = $('#chOrd'); if(!el || !chOrder) return;
   const key = [chOrder.id, chOrder.status, chOrder.total, lang, chProdTitle(chOrder)].join('|');
   if(!force && key === chHeadKey) return; chHeadKey = key;
+  if(isCustomChat(chOrder.id)){                                  // custom-order chat: no order card, no payment note
+    el.classList.remove('open');
+    el.innerHTML = `<div class="chtop" style="cursor:default"><span class="eic">${ico('sparkle')}</span><div class="ain"><b>${t('coTitle')}</b><small>${role() === 'admin' ? esc(chOrder.name) : t('coHead')}</small></div></div>`;
+    const nt = document.querySelector('.chnote'); if(nt) nt.style.display = 'none';
+    return;
+  }
   el.classList.toggle('open', chOpen);
   el.innerHTML = `<button type="button" class="chtop" id="chTop" aria-expanded="${chOpen}" aria-label="${t('chToggle')}"><span class="eic">${ico('orders')}</span><div class="ain"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${chProdTitle(chOrder) ? chProdTitle(chOrder) + ' · ' : ''}<bdi dir="ltr">#${esc(chOrder.id)}</bdi></b><small><i class="stdot ${esc(chOrder.status)}"></i>${ordSt(chOrder.status)} · ${fmtPrice(chOrder.total)}</small></div><span class="chcv">${ico('chev')}</span></button>
     <div class="chdet"><div><div class="chdin">${chDetHtml(chOrder)}</div></div></div>`;
