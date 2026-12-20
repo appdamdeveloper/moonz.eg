@@ -476,11 +476,14 @@ const ACTIONS = {
     bumpVersion_();
     return { item: clean_(item) };
   },
+  // Deleting a category also deletes every product inside it.
   deleteCategory(r) {
     auth_(r, 'admin');
-    if (readAll_('Products').some(p => String(p.catId) === String(r.id))) throw E_('cat_not_empty');
+    if (!readAll_('Categories').some(c => String(c.id) === String(r.id))) throw E_('not_found');
+    deleteRows_('Products', 'catId', r.id);
     const d = del_('Categories', r.id); bumpVersion_(); return d;
   },
+  deleteProduct(r) { auth_(r, 'admin'); const d = del_('Products', r.id); bumpVersion_(); return d; },
 
   // Phase 11b (admin). Full product list of one category (incl. cancelled ones) + create/update.
   adminProducts(r) {
