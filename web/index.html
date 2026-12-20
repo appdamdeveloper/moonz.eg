@@ -94,7 +94,10 @@ body.inner #back{opacity:1;pointer-events:auto}
 @media(max-width:480px){
   #tools{gap:4px}#tools .icon-btn{min-width:36px;padding:0 4px}.toggle{width:42px}
   [data-theme=dark] .toggle i{transform:translateX(16px)}
-  body.inner #lang{display:none}
+  /* inner pages: the language button collapses at once (so it never crosses the logo); coming back it waits for the logo to arrive, then fades in.
+     It is the LEFT-most tool, so the bell/theme/menu never move. */
+  #lang{overflow:hidden;transition:opacity .35s ease .5s}
+  body.inner #lang{width:0;min-width:0;padding:0;margin-inline-end:-4px;opacity:0;pointer-events:none;transition:opacity .1s}
 }
 
 /* ---------- 3b. Overlay + drawer (always slides in from the right, under the app bar) ---------- */
@@ -182,10 +185,20 @@ body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 /* Loader: wordmark only, blurred page behind, no container */
 [hidden]{display:none!important}
 #loader{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--bg1) 35%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fade .2s}
-#loader svg{width:min(52vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gold) 40%,transparent))}
-#loader .ghost{opacity:.2}
-@media(prefers-reduced-motion:reduce){#loader .trace{display:none}#loader .ghost{opacity:1}}
+  background:color-mix(in srgb,var(--bg1) 22%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fade .2s}
+/* cute bouncing balls — THE loading indicator for everything (page-level, buttons, uploads, chips) */
+.balls{--s:15px;--h:-26px;display:inline-flex;align-items:flex-end;justify-content:center;gap:calc(var(--s) * .6);height:calc(var(--s) * 3);pointer-events:none}
+.balls i{display:block;width:var(--s);height:var(--s);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fffa 0 16%,transparent 42%),var(--bc,var(--g));
+  box-shadow:0 3px 8px color-mix(in srgb,var(--g) 35%,transparent);
+  animation:ballUp .62s cubic-bezier(.3,.1,.5,1) infinite alternate;transform-origin:50% 100%}
+.balls i:nth-child(1){--bc:var(--g)}
+.balls i:nth-child(2){--bc:color-mix(in srgb,var(--g) 50%,var(--g2));animation-delay:.14s}
+.balls i:nth-child(3){--bc:var(--g2);animation-delay:.28s}
+.balls.sm{--s:8px;--h:-11px}
+.balls.lg{--s:20px;--h:-38px}
+@keyframes ballUp{0%{transform:translateY(0) scale(1.2,.8)}22%{transform:translateY(0) scale(1)}100%{transform:translateY(var(--h)) scale(1)}}
+@media(prefers-reduced-motion:reduce){.balls i{animation-duration:1.6s}}
 
 /* Popup: reference shape (22px radius, 28px padding, round tinted icon) + bounce entrance */
 .mback{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#0007;
@@ -331,6 +344,8 @@ button.avatar{padding:0;cursor:pointer}
 .pg.m1 .pc{flex-direction:row;align-items:stretch}
 .pg.m1 .pi{flex:0 0 42%;aspect-ratio:16/9;align-self:center}
 .pg.m1 .pb{flex:1;align-content:center;padding:12px 14px}
+.pvk,.pvk *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pvk{pointer-events:none}
+.pg,.pg *{-webkit-touch-callout:none}
 .pv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--bg)}
 .pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
 .pv img.on{opacity:1}
@@ -351,15 +366,21 @@ button.avatar{padding:0;cursor:pointer}
 .pinfo .ppr{color:var(--g);font-weight:700;font-size:1.25rem;margin-top:4px}
 .pinfo .pdesc{color:var(--tx);opacity:.85;margin-top:12px;line-height:1.7;white-space:pre-line}
 .plbl{font-size:.8rem;color:var(--mut);margin:16px 0 8px}
-.cchs{display:flex;flex-wrap:wrap;gap:8px}
-.cch{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:20px;border:1px solid var(--bd);background:var(--bg);font-size:.82rem;font-weight:600;transition:.2s}
-.cch i{width:18px;height:18px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);flex:none}
-.cch.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g)}
-.specs{display:grid;gap:8px;margin-top:6px}
-.specs div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
-.specs span{color:var(--mut)}.specs b{text-align:end}
-.pact{display:flex;gap:10px}.pact .btn{margin-top:0;flex:1}
-@media(min-width:900px){.pdp{grid-template-columns:1.2fr 1fr;align-items:start}.pdp .pgal{grid-column:1}.pdp .pright{grid-column:2;grid-row:1/span 2}.pdp .prel{grid-column:1/-1}}
+.pinfo{display:grid;gap:0}
+.pinfo .plbl{margin:18px 0 10px}
+.cchs{display:flex;flex-wrap:wrap;gap:12px}
+.cch{width:30px;height:30px;padding:0;border:0;background:none;border-radius:50%;display:grid;place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
+.cch i{width:26px;height:26px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);box-shadow:inset 0 0 0 2px #fff6;transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.cch:active i{transform:scale(.85)}
+.cch.on i{transform:scale(1.1);box-shadow:inset 0 0 0 2px #fff6,0 0 0 2px var(--card),0 0 0 4px var(--g)}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.specs div{display:inline-flex;align-items:baseline;gap:8px;padding:7px 14px;border-radius:20px;background:var(--bg);border:1px solid var(--bd);font-size:.85rem}
+.specs span{color:var(--mut);font-size:.78rem}.specs b{font-weight:700}
+.pright{display:grid;gap:16px;min-width:0}
+.pact{display:flex;gap:10px;padding-top:2px}.pact .btn{margin-top:0;flex:1;padding:10px 12px;font-size:.88rem;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.pact .btn svg.i{width:18px;height:18px}
+.pdp .prel{margin-top:8px}
+@media(min-width:900px){.pact .btn{flex:0 1 200px}.pdp{grid-template-columns:1.2fr 1fr;align-items:start}.pdp .pgal{grid-column:1}.pdp .pright{grid-column:2;grid-row:1/span 2}.pdp .prel{grid-column:1/-1}}
 
 /* ---------- 4. Splash (2s, shine bottom-left -> top-right) ---------- */
 #splash{
@@ -567,7 +588,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .pg{--cols:4}.pg.m3{--cols:6}.pg.m1{--cols:2}
   .pdp{grid-template-columns:1.1fr 1fr;align-items:start}.pdp .pgal{grid-column:1}.pdp .pright{grid-column:2;grid-row:1/span 2}.pdp .prel{grid-column:1/-1}
   .cart{grid-template-columns:1.4fr 1fr;align-items:start}
-  #loader svg{width:min(30vw,200px)}
+  .balls.lg{--s:16px;--h:-28px}
   .toast{max-width:min(420px,70vw)}
 }
 @media print{#bar,#bnav,#drawer,#overlay,#splash,#toasts{display:none!important}main{padding:0}}
@@ -586,15 +607,14 @@ body.kb .pwab{display:none}
 .busy{position:relative}
 .bz{position:absolute;inset:0;z-index:2;display:grid;place-items:center;border-radius:inherit;pointer-events:none;
   background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .15s}
-.bz i,.bzchip i{width:22px;height:22px;border-radius:50%;border:3px solid color-mix(in srgb,var(--g) 25%,transparent);border-top-color:var(--g);animation:bzspin .7s linear infinite}
+.bz .balls{--s:9px;--h:-12px}
 .btn.busy{color:transparent}.btn.busy .bz{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.btn.busy .bz i{border-color:#fff5;border-top-color:#fff}
+.btn.busy .bz .balls i{background:#fff;box-shadow:none}
 .btn.busy,.btn.busy:disabled{opacity:1}
 @keyframes bzspin{to{transform:rotate(360deg)}}
 .bzchip{position:fixed;z-index:27;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;
   padding:9px 16px;border-radius:30px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;font-size:.85rem;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
-.bzchip i{width:16px;height:16px;border-width:2.5px}
-@media(prefers-reduced-motion:reduce){.bz i,.bzchip i{animation-duration:1.8s}}
+.bzchip .balls{--s:7px;--h:-10px;height:22px}
 @media(orientation:landscape) and (max-height:500px){.bzchip{bottom:calc(66px + env(safe-area-inset-bottom))}}
 
 /* Phase 17+: admin orders · cart badge · grid hearts */
@@ -608,6 +628,20 @@ body.kb .pwab{display:none}
 #bnav .bdg{top:3px;inset-inline-end:calc(50% - 24px)}
 .pc .pfav{width:32px;height:32px;top:6px;inset-inline-end:6px;z-index:3}
 .pc .pfav svg.i{width:17px;height:17px}
+
+/* the ads ticker is max-content wide: let every Home block shrink to the screen instead of stretching the grid column */
+.home>*{min-width:0}
+#adsHost,#slHost,#catHost,#prodHost{min-width:0;max-width:100%}
+/* switch account */
+.swbtn{display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:5px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.8rem;font-weight:600}
+.swbtn svg.i{width:16px;height:16px;color:var(--g)}
+.swbtn:active{transform:scale(.94)}
+.swlist{display:grid;gap:8px;max-height:46vh;overflow:auto;padding:2px}
+.swrow{cursor:pointer}
+.swrow .avatar{width:42px;height:42px;font-size:1rem}
+.swx{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--mut);flex:none}
+.swx svg.i{width:16px;height:16px}
+.swx:hover{color:#e5484d}
 
 /* links: no default blue/underline anywhere (admin hub cards are <a> tags) */
 a{color:inherit;text-decoration:none}
@@ -658,11 +692,11 @@ a{color:inherit;text-decoration:none}
     <svg viewBox="0 0 250 70.96" fill="url(#gold)"><use href="#wordmark"/></svg>
   </a>
   <div id="tools">
-    <button id="bell" class="icon-btn" type="button" hidden aria-label="Notifications" onclick="location.hash='#/notifications'"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i class="bdg" id="bellN" hidden></i></button>
     <button id="lang" class="icon-btn" type="button">
       <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
       <span id="langTxt">EN</span>
     </button>
+    <button id="bell" class="icon-btn" type="button" hidden aria-label="Notifications" onclick="location.hash='#/notifications'"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i class="bdg" id="bellN" hidden></i></button>
     <button id="theme" class="toggle" type="button" role="switch" aria-checked="false">
       <i>
         <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
@@ -678,20 +712,7 @@ a{color:inherit;text-decoration:none}
 <div id="overlay" hidden></div>
 <aside id="drawer" hidden></aside>
 
-<div id="loader" hidden aria-live="polite" aria-busy="true">
-  <svg viewBox="0 0 250 70.96">
-    <defs>
-      <linearGradient id="loadG" gradientUnits="userSpaceOnUse" x1="-110" y1="0" x2="0" y2="0">
-        <stop offset="0" stop-color="#d9b06a" stop-opacity="0"/>
-        <stop offset=".6" stop-color="#d1a257" stop-opacity="1"/>
-        <stop offset="1" stop-color="#d9b06a" stop-opacity="0"/>
-        <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="370 0" dur="1.9s" repeatCount="indefinite"/>
-      </linearGradient>
-    </defs>
-    <g class="ghost" fill="url(#gold)"><use href="#wordmark"/></g>
-    <g class="trace" fill="url(#loadG)"><use href="#wordmark"/></g>
-  </svg>
-</div>
+<div id="loader" hidden aria-live="polite" aria-busy="true"><div class="balls lg"><i></i><i></i><i></i></div></div>
 <div id="modalHost"></div>
 <div id="toasts" aria-live="polite"></div>
 
@@ -726,7 +747,7 @@ const I18N = {
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
     dHome:'الرئيسية', dFavs:'المفضلة', dHub:'لوحة الأدمن', dAccount:'حسابي', dPrivacy:'سياسة الخصوصية',
-    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', busyTxt:'جاري التحميل…', upImg:'جاري رفع الصورة…', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'تم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
+    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', busyTxt:'جاري التحميل…', updTxt:'بنحمّل الجديد…', upImg:'جاري رفع الصورة…', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'تم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
     guest:'زائرة', roleAdmin:'أدمن', roleCustomer:'عميلة', roleGuest:'زائر',
     emptyCart:'السلة فاضية. أضيفي منتجات تعجبك', emptyFavs:'مفيش مفضلات لسه. دوسي على القلب في أي منتج',
     emptyOrders:'مفيش طلبات لسه', soonMsg:'الصفحة دي هتتجهز في مرحلة قادمة',
@@ -765,7 +786,7 @@ const I18N = {
     annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
     hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
     hubAcc:'الحسابات', accMonth:'شهري', accWeek:'أسبوعي', accRev:'الإيراد', accProfit:'صافي الربح', accOrders:'عدد الطلبات', accAvg:'متوسط الطلب', accShip:'الشحن المحصّل', accCost:'تكلفة الخامات', accMargin:'هامش الربح', accVsPrev:'الحالية عن السابقة', accVsNext:'التالية عن الحالية', accNoData:'مفيش طلبات في الفترة دي', accRevS:'الإيراد', accProS:'الربح', accEst:'تكلفة بعض الأوردرات القديمة تقديرية (محسوبة من أسعار الخامات الحالية).', accNote:'الإيراد = مبيعات المنتجات من غير الشحن، والطلبات الملغية مش بتتحسب.',
-    ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
+    ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',dSwitch:'تبديل الحساب',swTitle:'حساباتك على الجهاز',swAdd:'إضافة حساب',swCur:'الحالي',swRemove:'إزالة من الجهاز',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
     delUserAsk:'هيتم حذف الحساب ده نهائيًا (الطلبات القديمة هتفضل محفوظة). متأكدة؟', resetTitle:'كود إعادة تعيين الباسورد', resetNote:'الكود صالح 24 ساعة ويُستخدم مرة واحدة، وبيظهر دلوقتي بس. أي كود قديم للعميل اتلغى.', copy:'نسخ', copied:'تم النسخ',
     sendWa:'إرسال على واتساب', waResetMsg:'كود إعادة تعيين الباسورد في Moonz 🌙: {c}\nصالح 24 ساعة ويُستخدم مرة واحدة.', addAdmin:'إضافة أدمن', addAdminHint:'الأدمن الجديد هيتطلب منه تغيير الباسورد أول ما يدخل.', adminAdded:'تمت إضافة الأدمن',
     waNum:'رقم واتساب المتجر', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بتتبعتله كل الرسائل الأوتوماتيك (الطلبات ونسيت الباسورد). مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
@@ -778,7 +799,7 @@ const I18N = {
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
     dHome:'Home', dFavs:'Favorites', dHub:'Admin Hub', dAccount:'My account', dPrivacy:'Privacy policy',
-    dInquiry:'Send an inquiry', dInstall:'Install the app', busyTxt:'Loading…', upImg:'Uploading image…', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'App installed 🎉', dLogin:'Log in', dLogout:'Log out',
+    dInquiry:'Send an inquiry', dInstall:'Install the app', busyTxt:'Loading…', updTxt:'Loading new stuff…', upImg:'Uploading image…', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'App installed 🎉', dLogin:'Log in', dLogout:'Log out',
     guest:'Guest', roleAdmin:'Admin', roleCustomer:'Customer', roleGuest:'Visitor',
     emptyCart:'Your cart is empty. Add something you love', emptyFavs:'No favorites yet. Tap the heart on any product',
     emptyOrders:'No orders yet', soonMsg:'This page is coming in a later phase',
@@ -817,7 +838,7 @@ const I18N = {
     annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
     hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
     hubAcc:'Accounts', accMonth:'Monthly', accWeek:'Weekly', accRev:'Revenue', accProfit:'Net profit', accOrders:'Orders', accAvg:'Average order', accShip:'Shipping collected', accCost:'Material cost', accMargin:'Profit margin', accVsPrev:'Current vs previous', accVsNext:'Next vs current', accNoData:'No orders in this period', accRevS:'Revenue', accProS:'Profit', accEst:'Cost of some older orders is an estimate (from current material prices).', accNote:'Revenue = product sales excluding shipping; cancelled orders are not counted.',
-    ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
+    ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',dSwitch:'Switch account',swTitle:'Accounts on this device',swAdd:'Add account',swCur:'Current',swRemove:'Remove from this device',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
     delUserAsk:'This account will be deleted permanently (past orders are kept). Sure?', resetTitle:'Password reset code', resetNote:'Valid for 24 hours, single use, and shown only now. Any older code for this customer is cancelled.', copy:'Copy', copied:'Copied',
     sendWa:'Send via WhatsApp', waResetMsg:'Your Moonz 🌙 password reset code: {c}\nValid for 24 hours, single use.', addAdmin:'Add admin', addAdminHint:'The new admin will be asked to change the password on first login.', adminAdded:'Admin added',
     waNum:'Store WhatsApp number', shipFeeL:'Shipping fee', stHint:'All automatic WhatsApp messages (orders, forgot password) go to this number. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
@@ -927,7 +948,7 @@ const Busy = (() => {
     if(n === 1){
       timer = setTimeout(() => {
         chip = document.createElement('div'); chip.className = 'bzchip'; chip.setAttribute('role', 'status');
-        chip.innerHTML = `<i></i><span></span>`; chip.lastChild.textContent = label || t('busyTxt'); document.body.appendChild(chip);
+        chip.innerHTML = `<b class="balls sm"><i></i><i></i><i></i></b><span></span>`; chip.lastChild.textContent = label || t('busyTxt'); document.body.appendChild(chip);
       }, 150);
     }
     return () => { n = Math.max(0, n - 1); if(n === 0){ clearTimeout(timer); if(chip){ chip.remove(); chip = null; } } };
@@ -937,7 +958,7 @@ const Busy = (() => {
     if(el._bz === 1){
       el.classList.add('busy');
       if(el.matches('button,.btn')){ el._dis = el.disabled; el.disabled = true; }
-      const sp = document.createElement('span'); sp.className = 'bz'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = '<i></i>';
+      const sp = document.createElement('span'); sp.className = 'bz'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = '<b class="balls"><i></i><i></i><i></i></b>';
       el.appendChild(sp);
     }
     return () => {
@@ -1173,10 +1194,19 @@ async function changeAvatar(){
    ===================================================== */
 const session = () => store.get('session', null);
 const role = () => (session() && session().role) || 'guest';
-function saveSession(token, u){
-  store.set('session', { token, id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl || '', mustChange: !!u.mustChange });
+/* Accounts saved on this device (for "switch account"): [{token,id,name,role,avatarUrl}] */
+const accounts = () => store.get('accounts', []);
+function saveAccount(a){
+  const L = accounts().filter(x => x.id !== a.id); L.unshift({ token: a.token, id: a.id, name: a.name, role: a.role, avatarUrl: a.avatarUrl || '' });
+  store.set('accounts', L.slice(0, 6));
 }
-function clearSession(){ store.set('session', null); }
+function forgetAccount(id){ store.set('accounts', accounts().filter(x => x.id !== id)); }
+function saveSession(token, u){
+  const s = { token, id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl || '', mustChange: !!u.mustChange };
+  store.set('session', s); saveAccount(s);
+}
+// forget=true: also drop it from the saved accounts (logout / expired token); false: just step out (used by "add account")
+function clearSession(forget = true){ purgeCache(); const s = session(); if(forget && s) forgetAccount(s.id); store.set('session', null); }
 
 /* api(action, data, {silent}) -> data. Throws {code}. Wrapped by Loader unless silent. */
 async function api(action, data = {}, opts = {}){
@@ -1209,6 +1239,18 @@ async function api(action, data = {}, opts = {}){
     throw e;
   }
 }
+/* apiSWR: show the saved copy instantly, ask the server silently, repaint only if something changed.
+   First time (no saved copy) it loads once with the normal indicator. Saved copies are per user and wiped on logout. */
+async function apiSWR(action, data, onData, onFail){
+  const s = session(), key = 'c.' + (s ? s.id : '-') + '.' + action + '.' + JSON.stringify(data || {});
+  const hit = store.get(key, null);
+  if(hit) onData(hit);
+  try{
+    const d = await api(action, data || {}, hit ? { silent: true } : {});
+    if(!hit || JSON.stringify(d) !== JSON.stringify(hit)){ store.set(key, d); onData(d); }
+  }catch(e){ if(!hit){ toast(errMsg(e), 'err'); onFail && onFail(e); } }
+}
+const purgeCache = () => { try{ Object.keys(localStorage).filter(k => k.indexOf('moonz.c.') === 0).forEach(k => localStorage.removeItem(k)); }catch(e){} };
 const errMsg = e => { const k = 'e_' + ((e && e.code) || 'server_error'); const m = t(k); return (m === k ? t('e_server_error') : m) + (e && e.code === 'network' && e.detail ? ' (' + e.detail + ')' : ''); };
 
 function onAuth(d, msgKey){
@@ -1332,7 +1374,7 @@ const emptyPage = (icon, title, msg) =>
    Phase 7: Home — search · ads ticker · best-sellers slider · categories
    Data = ONE public call `catalog` (cached in localStorage 'catalog'; re-checked by version `v`, so only changes download).
    ===================================================== */
-const HomeState = { cat: null, q: '' };            // Phase 8 reads these to filter the products grid
+const HomeState = { cat: store.get('homeCat', null), q: '' };            // Phase 8 reads these to filter the products grid
 let catData = store.get('catalog', null), catChecked = 0, slideTimer = null;
 const pickL = (o, k) => (lang === 'ar' ? (o[k + 'Ar'] || o[k + 'En']) : (o[k + 'En'] || o[k + 'Ar'])) || '';
 const fmtPrice = n => Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur');
@@ -1357,6 +1399,9 @@ function initHome(){
   if(catData && Date.now() - catChecked < 60000) return;     // checked a minute ago -> no network
   refreshCatalog();
 }
+const imgUrls = d => { const a = []; ((d && d.products) || []).forEach(p => { if(p.image) a.push(p.image); (p.images || []).forEach(u => a.push(u)); });
+  ((d && d.slider) || []).forEach(x => x.imageUrl && a.push(x.imageUrl)); ((d && d.categories) || []).forEach(c => (c.covers || []).forEach(u => a.push(u))); return Array.from(new Set(a.filter(Boolean))); };
+const preload = (urls, ms = 6000) => Promise.race([Promise.all(urls.map(u => new Promise(r => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.onload = i.onerror = r; i.src = u; }))), sleep(ms)]);
 async function refreshCatalog(){
   const had = !!catData;
   try{
@@ -1364,12 +1409,17 @@ async function refreshCatalog(){
     const d = await api('catalog', { v: had ? catData.v : '' }, { silent: had });
     catChecked = Date.now();
     if(d.same) return;
+    if(had){                                                        // new content: preload only the new images behind the cute chip, then swap
+      const old = new Set(imgUrls(catData)), fresh = imgUrls(d).filter(u => !old.has(u)).slice(0, 14);
+      if(fresh.length) await Busy.wrap(null, () => preload(fresh), { label: t('updTxt') });
+    }
     catData = d; store.set('catalog', d);
     if(curPath() === '/') paintHome(); else if(/^\/(product\/|favs)/.test(curPath())) render();
   }catch(e){ if(!had) toast(errMsg(e), 'err'); }
 }
 function paintHome(){
   const d = catData; if(!d || !$('#adsHost')) return;
+  if(HomeState.cat && !(d.categories || []).some(c => String(c.id) === String(HomeState.cat))) HomeState.cat = null;
   paintAds(d.ads || []); paintSlider(d.slider || []); paintCats(d.categories || []); paintProducts();
   const none = !(d.ads || []).length && !(d.slider || []).length && !(d.categories || []).length && !(d.products || []).length;
   $('#homeEmpty').innerHTML = none ? `<section class="card empty"><div class="eic">${ico('sparkle')}</div><p>${t('homeSoon')}</p></section>` : '';
@@ -1454,6 +1504,7 @@ const dotsHtml = cols => {
   return `<div class="cd">${a.slice(0, 5).map(c => `<i style="background:${esc(c.hex)}" title="${esc(c.name)}"></i>`).join('')}${a.length > 5 ? `<small>+${a.length - 5}</small>` : ''}</div>`;
 };
 function filteredProducts(){
+  store.set('homeCat', HomeState.cat);
   const q = normQ(HomeState.q);
   return ((catData && catData.products) || []).filter(p =>
     (!HomeState.cat || String(p.catId) === String(HomeState.cat)) && (!q || normQ(p.nameAr + ' ' + p.nameEn).includes(q)));
@@ -1491,10 +1542,12 @@ function bindProductGesture(g){
   if(!g) return;
   let timer = null, sx = 0, sy = 0, held = false;
   g.addEventListener('contextmenu', e => e.preventDefault());
+  g.addEventListener('selectstart', e => e.preventDefault());
   g.addEventListener('pointerdown', e => {
     const c = e.target.closest('.pc'); if(!c || e.target.closest('[data-fav]')) return;
     held = false; sx = e.clientX; sy = e.clientY;
     clearTimeout(timer);
+    try{ getSelection().removeAllRanges(); }catch(_){}
     timer = setTimeout(() => { held = true; previewProduct(c.dataset.pid); }, 450);
   });
   g.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10){ clearTimeout(timer); timer = null; } });
@@ -1518,6 +1571,8 @@ function previewProduct(id){
   const imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
   const pop = Popup.open({ title: '', html: `<div class="pv">${imgs.length ? imgs.map((u, i) => `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="${i ? '' : 'on'}">`).join('') : ''}</div>
     <div class="pvi"><b>${esc(pickL(p, 'name'))}</b><span>${fmtPrice(p.price)}</span>${dotsHtml(p.colors)}</div>` });
+  pop.el.parentElement.classList.add('pvk');                          // preview is not selectable / touchable: the held finger must never select the name
+  try{ getSelection().removeAllRanges(); }catch(e){}
   let k = 0, tm = null;
   if(imgs.length > 1){
     const els = pop.el.querySelectorAll('.pv img');
@@ -1577,7 +1632,7 @@ function productPage(){
     <div class="pright">
       <section class="card pinfo"><h1>${esc(pickL(p, 'name'))}</h1><div class="ppr">${fmtPrice(p.price)}</div>
         ${cols.length ? `<div class="plbl">${t('pColor')}</div><div class="cchs" id="pCols">${cols.map((c, i) =>
-          `<button type="button" class="cch${i ? '' : ' on'}" data-c="${esc(c.name || c.hex)}"><i style="background:${esc(c.hex)}"></i>${esc(c.name || '')}</button>`).join('')}</div>` : ''}
+          `<button type="button" class="cch${i ? '' : ' on'}" data-c="${esc(c.name || c.hex)}" aria-label="${esc(c.name || c.hex)}" title="${esc(c.name || '')}"><i style="background:${esc(c.hex)}"></i></button>`).join('')}</div>` : ''}
         ${desc ? `<p class="pdesc">${esc(desc)}</p>` : ''}
         ${p.dims || wTxt ? `<div class="specs">${p.dims ? `<div><span>${t('pDims')}</span><b>${esc(p.dims)}</b></div>` : ''}${wTxt ? `<div><span>${t('pWeight')}</span><b>${esc(wTxt)}</b></div>` : ''}</div>` : ''}
       </section>
@@ -2016,8 +2071,7 @@ async function initCust(){
   $('#custQ').oninput = e => { custQ = e.target.value; paintCust(); };
   $('#admAdd').onclick = addAdminPopup;
   $('#custList').onclick = e => { const r = e.target.closest('.arow'); if(!r) return; const u = usrData.users.find(x => x.id === r.dataset.id); if(u) custPopup(u); };
-  try{ usrData = await api('adminUsers'); }catch(e){ toast(errMsg(e), 'err'); usrData = { users: [] }; }
-  paintCust();
+  await apiSWR('adminUsers', {}, d => { usrData = d; paintCust(); }, () => { usrData = { users: [] }; paintCust(); });
 }
 function paintCust(){
   const el = $('#custList'); if(!el || !usrData) return;
@@ -2102,9 +2156,9 @@ async function initSlider(){
   $('#slAdd').onclick = () => editSlide('');
   $('#slList').onclick = e => { const r = e.target.closest('.arow'); if(r) editSlide(r.dataset.id); };
   try{ slData = (await api('adminSlider')).items; }catch(e){ toast(errMsg(e), 'err'); slData = []; }
-  paintSlider();
+  paintSliderAdm();
 }
-function paintSlider(){
+function paintSliderAdm(){
   const el = $('#slList'); if(!el) return;
   el.innerHTML = slData.length ? slData.map(x => `<button type="button" class="arow" data-id="${esc(x.id)}"><img class="slth" src="${esc(x.imageUrl)}" alt="" referrerpolicy="no-referrer"><div class="ain"><b>#${Number(x.order) || 0}</b><small>${esc(x.link || '—')}</small></div></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
@@ -2117,9 +2171,9 @@ function editSlide(id){
       if(!img) throw { code: 'no_img' };
       const d = await api('saveSlider', { id, imageUrl: img, link: o.link, order: Number(o.order) || 0 });
       const i = slData.findIndex(x => x.id === d.item.id); if(i >= 0) slData[i] = d.item; else slData.push(d.item);
-      slData.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); paintSlider(); reloadCat().catch(() => {});
+      slData.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); paintSliderAdm(); reloadCat().catch(() => {});
     },
-    id ? async () => { await api('deleteSlider', { id }); slData = slData.filter(x => x.id !== id); paintSlider(); reloadCat().catch(() => {}); } : null,
+    id ? async () => { await api('deleteSlider', { id }); slData = slData.filter(x => x.id !== id); paintSliderAdm(); reloadCat().catch(() => {}); } : null,
     `<div class="field"><label>${t('slImg')}</label><button type="button" class="slEd" id="slEd"></button></div>`,
     () => { draw(); $('#slEd').onclick = async () => { const r = await ImageTool.pickAndUpload({ kind: 'slider', title: t('slImg'), host: $('#slEd') }); if(r){ img = r.url; draw(); } }; });
 }
@@ -2132,9 +2186,9 @@ async function initAds(){
   $('#annBtn').onclick = sendAnn;
   $('#adList').onclick = e => { const r = e.target.closest('.arow'); if(r) editAd(r.dataset.id); };
   try{ adData = (await api('adminAds')).items; }catch(e){ toast(errMsg(e), 'err'); adData = []; }
-  paintAds();
+  paintAdsAdm();
 }
-function paintAds(){
+function paintAdsAdm(){
   const el = $('#adList'); if(!el) return;
   el.innerHTML = adData.length ? adData.map(a => `<button type="button" class="arow${a.active ? '' : ' off'}" data-id="${esc(a.id)}"><span class="eic" style="color:var(--g)">${ico('mega')}</span><div class="ain"><b>${esc(pickL(a, 'text') || '—')}</b></div></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
@@ -2145,9 +2199,9 @@ function editAd(id){
     async o => {
       const d = await api('saveAd', { id, textAr: o.textAr, textEn: o.textEn, active: $('#adOn').checked });
       const i = adData.findIndex(x => x.id === d.item.id); if(i >= 0) adData[i] = d.item; else adData.unshift(d.item);
-      paintAds(); reloadCat().catch(() => {});
+      paintAdsAdm(); reloadCat().catch(() => {});
     },
-    id ? async () => { await api('deleteAd', { id }); adData = adData.filter(x => x.id !== id); paintAds(); reloadCat().catch(() => {}); } : null,
+    id ? async () => { await api('deleteAd', { id }); adData = adData.filter(x => x.id !== id); paintAdsAdm(); reloadCat().catch(() => {}); } : null,
     `<label class="chk"><input type="checkbox" id="adOn"${cur.active ? ' checked' : ''}> ${t('adOn')}</label>`);
 }
 function sendAnn(){
@@ -2217,8 +2271,7 @@ async function initAccounts(){
     if(n){ const nx = acShift(acCur, acMode, Number(n.dataset.nav)); if(nx <= now){ acCur = nx; paintAcc(); } }
     else if(g){ const nx = acShift(acCur, acMode, Number(g.dataset.i) - 3); if(nx <= now){ acCur = nx; paintAcc(); } }
   };
-  try{ acData = (await api('adminAccounts')).orders.map(o => Object.assign(o, { d: new Date(o.t) })).filter(o => !isNaN(o.d)); }catch(e){ toast(errMsg(e), 'err'); acData = []; }
-  paintAcc();
+  await apiSWR('adminAccounts', {}, d => { acData = d.orders.map(o => Object.assign(o, { d: new Date(o.t) })).filter(o => !isNaN(o.d)); paintAcc(); }, () => { acData = []; paintAcc(); });
 }
 function paintAcc(){
   const host = $('#acBody'); if(!host) return;
@@ -2304,7 +2357,7 @@ function initAcct(){
       const v = $('#dlPw').value; if(!v){ Fields.err('dlPw', t('errPw')); return false; }
       try{ await api('deleteMyAccount', { password: Fields.normPw(v) }); pop.close(); logout(); }
       catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
-  api('myOrders').then(d => {
+  apiSWR('myOrders', {}, d => {
     const host = $('#pfOrd'); if(!host) return;
     host.innerHTML = d.items.length ? d.items.map(o => `<button type="button" class="arow" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)} · ${t('st_' + o.status) === 'st_' + o.status ? esc(o.status) : t('st_' + o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span></button>`).join('')
       : `<p class="lochint" style="text-align:center">${t('pfNoOrders')}</p>`;
@@ -2312,7 +2365,7 @@ function initAcct(){
       const r = e.target.closest('.arow'); if(!r) return; const o = d.items.find(x => x.id === r.dataset.id); if(!o) return;
       Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div>`, actions: [{ label: t('close'), kind: 'ghost' }] });
     };
-  }).catch(e => toast(errMsg(e), 'err'));
+  });
 }
 
 /* ----- Privacy policy (text from the Sheet; cached, refreshed in the background) ----- */
@@ -2345,8 +2398,7 @@ const ordPage = () => `<h2 class="sech">${t('navOrders')}</h2><div class="ostat"
 async function initOrders(){
   $('#ordBar').onclick = e => { const b = e.target.closest('button'); if(b){ ordFilter = b.dataset.f; paintOrders(); } };
   $('#ordList').onclick = e => { const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
-  try{ ordData = (await api('adminOrders')).items; }catch(e){ toast(errMsg(e), 'err'); ordData = []; }
-  paintOrders();
+  await apiSWR('adminOrders', {}, d => { ordData = d.items; paintOrders(); }, () => { ordData = []; paintOrders(); });
 }
 function paintOrders(){
   const bar = $('#ordBar'), el = $('#ordList'); if(!bar || !el) return;
@@ -2516,7 +2568,7 @@ function buildDrawer(){
   const avatar = s ? (s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(name.trim().charAt(0).toUpperCase())) : ico('user');
   const avHtml = s ? `<button type="button" class="avatar lg" data-act="avatar" aria-label="${t('avChange')}">${avatar}<i class="avb">${ico('camera')}</i></button>` : `<div class="avatar lg">${avatar}</div>`;
   $('#drawer').innerHTML =
-    `<div class="dh">${avHtml}<b>${esc(name)}</b><span class="role">${roleTxt}</span></div>` +
+    `<div class="dh">${avHtml}<b>${esc(name)}</b><span class="role">${roleTxt}</span>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div>` +
     items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span></a>`).join('') +
     (inst ? `<button class="tile" style="--i:${items.length}" data-act="install">${ico('install')}<span>${t('dInstall')}</span></button>` : '') +
     (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '');
@@ -2537,6 +2589,25 @@ function closeDrawer(instant){
   if(instant){ hide(); } else { d.classList.add('out'); ov.classList.add('out'); setTimeout(hide, 280); }
 }
 function logout(){ clearSession(); closeDrawer(true); renderChrome(); location.hash = '#/'; render(); }
+function switchTo(id){
+  const a = accounts().find(x => x.id === id); if(!a) return;
+  store.set('session', { token: a.token, id: a.id, name: a.name, role: a.role, avatarUrl: a.avatarUrl || '', mustChange: false });
+  closeDrawer(true); renderChrome(); location.hash = '#/'; render(); refreshSession();
+  toast(t('welcomeBack') + ' ' + a.name, 'ok');
+}
+function switchPopup(){
+  const cur = session(); closeDrawer(true);
+  const row = a => `<div class="arow swrow" data-id="${esc(a.id)}" role="button" tabindex="0"><span class="avatar">${a.avatarUrl ? `<img src="${esc(a.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(String(a.name).trim().charAt(0).toUpperCase())}</span><div class="ain"><b>${esc(a.name)}${cur && a.id === cur.id ? `<span class="rolebadge">${t('swCur')}</span>` : ''}</b><small>${a.role === 'admin' ? t('roleAdmin') : t('roleCustomer')} · <bdi dir="ltr">${esc(a.id)}</bdi></small></div>${cur && a.id === cur.id ? '' : `<button type="button" class="swx" data-rm="${esc(a.id)}" aria-label="${t('swRemove')}">${ico('x')}</button>`}</div>`;
+  const pop = Popup.open({ icon: 'user', title: t('swTitle'), html: `<div class="swlist">${accounts().map(row).join('')}</div>`,
+    actions: [{ label: t('close'), kind: 'ghost' }, { label: t('swAdd'), onClick: () => { clearSession(false); renderChrome(); location.hash = '#/login'; render(); } }] });
+  pop.el.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]');
+    if(rm){ e.stopPropagation(); forgetAccount(rm.dataset.rm); const r = rm.closest('.swrow'); if(r) r.remove(); return; }
+    const r = e.target.closest('.swrow'); if(!r) return;
+    if(cur && r.dataset.id === cur.id) return;
+    pop.close(); switchTo(r.dataset.id);
+  });
+}
 
 /* ---------- render ---------- */
 function renderChrome(){ buildNav(); updateNav(curPath()); loadNotifs(); }
@@ -2554,11 +2625,24 @@ function render(){
   R.init && R.init();
   document.body.classList.toggle('inner', !!R.inner);
   updateNav(p);
-  window.scrollTo(0, 0);
+  if(!/^\/(login|register|forgot)/.test(p)) store.set('lastRoute', p);
+  if(resume && resume.p === p){ const y = resume.y; resume = null; restoreScroll(y); } else window.scrollTo(0, 0);
 }
+/* reopening the app lands on the last page at the same scroll position (data comes from the local copy, so it is instant) */
+let resume = null;
+function restoreScroll(y, tries = 0){
+  window.scrollTo(0, y);
+  if(Math.abs(scrollY - y) > 4 && tries < 20) setTimeout(() => restoreScroll(y, tries + 1), 60);   // page may still be growing (async lists)
+}
+{ let st = 0; addEventListener('scroll', () => { const n = Date.now(); if(n - st < 400) return; st = n; store.set('lastScroll', { p: curPath(), y: Math.round(scrollY) }); }, { passive: true });
+  addEventListener('pagehide', () => store.set('lastScroll', { p: curPath(), y: Math.round(scrollY) })); }
 
 /* ---------- boot ---------- */
 function boot(){
+  try{ history.scrollRestoration = 'manual'; }catch(e){}
+  { const h = location.hash; const lr = store.get('lastRoute', null), ls = store.get('lastScroll', null);
+    if((!h || h === '#' || h === '#/') && lr && lr !== '/') history.replaceState(null, '', '#' + lr);
+    if(ls && ls.p === curPath() && ls.y > 0) resume = ls; }
   applyLang(); renderChrome(); render();
   window.addEventListener('hashchange', render);
   $('#lang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
@@ -2574,6 +2658,7 @@ function boot(){
     const a = e.target.closest('[data-act]');
     if(a && a.dataset.act === 'logout') logout();
     if(a && a.dataset.act === 'avatar') changeAvatar();
+    if(a && a.dataset.act === 'switch') switchPopup();
     if(a && a.dataset.act === 'install'){ closeDrawer(); PWA.install(); }
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
@@ -2585,6 +2670,7 @@ function boot(){
   setTheme(intro ? 'light' : store.get('theme', 'light'), false);
   // splash removes itself after SPLASH_MS (CSS fades it out at 1.7s)
   setTimeout(() => { $('#splash').remove(); if(intro) themeIntro(); }, CONFIG.SPLASH_MS);
+  { const s0 = session(); if(s0 && s0.token) saveAccount(s0); }      // accounts that were already signed in before this feature
   refreshSession();
   PWA.init();
   setInterval(() => loadNotifs(), 60000);
