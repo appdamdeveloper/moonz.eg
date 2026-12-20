@@ -1006,6 +1006,7 @@ const root = document.documentElement;
 /* ---------- i18n ---------- */
 const I18N = {
   ar: {
+    pushTitle:'فعّلي الإشعارات 🔔', pushBody:'هتوصلك رسايل الشات وتحديثات طلبك والعروض حتى لو التطبيق مقفول.', pushYes:'تفعيل', pushLater:'مش دلوقتي', pushOn:'تم تفعيل الإشعارات 🎉', pushDenied:'الإشعارات متقفلة من إعدادات المتصفح. فعّليها من هناك', pushNoSup:'المتصفح ده مبيدعمش الإشعارات', pushIos:'على iPhone ثبّتي Moonz على الشاشة الرئيسية الأول وبعدين فعّلي الإشعارات', pushFail:'مقدرناش نفعّل الإشعارات، حاولي تاني', dPush:'تفعيل الإشعارات',
     dMessages:'الرسايل', ordChat:'فتح الشات', trkNew:'تم الاستلام', trkBtn:'تابع الطلب من هنا', okMsg:'هنتواصل معاكي في أقرب وقت 💕', okSub:'تقدري تتابعي طلبك وتكلمينا من الشات', trkCan:'تم إلغاء الطلب', ordNo:'رقم الطلب', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل', chPayNote:'هنبدأ تجهيز الأوردر بعد تحويل *نص المبلغ* وإرسال *صورة التحويل* هنا، وباقي المبلغ بيتم تحويله بعد إرسال *بوليصة الشحن*.', chPayQ:'ايه طرق الدفع؟',
     langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
@@ -1058,6 +1059,7 @@ const I18N = {
     prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
   },
   en: {
+    pushTitle:'Turn on notifications 🔔', pushBody:'Get chat messages, order updates and offers even when the app is closed.', pushYes:'Enable', pushLater:'Not now', pushOn:'Notifications are on 🎉', pushDenied:'Notifications are blocked in your browser settings. Enable them there', pushNoSup:'This browser does not support notifications', pushIos:'On iPhone, add Moonz to your Home Screen first, then enable notifications', pushFail:'Could not enable notifications, please try again', dPush:'Enable notifications',
     dMessages:'Messages', ordChat:'Open chat', trkNew:'Received', trkBtn:'Track your order here', okMsg:'We will contact you as soon as possible 💕', okSub:'Follow your order and chat with us anytime', trkCan:'Order cancelled', ordNo:'Order no.', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer', chPayNote:'We start preparing your order after you transfer *half the amount* and send the *transfer screenshot* here. The rest is transferred after we send the *shipping waybill*.', chPayQ:'What are the payment methods?',
     langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
@@ -1554,6 +1556,7 @@ function onAuth(d, msgKey){
   location.hash = '#/';
   toast(t(msgKey || 'welcomeBack') + ' ' + d.user.name, 'ok');
   if(d.user.mustChange) setTimeout(forceChangePw, 400);
+  setTimeout(Push.after, 2500);
 }
 async function refreshSession(){
   const s = session(); if(!s || !CONFIG.API_URL) return;
@@ -2169,7 +2172,7 @@ function openCheckout(){
             name, phone: ph, password: Fields.normPw(pw), address: addr, lat: loc.lat, lng: loc.lng, zone, lang });
           if(d.token){ saveSession(d.token, d.user); store.set('lastId', d.user.id); }
           store.set('ckInfo', { addr, lat: loc.lat, lng: loc.lng });
-          Cart.clear(); pop.close(); renderChrome(); loadChatUnread(); orderDone(d.order);
+          Cart.clear(); pop.close(); renderChrome(); loadChatUnread(); orderDone(d.order); setTimeout(Push.after, 5000);
         }catch(e){ toast(errMsg(e), 'err'); return false; }
       } }
     ], onClose: () => { if(map){ map.remove(); map = null; } } });
@@ -3365,6 +3368,7 @@ function buildDrawer(){
     `<div class="dh">${avHtml}<b>${esc(name)}</b>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div>` +
     items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span>${x[2] === '/chats' ? `<i class="bdg inl" id="drawerMsgN"${chatState.n ? '' : ' hidden'}>${chatState.n > 9 ? '9+' : chatState.n}</i>` : ''}</a>`).join('') +
     (inst ? `<button class="tile" style="--i:${items.length}" data-act="install">${ico('install')}<span>${t('dInstall')}</span></button>` : '') +
+    (s && Push.canAsk() ? `<button class="tile" style="--i:${items.length}" data-act="push">${ico('bell')}<span>${t('dPush')}</span></button>` : '') +
     (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '') +
     `<button type="button" class="devby" data-act="dev" aria-label="WhatsApp">${ico('chat')}<span>by APP|DAM</span></button>`;
 }
@@ -3382,6 +3386,95 @@ function openDrawer(){
   $('#overlay').hidden = false; d.hidden = false;
   $('#menuBtn').classList.add('on'); $('#menuBtn').setAttribute('aria-expanded', 'true'); document.body.classList.add('dopen');
 }
+/* =====================================================
+   Push notifications (Firebase Cloud Messaging, web push).
+   Asks politely (popup after sign-in / first order), then registers this device with the server (savePushToken).
+   sw.js draws the notification even when the app is closed; here we only handle: permission, token, foreground messages, tap-to-open.
+   ===================================================== */
+const Push = (() => {
+  const FB = { apiKey: 'AIzaSyAJNOdOjYhrnyrGNHBk8upP0g_hiaihdsA', authDomain: 'moonz-b57be.firebaseapp.com', projectId: 'moonz-b57be',
+    storageBucket: 'moonz-b57be.firebasestorage.app', messagingSenderId: '636710506831', appId: '1:636710506831:web:4fd4e68178ed5844f7753a', measurementId: 'G-6HM2V5LFG1' };
+  const VAPID = 'BPPTbHADGg8Xnug2nA3AyatiEgbrUfU-IN0JbZ4qGGkd68ds6xAfha0VQLgmIDIzFefizBeYiWWkwTuMgSegxN0';
+  const V = '10.12.2';
+  let msg = null, loading = null;
+  const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (location.protocol === 'https:' || location.hostname === 'localhost');
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const loadJs = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); });
+  async function sdk(){
+    if(msg) return msg;
+    if(!loading) loading = (async () => {
+      await loadJs('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js');
+      await loadJs('https://www.gstatic.com/firebasejs/' + V + '/firebase-messaging-compat.js');
+      if(!firebase.apps.length) firebase.initializeApp(FB);
+      msg = firebase.messaging();
+      return msg;
+    })();
+    try{ return await loading; }catch(e){ loading = null; throw e; }
+  }
+  const swReg = async () => { try{ await navigator.serviceWorker.register('sw.js'); }catch(e){} return navigator.serviceWorker.ready; };
+  const canAsk = () => supported() && Notification.permission !== 'granted';
+
+  // gets this device's token and (re)registers it for the signed-in user when needed
+  async function sync(force){
+    const s = session();
+    if(!s || !CONFIG.API_URL || !supported() || Notification.permission !== 'granted') return false;
+    try{
+      const m = await sdk(), r = await swReg();
+      const fcm = await m.getToken({ vapidKey: VAPID, serviceWorkerRegistration: r });
+      if(!fcm) return false;
+      const last = store.get('pushSent', null);
+      if(force || !last || last.t !== fcm || last.u !== s.id || Date.now() - last.at > 3 * 864e5){
+        await api('savePushToken', { fcm: fcm, platform: isIOS() ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'web' }, { silent: true });
+        store.set('pushSent', { t: fcm, u: s.id, at: Date.now() });
+      }
+      return true;
+    }catch(e){ console.warn('[moonz push]', e); return false; }
+  }
+  // user tapped "enable" (must come from a tap: iOS requires it)
+  async function enable(){
+    if(!supported()){ toast(t(isIOS() ? 'pushIos' : 'pushNoSup'), 'info'); return false; }
+    if(Notification.permission === 'denied'){ toast(t('pushDenied'), 'err'); return false; }
+    let p = Notification.permission;
+    if(p !== 'granted') p = await Notification.requestPermission();
+    if(p !== 'granted'){ if(p === 'denied') toast(t('pushDenied'), 'err'); return false; }
+    const ok = await sync(true);
+    toast(t(ok ? 'pushOn' : 'pushFail'), ok ? 'ok' : 'err');
+    return ok;
+  }
+  // logout: stop this device from receiving the previous account's notifications (api() reads the session before we clear it)
+  function off(){
+    const l = store.get('pushSent', null); if(!l || !session()) return;
+    api('removePushToken', { fcm: l.t }, { silent: true }).catch(() => {});
+    store.set('pushSent', null);
+  }
+  // friendly one-time popup (not again for 7 days if dismissed)
+  function ask(){
+    const s = session();
+    if(!s || s.mustChange || !supported() || Notification.permission !== 'default') return;
+    if(store.get('pushAsk', 0) > Date.now() || document.querySelector('#cpOld')) return;
+    store.set('pushAsk', Date.now() + 864e5);
+    Popup.open({ icon: 'bell', title: t('pushTitle'), html: `<p style="color:var(--mut);font-size:.85rem">${t('pushBody')}</p>`,
+      actions: [
+        { label: t('pushYes'), onClick: async () => { await enable(); } },
+        { label: t('pushLater'), kind: 'ghost', onClick: () => { store.set('pushAsk', Date.now() + 7 * 864e5); } }
+      ] });
+  }
+  const after = () => { sync().then(() => ask()); };
+  function init(){
+    if(!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.addEventListener('message', e => {
+      const d = e.data || {};
+      if(d.type === 'moonz-push'){
+        const x = d.data || {};
+        toast(((x.title ? x.title + ' · ' : '') + (x.body || '')).slice(0, 140), 'info');
+        try{ loadNotifs(); loadChatUnread(); }catch(err){}
+      }else if(d.type === 'moonz-nav' && d.hash){ location.hash = d.hash; }
+    });
+    if(session()) setTimeout(after, 2500);
+  }
+  return { init, sync, enable, off, ask, after, canAsk };
+})();
+
 function closeDrawer(instant){
   const d = $('#drawer'); if(d.hidden) return;
   if(!instant && d.classList.contains('out')) return;   // already closing
@@ -3391,11 +3484,11 @@ function closeDrawer(instant){
   const hide = () => { d.hidden = true; ov.hidden = true; ov.classList.remove('out'); d.classList.remove('out'); document.body.classList.remove('dopen'); };
   if(instant){ hide(); } else { d.classList.add('out'); ov.classList.add('out'); setTimeout(hide, 280); }
 }
-function logout(){ clearSession(); closeDrawer(true); renderChrome(); location.hash = '#/'; render(); }
+function logout(){ Push.off(); clearSession(); closeDrawer(true); renderChrome(); location.hash = '#/'; render(); }
 function switchTo(id){
   const a = accounts().find(x => x.id === id); if(!a) return;
   store.set('session', { token: a.token, id: a.id, name: a.name, role: a.role, avatarUrl: a.avatarUrl || '', mustChange: false });
-  closeDrawer(true); renderChrome(); location.hash = '#/'; render(); refreshSession();
+  closeDrawer(true); renderChrome(); location.hash = '#/'; render(); refreshSession(); setTimeout(() => Push.sync(true), 800);
   toast(t('welcomeBack') + ' ' + a.name, 'ok');
 }
 function switchPopup(){
@@ -3491,6 +3584,7 @@ function boot(){
     if(a && a.dataset.act === 'avatar') changeAvatar();
     if(a && a.dataset.act === 'switch') switchPopup();
     if(a && a.dataset.act === 'install'){ closeDrawer(); PWA.install(); }
+    if(a && a.dataset.act === 'push'){ closeDrawer(); Push.enable(); }
     if(a && a.dataset.act === 'dev'){ openDevWa(); }
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
@@ -3504,7 +3598,7 @@ function boot(){
   setTimeout(() => { $('#splash').remove(); if(intro) themeIntro(); }, CONFIG.SPLASH_MS);
   { const s0 = session(); if(s0 && s0.token) saveAccount(s0); }      // accounts that were already signed in before this feature
   refreshSession();
-  PWA.init();
+  PWA.init(); Push.init();
   setInterval(() => loadNotifs(), 60000);
   setInterval(loadChatUnread, 20000);                                   // chat badge (the open chat polls itself every 4s)
   document.addEventListener('visibilitychange', () => { if(!document.hidden) loadChatUnread(); });

@@ -1,6 +1,6 @@
 /* Moonz service worker — instant open: the app shell and photos are served from the device, then refreshed in the background.
    Bump VERSION to force every device to drop its old copies. The Apps Script API (POST) is never touched. */
-const VERSION = 'moonz-v17';
+const VERSION = 'moonz-v18';
 const SHELL = 'shell-' + VERSION, RUNTIME = 'rt-' + VERSION, IMG = 'img-v1';
 const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 const IMG_HOSTS = ['drive.google.com', 'lh3.googleusercontent.com', 'drive.usercontent.google.com'];
@@ -54,4 +54,31 @@ self.addEventListener('fetch', e => {
     })());
   }
   // everything else (script.google.com API…) goes straight to the network
+});
+
+/* ---------- Push notifications (Firebase Cloud Messaging, web push) ----------
+   The server sends DATA-ONLY messages { title, body, url, tag }, so we draw the notification ourselves (works with the app closed).
+   If the app is open and visible we hand the message to the page (toast + refresh) instead of notifying. */
+self.addEventListener('push', e => {
+  let j = {}; try{ j = e.data ? e.data.json() : {}; }catch(err){}
+  const d = Object.assign({}, j.notification || {}, j.data || {});
+  e.waitUntil((async () => {
+    const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if(wins.some(c => c.visibilityState === 'visible')){ wins.forEach(c => c.postMessage({ type: 'moonz-push', data: d })); return; }
+    const scope = self.registration.scope;
+    const o = { body: d.body || '', icon: scope + 'icon-192.png', dir: 'auto', vibrate: [200, 100, 200], data: { url: d.url || '#/' } };
+    if(d.tag){ o.tag = d.tag; o.renotify = true; }
+    await self.registration.showNotification(d.title || 'Moonz', o);
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const hash = (e.notification.data && e.notification.data.url) || '#/';
+  e.waitUntil((async () => {
+    const scope = self.registration.scope;
+    const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const w = wins.find(c => c.url.indexOf(scope) === 0) || wins[0];
+    if(w){ try{ await w.focus(); }catch(err){} w.postMessage({ type: 'moonz-nav', hash }); return; }
+    await clients.openWindow(scope + hash);
+  })());
 });
