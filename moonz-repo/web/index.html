@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moonz</title>
+<meta name="theme-color" content="#fff4f6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   MOONZ · index.html
+   UI rules copied from the ArabianSSS reference (shapes, sizes, motion);
+   only colours / fonts / gradients are Moonz's.
+   1 tokens  2 base  3 header  3b drawer  3c bottom nav  3d components  4 splash  5 pages
+   ===================================================== */
+
+/* ---------- 1. Design tokens (--g / --g2 = accent pair, same roles as the reference) ---------- */
+:root{
+  --rose:#f28fae; --gold:#c9a063; --gold2:#ecd29c;
+  --g:#ee86a8; --g2:#e9c486;
+  --bg:#fdeef3; --bg1:#fff3f6; --bg2:#fff9ef;
+  --card:#ffffff; --tx:#4b2c3b; --mut:#a07c8b; --bd:#f3d9e1;
+  --acc:linear-gradient(135deg,var(--g),var(--g2));
+  --sh:0 8px 30px rgba(158,76,110,.16);
+  --h:60px;
+}
+[data-theme=dark]{
+  --rose:#e98bb1; --gold:#e8cb92; --gold2:#c9a063;
+  --g:#e98bb1; --g2:#c9a063;
+  --bg:#1b1124; --bg1:#150d1c; --bg2:#26152f;
+  --card:#2a1b36; --tx:#fdeff4; --mut:#b79aa9; --bd:#3d2a4a;
+  --sh:0 10px 34px rgba(0,0,0,.6);
+}
+
+/* ---------- 2. Base ---------- */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  min-height:100dvh;color:var(--tx);transition:background .3s,color .3s;
+  font-family:'Baloo Bhaijaan 2','Fredoka',system-ui,sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;
+}
+[lang=en] body{font-family:'Fredoka','Baloo Bhaijaan 2',system-ui,sans-serif}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+/* Theme intro: smooth colour change on every element */
+html.th-anim,html.th-anim *,html.th-anim *::before,html.th-anim *::after{
+  transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease,stroke .5s ease,box-shadow .5s ease,transform .5s ease!important}
+
+/* ---------- 3. Header (never mirrors: back/logo left, tools right, in both languages) ---------- */
+#bar{
+  position:fixed;inset:0 0 auto 0;z-index:20;direction:ltr;
+  height:calc(var(--h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;
+  display:flex;align-items:center;justify-content:space-between;
+  background:color-mix(in srgb,var(--bg1) 85%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);
+}
+#logo{
+  position:absolute;top:calc(50% + env(safe-area-inset-top)/2);left:14px;right:auto;transform:translateY(-50%);
+  display:flex;align-items:center;text-decoration:none;
+  transition:left .55s ease-in-out,transform .55s ease-in-out;
+}
+#logo svg{height:30px;width:auto;display:block}
+/* light mode: pale gold vanishes on the pink-cream header, so use a deeper gold */
+[data-theme=light] #logo svg{stroke:url(#goldDeep)}
+body.inner #logo{left:50%;transform:translate(-50%,-50%)}
+#tools{display:flex;align-items:center;gap:8px;z-index:2;margin-inline-start:auto}
+.icon-btn{position:relative;min-width:40px;height:40px;border-radius:12px;display:inline-flex;gap:3px;justify-content:center;align-items:center;padding:0 8px}
+.icon-btn:hover{background:var(--card)}
+.icon-btn svg.i{width:22px;height:22px;color:var(--g)}
+#lang{width:62px;flex:none}
+#langTxt{min-width:22px;text-align:center;font-weight:700;font-size:.85rem}
+#back{opacity:0;pointer-events:none;transition:opacity .4s ease-in-out;z-index:2}
+body.inner #back{opacity:1;pointer-events:auto}
+.toggle{width:46px;height:26px;border-radius:20px;background:var(--bd);position:relative;transition:background .3s;flex:none}
+.toggle i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  box-shadow:0 1px 4px #0005;transition:transform .3s}
+.toggle i svg{width:12px;height:12px;fill:none;stroke:var(--g);stroke-width:2;stroke-linecap:round}
+.toggle .moon{display:none}[data-theme=dark] .toggle .moon{display:block}[data-theme=dark] .toggle .sun{display:none}
+[data-theme=dark] .toggle{background:var(--acc)}
+[data-theme=dark] .toggle i{transform:translateX(20px)}
+/* burger -> X */
+.burger{flex-direction:column;gap:5px!important;width:42px;padding:0!important}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--tx);transition:transform .35s cubic-bezier(.6,-.4,.3,1.4),opacity .2s,width .3s}
+.burger span:nth-child(2){width:14px;margin-left:6px}
+.burger:hover span:nth-child(2){width:20px;margin-left:0}
+.burger.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.on span:nth-child(2){opacity:0;transform:scaleX(0)}
+.burger.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.burger.on{background:color-mix(in srgb,var(--g) 14%,transparent)}
+/* narrow phones: the centred logo on inner pages needs room, so the language button hides there */
+@media(max-width:480px){
+  #tools{gap:4px}#tools .icon-btn{min-width:36px;padding:0 4px}.toggle{width:42px}
+  [data-theme=dark] .toggle i{transform:translateX(16px)}
+  body.inner #lang{display:none}
+}
+
+/* ---------- 3b. Overlay + drawer (always slides in from the right, under the app bar) ---------- */
+#overlay{position:fixed;inset:0;background:#0007;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;animation:fade .25s}
+body.dopen #overlay{top:calc(var(--h) + env(safe-area-inset-top))}
+#overlay.out{animation:fadeOut .28s both}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes fade{from{opacity:0}}
+#drawer{
+  position:fixed;z-index:40;top:calc(var(--h) + env(safe-area-inset-top));bottom:0;right:0;left:auto;
+  width:min(320px,86vw);background:var(--card);box-shadow:var(--sh);
+  padding:22px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto;border-radius:24px 0 0 24px;
+  animation:dIn2 .45s cubic-bezier(.2,.9,.25,1.08) both;transform-origin:100% 0;
+}
+@keyframes dIn2{from{transform:translateX(105%);opacity:.4}to{transform:none;opacity:1}}
+#drawer.out{animation:dOut .28s cubic-bezier(.5,0,.75,0) both}
+@keyframes dOut{to{transform:translateX(105%);opacity:.3}}
+.dh{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  margin:-8px -8px 12px;padding:14px 8px 18px;border-radius:18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g) 10%,transparent),color-mix(in srgb,var(--g) 4%,transparent) 55%,transparent)}
+#drawer .dh{animation:pop .45s .08s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.avatar{position:relative;border-radius:50%;background:var(--acc);color:#fff;display:inline-grid;place-items:center;font-weight:700;flex:none}
+.avatar.lg{width:96px;height:96px;font-size:1.8rem;border:3px solid var(--card);box-shadow:0 0 0 2px var(--g)}
+.avatar svg.i{width:40px;height:40px;stroke-width:1.6}
+.role{display:inline-block;padding:3px 12px;border-radius:20px;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);font-size:.8rem;font-weight:600}
+.tile{
+  display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border-radius:14px;
+  color:var(--tx);text-decoration:none;font-weight:600;text-align:start;
+  border:1px solid transparent;transition:background .2s,border-color .2s;
+}
+#drawer .tile{animation:tIn .38s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.12s + var(--i,0) * .045s)}
+@keyframes tIn{from{transform:translateX(40px);opacity:0}}
+.tile svg.i{color:var(--g)}
+.tile:hover,.tile.cur{background:var(--bg);border-color:var(--bd)}
+.tile.out{margin-top:10px;color:#e5484d}.tile.out svg.i{color:#e5484d}
+
+/* ---------- 3c. Bottom nav: floating glass bar, sliding pill, icon lift ---------- */
+#bnav{
+  position:fixed;z-index:25;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(420px,calc(100vw - 24px));height:64px;display:grid;grid-template-columns:repeat(3,1fr);direction:ltr;padding:6px;border-radius:22px;
+  background:color-mix(in srgb,var(--card) 78%,transparent);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid color-mix(in srgb,var(--bd) 80%,transparent);
+  box-shadow:0 12px 32px -10px #0007,inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent);
+  transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s;animation:bnIn .6s cubic-bezier(.3,1.3,.5,1) both;
+}
+@keyframes bnIn{from{transform:translate(-50%,120%);opacity:0}}
+body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.bpill{
+  position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:16px;background:var(--acc);
+  box-shadow:0 8px 20px -8px color-mix(in srgb,var(--g) 90%,transparent);
+  transform:translateX(calc(var(--k,1) * 100%));transition:transform .55s cubic-bezier(.35,1.45,.45,1),opacity .25s,width .3s;
+}
+#bnav[data-k="-1"] .bpill{opacity:0;transform:translateX(calc(var(--k,1) * 100%)) scale(.6)}
+#bnav a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--mut);text-decoration:none;font-size:.7rem;font-weight:600;border-radius:16px;transition:color .3s}
+#bnav a svg.i{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#bnav a span{transition:opacity .3s,transform .3s}
+#bnav a.on{color:#fff}#bnav a.on svg.i{transform:translateY(-1px) scale(1.08)}
+#bnav a:active svg.i{transform:scale(.85)}
+#bnav a.on.bump svg.i{animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bounce{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.18) rotate(3deg)}100%{transform:translateY(-1px) scale(1.08)}}
+
+/* ---------- 3d. Shared components: card, buttons, fields, loader, popup, toast ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 2px 12px #0000000d}
+.btn{width:100%;margin-top:18px;padding:13px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.6}
+.btn.sm{width:auto;margin:0;padding:6px 14px;font-size:.8rem}
+.btn.ghost{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.ghost:hover{background:var(--bd);filter:none}
+.btn.danger{background:#e5484d}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.field label{display:block;font-size:.8rem;color:var(--mut);margin:12px 0 5px}
+.inp{position:relative;display:flex;align-items:center}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;outline:0;transition:border .2s}
+.field input:focus{border-color:var(--g)}
+.field.bad input{border-color:#e5484d}
+.field .inp:has(.eye) input{padding-inline-end:46px}
+.eye{position:absolute;inset-inline-end:6px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--g)}
+.eye:active{transform:scale(.85)}
+.ferr{display:block;color:#e5484d;font-size:.8rem;margin-top:4px;min-height:1em}
+[dir=rtl] .field input[data-phone]{text-align:right;direction:ltr}
+
+/* Loader: wordmark only, blurred page behind, no container */
+[hidden]{display:none!important}
+#loader{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--bg1) 35%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fade .2s}
+#loader svg{width:min(52vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gold) 40%,transparent))}
+#loader .ghost{opacity:.2}
+#loader .trace{stroke-dasharray:1 2;animation:trace 1.9s ease-in-out infinite}
+@keyframes trace{from{stroke-dashoffset:1.05}50%{stroke-dashoffset:0}to{stroke-dashoffset:-1.05}}
+@media(prefers-reduced-motion:reduce){#loader .trace{animation:none;stroke-dasharray:none}}
+
+/* Popup: reference shape (22px radius, 28px padding, round tinted icon) + bounce entrance */
+.mback{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#0007;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fade .25s}
+.mback.closing{animation:fadeOut .2s forwards}
+@keyframes fadeOut{to{opacity:0}}
+.modal{width:min(380px,100%);max-height:88dvh;overflow:auto;padding:28px;text-align:center;
+  background:var(--card);border:1px solid var(--bd);border-radius:22px;
+  box-shadow:0 24px 60px -18px #0008,0 2px 10px #0003;animation:bounceIn .55s cubic-bezier(.3,1.6,.5,1) both}
+.mback.closing .modal{animation:bounceOut .2s ease-in forwards}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.55) translateY(24px)}60%{opacity:1;transform:scale(1.06)}100%{transform:none}}
+@keyframes bounceOut{to{opacity:0;transform:scale(.85) translateY(10px)}}
+.modal .mic{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center;margin:0 auto 12px}
+.modal .mic.danger{background:color-mix(in srgb,#e5484d 16%,transparent);color:#e5484d}
+.modal .mic svg.i{width:28px;height:28px}
+.modal h3{font-size:1.2rem;margin-bottom:4px}.modal .mbody{color:var(--mut)}
+.modal .mact{display:flex;gap:10px}.modal .mact .btn{margin-top:14px;flex:1}
+
+/* Toasts */
+#toasts{position:fixed;z-index:95;inset-inline:0;top:calc(var(--h) + env(safe-area-inset-top) + 10px);
+  display:grid;gap:8px;justify-items:center;pointer-events:none;padding:0 14px}
+.toast{display:flex;align-items:center;gap:10px;max-width:min(420px,100%);padding:11px 16px;border-radius:14px;
+  background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;animation:bounceIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.toast.out{animation:bounceOut .22s ease-in forwards}
+.toast svg.i{width:20px;height:20px;flex:none}
+.toast.ok svg.i{color:#2fb37a}.toast.err svg.i{color:#e5484d}.toast.info svg.i{color:var(--g)}
+
+
+/* ---------- 3e. Image tool (crop + zoom + drag) ---------- */
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+button.avatar{padding:0;cursor:pointer}
+.avatar .avb{position:absolute;inset-inline-end:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--g);
+  display:grid;place-items:center;border:1px solid var(--bd);box-shadow:0 2px 8px #0003}
+.avatar .avb svg.i{width:16px;height:16px;stroke:currentColor;fill:none}
+.crop{position:relative;width:100%;margin:6px auto 0;border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid var(--bd);
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.crop:active{cursor:grabbing}
+.crop canvas{display:block;width:100%;height:100%}
+.crop.round::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,transparent 0,transparent calc(50% - 1px),#0009 50%)}
+.crop::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(#fff4,#fff4) 33.3% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 66.6% 0/1px 100% no-repeat,
+  linear-gradient(#fff4,#fff4) 0 33.3%/100% 1px no-repeat,linear-gradient(#fff4,#fff4) 0 66.6%/100% 1px no-repeat}
+.zoomrow{display:flex;align-items:center;gap:10px;margin-top:14px;direction:ltr}
+.zoomrow .icon-btn{width:36px;height:36px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);display:grid;place-items:center;color:var(--tx)}
+.zoomrow input[type=range]{flex:1;accent-color:var(--g);height:28px}
+.crophint{font-size:.78rem;color:var(--mut);margin-top:8px}
+
+/* ---------- 4b. Home (Phase 7): search · ads ticker · slider · categories ---------- */
+.home{display:grid;gap:16px}.home>div:empty{display:none}
+.srch{position:relative;z-index:6}
+.sbox{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);transition:border .2s,box-shadow .2s;cursor:text}
+.sbox:focus-within{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 16%,transparent)}
+.sbox svg.i{color:var(--g);flex:none}
+.sbox input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--tx);font:inherit;-webkit-appearance:none;appearance:none}
+.sbox input::placeholder{color:var(--mut)}
+.sbox input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sx{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
+.sx:hover{background:var(--bg)}.sx svg.i{width:18px;height:18px}
+.sdd{position:absolute;inset-inline:0;top:calc(100% + 8px);padding:6px;max-height:min(60dvh,380px);overflow:auto;transform-origin:top;
+  background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh);animation:ddIn .22s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ddIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.sdh{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.78rem;padding:6px 10px 2px}
+.sdh button{color:var(--g);font-weight:700;font-size:.78rem}
+.sr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:12px;text-align:start;cursor:pointer;transition:background .2s}
+.sr:hover{background:var(--bg)}
+.sr>svg.i{color:var(--mut);width:18px;height:18px;flex:none}
+.sr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sr .th{width:42px;height:42px;border-radius:10px;object-fit:cover;background:var(--bg);flex:none;display:grid;place-items:center;color:var(--g)}
+.sr .st{display:grid;min-width:0;flex:1}.sr .st small{color:var(--mut)}
+.rx{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--mut);flex:none}
+.rx:hover{background:var(--bd)}.rx svg.i{width:16px;height:16px}
+.sno{text-align:center;color:var(--mut);padding:16px 8px}
+/* ads ticker */
+.ads{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:14px;text-align:start;overflow:hidden;
+  background:color-mix(in srgb,var(--g) 10%,var(--card));border:1px solid var(--bd);transition:transform .2s}
+.ads:active{transform:scale(.98)}
+.adico{color:var(--g);display:grid;place-items:center;flex:none}
+.adsv{flex:1;min-width:0;overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.adst{display:flex;width:max-content;animation:mq var(--dur,20s) linear infinite}
+.ads:hover .adst{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.adg{display:flex;align-items:center;gap:14px;padding-inline-end:14px;flex:none;font-weight:600;font-size:.9rem;white-space:nowrap}
+.adstar{color:var(--gold);font-style:normal}
+.adlist{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px;text-align:start}
+.adlist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
+.adlist li i{color:var(--gold);font-style:normal;flex:none}
+/* slider 16:9 */
+.sl{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--bd);box-shadow:var(--sh);background:var(--card)}
+.slt{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;-webkit-overflow-scrolling:touch}
+.slt::-webkit-scrollbar{display:none}
+.sls{flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;background:var(--bg)}
+.sls img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.sld{position:absolute;bottom:10px;left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.sld i{width:7px;height:7px;border-radius:7px;background:#fff9;box-shadow:0 1px 4px #0004;transition:width .3s,background .3s}
+.sld i.on{width:20px;background:#fff}
+.slb{position:absolute;top:10px;inset-inline-start:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;
+  background:#0006;color:#fff;font-size:.78rem;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.slb svg.i{width:14px;height:14px;color:var(--gold2)}
+/* categories */
+.sech{font-size:1.1rem;margin-bottom:10px}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;display:grid;gap:8px;justify-items:center;width:84px;scroll-snap-align:start;font-weight:600;font-size:.82rem;text-align:center;color:var(--tx);transition:color .2s}
+.cat span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvr{width:84px;height:84px;border-radius:22px;overflow:hidden;background:var(--bg);border:1px solid var(--bd);display:grid;gap:2px;
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.cat:active .cvr{transform:scale(.92)}
+.cat.on .cvr{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--g);transform:translateY(-2px)}
+.cat.on{color:var(--g)}
+.cvr img{width:100%;height:100%;object-fit:cover;display:block;min-height:0;min-width:0}
+.cvr.e{place-items:center;color:var(--g);background:linear-gradient(135deg,color-mix(in srgb,var(--g) 14%,var(--bg)),color-mix(in srgb,var(--g2) 14%,var(--bg)))}
+.cvr.n2{grid-template-columns:1fr 1fr}
+.cvr.n3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.cvr.n3 img:first-child{grid-row:span 2}
+.cvr.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+@media(min-width:768px){.cat{width:104px}.cvr{width:104px;height:104px}}
+@media(prefers-reduced-motion:reduce){.adst,.sdd{animation:none!important}.cvr{transition:none}}
+
+/* ---------- 4c. Products grid (Phase 8) ---------- */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ph .sech{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 12px;border-radius:20px;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g);font-size:.8rem;font-weight:700}
+.chip svg.i{width:14px;height:14px}
+.pg{--cols:2;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px}
+.pg.m3{--cols:3;gap:8px}
+.pc{position:relative;display:flex;flex-direction:column;text-align:start;overflow:hidden;border-radius:18px;background:var(--card);border:1px solid var(--bd);
+  box-shadow:0 2px 12px #0000000d;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;
+  animation:pin .4s calc(var(--i,0) * 40ms) both;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.pc:active{transform:scale(.96)}
+.pc .pi{aspect-ratio:16/9;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 12%,var(--bg)),color-mix(in srgb,var(--g2) 12%,var(--bg)));display:grid;place-items:center;color:var(--g);overflow:hidden}
+.pc .pi img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.pc .pb{display:grid;gap:5px;padding:10px 12px 12px;min-width:0;align-content:start}
+.pc .pn{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .pp{color:var(--g);font-weight:700;font-size:.9rem}
+.pc .pbs{position:absolute;top:8px;inset-inline-start:8px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:#0006;color:#fff;font-size:.7rem;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pc .pbs svg.i{width:12px;height:12px;color:var(--gold2)}
+.cd{display:flex;align-items:center;gap:5px;min-height:14px}
+.cd i{width:13px;height:13px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);box-shadow:inset 0 0 0 1px #fff6;flex:none}
+.cd small{color:var(--mut);font-size:.72rem}
+.pg.m3 .pb{padding:7px 8px 9px}.pg.m3 .pn{font-size:.78rem}.pg.m3 .pp{font-size:.78rem}.pg.m3 .cd i{width:10px;height:10px}.pg.m3 .pbs{display:none}
+.pg.m1{--cols:1}
+.pg.m1 .pc{flex-direction:row;align-items:stretch}
+.pg.m1 .pi{flex:0 0 42%;aspect-ratio:16/9;align-self:center}
+.pg.m1 .pb{flex:1;align-content:center;padding:12px 14px}
+.pv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--bg)}
+.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.pv img.on{opacity:1}
+.pvi{margin-top:12px;display:grid;gap:4px}.pvi b{color:var(--tx);font-size:1.05rem}.pvi span{color:var(--g);font-weight:700}
+@media(min-width:768px){.pg{--cols:4}.pg.m3{--cols:6}.pg.m1{--cols:2}}
+@media(prefers-reduced-motion:reduce){.pc{animation:none;transition:none}.pv img{transition:none}}
+
+/* ---------- 4d. Product page + favourites (Phase 9) ---------- */
+.pdp{display:grid;gap:16px}
+.pgal .sls{cursor:default}
+.pfav{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--g);box-shadow:0 2px 10px #0003;
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.pfav:active{transform:scale(.85)}
+.pfav.on svg.i{fill:currentColor}
+.pfav.pop svg.i{animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
+.pinfo h1{font-size:1.35rem;line-height:1.3}
+.pinfo .ppr{color:var(--g);font-weight:700;font-size:1.25rem;margin-top:4px}
+.pinfo .pdesc{color:var(--tx);opacity:.85;margin-top:12px;line-height:1.7;white-space:pre-line}
+.plbl{font-size:.8rem;color:var(--mut);margin:16px 0 8px}
+.cchs{display:flex;flex-wrap:wrap;gap:8px}
+.cch{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:20px;border:1px solid var(--bd);background:var(--bg);font-size:.82rem;font-weight:600;transition:.2s}
+.cch i{width:18px;height:18px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);flex:none}
+.cch.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g)}
+.specs{display:grid;gap:8px;margin-top:6px}
+.specs div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
+.specs span{color:var(--mut)}.specs b{text-align:end}
+.pact{display:flex;gap:10px}.pact .btn{margin-top:0;flex:1}
+@media(min-width:900px){.pdp{grid-template-columns:1.2fr 1fr;align-items:start}.pdp .pgal{grid-column:1}.pdp .pright{grid-column:2;grid-row:1/span 2}.pdp .prel{grid-column:1/-1}}
+
+/* ---------- 4. Splash (2s, shine bottom-left -> top-right) ---------- */
+#splash{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+  background:radial-gradient(120% 90% at 50% 40%,#2c1736 0%,#120a18 70%);
+  animation:splashOut .3s ease forwards;animation-delay:1.7s;
+}
+#splash svg{width:min(72vw,380px);height:auto;overflow:visible;animation:logoIn .5s ease-out both}
+@keyframes logoIn{from{opacity:0;transform:scale(.94)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash .shine{display:none}#splash svg{animation:none}}
+
+/* ---------- 4e. Cart + checkout (Phase 10) ---------- */
+.cart{display:grid;gap:14px}
+.cl{display:grid;gap:10px}
+.ci{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--card);border:1px solid var(--bd);animation:pin .3s ease-in-out}
+.ci .cim{width:78px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--bg);flex:none;display:grid;place-items:center;color:var(--g)}
+.ci .cim img{width:100%;height:100%;object-fit:cover}
+.ci .cin{flex:1;min-width:0;display:grid;gap:3px;text-align:start}
+.ci .cin b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .cin small{color:var(--mut);display:flex;align-items:center;gap:6px}
+.ci .cin small i{width:12px;height:12px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent)}
+.ci .cin .cpr{color:var(--g);font-weight:700;font-size:.9rem}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty button{width:30px;height:30px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.qty button:active{transform:scale(.8)}
+.qty button svg.i{width:16px;height:16px}
+.qty span{min-width:20px;text-align:center;font-weight:700}
+.cdel{color:#e5484d;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;flex:none}
+.cdel:hover{background:color-mix(in srgb,#e5484d 12%,transparent)}
+.sum{display:grid;gap:8px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum span{color:var(--mut)}
+.sum .tot{padding-top:10px;border-top:1px dashed var(--bd);font-size:1.1rem}
+.sum .tot b{color:var(--g)}
+.ck{text-align:start}
+.ck .field{margin-top:10px}
+.ck .ro input{opacity:.7}
+.lochint{font-size:.78rem;color:var(--mut);margin:8px 0 6px}
+#ckMap{height:190px;border-radius:14px;overflow:hidden;border:1px solid var(--bd);margin-top:8px;z-index:0}
+.locok{display:flex;align-items:center;gap:6px;color:var(--g);font-size:.8rem;font-weight:700;margin-top:6px}
+.locok svg.i{width:16px;height:16px}
+@media(min-width:900px){.cart{grid-template-columns:1.5fr 1fr;align-items:start}.cart .sumc{position:sticky;top:calc(var(--h) + 16px)}}
+
+/* ---------- 4f. Admin hub (Phase 11) ---------- */
+.hubg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hubt{display:grid;gap:8px;justify-items:center;text-align:center;padding:20px 12px;border-radius:20px;background:var(--card);border:1px solid var(--bd);font-weight:700;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.hubt:active{transform:scale(.94)}
+.hubt .eic{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center}
+.hubt.soon{opacity:.5}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);margin-bottom:14px}
+.tabs button{flex:1;padding:9px;border-radius:11px;font-weight:700;color:var(--mut);transition:.25s}
+.tabs button.on{background:var(--acc);color:#fff}
+.arow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--bd);text-align:start;width:100%;margin-bottom:10px;animation:pin .3s ease-in-out}
+.arow .cvr{width:56px;height:56px;border-radius:16px;flex:none}
+.arow .ain{flex:1;min-width:0;display:grid;gap:2px}.arow .ain small{color:var(--mut)}
+.arow .apr{color:var(--g);font-weight:700;white-space:nowrap}
+.addb{width:100%;padding:13px;border-radius:14px;border:2px dashed var(--bd);color:var(--g);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
+.cvEd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.cvEd button{aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px dashed var(--bd);display:grid;place-items:center;color:var(--g);background:var(--bg);position:relative}
+.cvEd img{width:100%;height:100%;object-fit:cover}
+.cvEd b{position:absolute;top:3px;inset-inline-end:3px;width:20px;height:20px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center}
+.cvEd b svg.i{width:12px;height:12px}
+.mbody .field{text-align:start;margin-top:10px}
+
+/* ---------- 4h. Admin customers + settings (Phase 12) ---------- */
+.cq{margin-bottom:12px}
+.arow .avatar{width:48px;height:48px;font-size:1.1rem}
+.arow .avatar svg.i{width:22px;height:22px}
+.rolebadge{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:700;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);vertical-align:middle}
+.cinfo{display:grid;gap:8px;text-align:start;margin-top:6px}
+.cinfo div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
+.cinfo span{color:var(--mut)}.cinfo b{text-align:end;word-break:break-word}
+.codebox{margin:14px 0 4px;padding:16px;border-radius:16px;border:2px dashed var(--g);background:color-mix(in srgb,var(--g) 10%,transparent);font-size:1.9rem;font-weight:800;letter-spacing:.18em;direction:ltr;text-align:center;user-select:all}
+.hintp{color:var(--mut);font-size:.86rem;line-height:1.6;margin-top:10px;text-align:start}
+
+/* ---------- 4i. Admin slider / ads / inquiries (Phase 13) ---------- */
+.field textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;outline:0;resize:vertical;min-height:96px;transition:border .2s}
+.field textarea:focus{border-color:var(--g)}.field.bad textarea{border-color:#e5484d}
+.arow .ain small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .slth{width:88px;aspect-ratio:16/9;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)}
+.arow.off{opacity:.5}
+/* Phase 14: accounts */
+.acnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;direction:ltr}
+.acnav b{flex:1;text-align:center}
+.acnav button{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center;color:var(--g);flex:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.acnav button:active{transform:scale(.9)}.acnav button:disabled{opacity:.35}
+.acbig{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acbig .card{padding:16px;display:grid;gap:4px;text-align:start;align-content:start}
+.acbig small{color:var(--mut)}.acbig b{font-size:1.25rem;color:var(--g);word-break:break-word}.acbig .pr b{color:#2fb37a}
+.acchart{margin-top:14px;padding:16px}
+.acbars{display:flex;gap:4px;direction:ltr}
+.acg{flex:1;display:grid;gap:6px;padding:6px 2px;border-radius:12px;min-width:0;justify-items:center;transition:background .25s}
+.acg.on{background:color-mix(in srgb,var(--g) 12%,transparent)}.acg.fut{opacity:.45}
+.acb{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:110px;width:100%}
+.acb i{width:38%;max-width:14px;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:acgrow .6s cubic-bezier(.3,1.2,.5,1) both}
+.acb .r{background:var(--g)}.acb .p{background:var(--g2)}
+.acg small{font-size:.66rem;color:var(--mut);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.aclg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:.78rem;color:var(--mut)}
+.aclg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+.acdl{display:grid;gap:8px;margin-top:14px}
+.acdl div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:.88rem}
+.acdl span{color:var(--mut)}.acdl b{text-align:end}.acdl .up{color:#2fb37a}.acdl .dn{color:#e5484d}
+@keyframes acgrow{from{transform:scaleY(0)}}
+/* Phase 15: bell, notifications, account */
+#bell{position:relative}
+.bdg{position:absolute;top:3px;inset-inline-end:2px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#e5484d;color:#fff;font:700 .62rem/16px inherit;text-align:center;font-style:normal;animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
+.ntc{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--bd);margin-bottom:10px;text-align:start;animation:pin .3s ease-in-out}
+.ntc.new{border-color:var(--g);background:color-mix(in srgb,var(--g) 8%,var(--card))}
+.ntc b{display:block}.ntc p{opacity:.85;margin:4px 0;line-height:1.6;white-space:pre-line}.ntc small{color:var(--mut)}
+.pfbox{text-align:start}.pfbox .btn.ghost,.pfbox .btn.danger{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.acb i{animation:none}}
+.slEd{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px dashed var(--bd);display:grid;place-items:center;color:var(--g);background:var(--bg);margin-top:6px}
+.slEd img{width:100%;height:100%;object-fit:cover}
+.inqmsg{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);text-align:start;white-space:pre-wrap;word-break:break-word;margin-top:6px}
+
+/* ---------- 4g. Admin products (Phase 11b) ---------- */
+.pgA{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ptile{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;color:var(--g);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.ptile:active{transform:scale(.93)}
+.ptile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ptile.add{border:2px dashed var(--bd);background:var(--bg)}.ptile.add svg.i{width:30px;height:30px}
+.ptile.off img{filter:grayscale(1);opacity:.45}
+.ptile span{position:absolute;inset:auto 0 0 0;padding:16px 6px 6px;background:linear-gradient(transparent,#000b);color:#fff;font-size:.72rem;font-weight:700;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(min-width:768px){.pgA{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.rw{display:flex;gap:6px;align-items:center;margin-top:8px}
+.rw input[type=text],.rw select{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.rw input.g{flex:none;width:76px}
+.rw input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);flex:none}
+.rw .cdel{width:34px;height:34px}
+.mini{width:100%;padding:9px;border-radius:12px;border:1px dashed var(--bd);color:var(--g);font-weight:700;font-size:.85rem;margin-top:8px}
+.accdd{border:1px solid var(--bd);border-radius:12px;background:var(--bg);margin-top:4px}
+.accdd summary{padding:11px 12px;cursor:pointer;font-weight:600;color:var(--tx)}
+.accdd label{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--bd);color:var(--tx)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--tx);font-weight:600;text-align:start}
+.cbox{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
+.cbox b.pos{color:#2e9e5b}.cbox b.neg{color:#e5484d}
+
+/* ---------- 5. Pages ---------- */
+main{padding:calc(var(--h) + env(safe-area-inset-top) + 20px) 16px calc(100px + env(safe-area-inset-bottom));max-width:1100px;margin:auto}
+.page{animation:pin .35s ease-in-out}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}}
+.empty{text-align:center;display:grid;gap:8px;justify-items:center;padding:28px;color:var(--mut)}
+.empty .eic{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center}
+.empty .eic svg.i{width:28px;height:28px}
+.empty h2{font-size:1.2rem;color:var(--tx)}
+.hero{text-align:center;display:grid;gap:10px;justify-items:center}
+.hero h1{font-size:1.7rem;font-weight:700;line-height:1.25;background:var(--acc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut)}
+.dots{display:flex;gap:8px;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:bob 1.6s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.auth h2{font-size:1.25rem}.auth .sub{color:var(--mut);font-size:.85rem;margin-top:4px}.auth+.auth{margin-top:16px}
+.alinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;font-size:.85rem}.alinks a{color:var(--g);font-weight:700}
+@media(prefers-reduced-motion:reduce){#drawer,#drawer .dh,#drawer .tile,.page,.dots i,#bnav,.bpill,#bnav a svg{animation:none!important;transition:none!important}}
+@media(min-width:768px){:root{--h:68px}#logo svg{height:34px}main{padding-inline:28px}}
+
+/* ---------- 6. Phase 16: desktop / landscape layout + polish ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+::selection{background:color-mix(in srgb,var(--g) 30%,transparent)}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:10px}
+.field input:focus-visible{outline:0}
+@media(hover:hover){
+  .pc:hover{transform:translateY(-4px);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--g) 45%,transparent)}
+  .cat:hover .cvr{transform:translateY(-3px)}
+  .hubt:hover{transform:translateY(-3px)}
+  .sls img{transition:transform .6s ease}.sls:hover img{transform:scale(1.03)}
+  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--g) 40%,transparent) transparent}
+}
+/* tablet / desktop (portrait or landscape, >= 1024px): wider canvas, 2-column Home */
+@media(min-width:1024px){
+  main{max-width:1240px;padding-inline:32px}
+  .home{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:20px}
+  .home>.srch,.home>#adsHost,.home>#homeEmpty,.home>#prodHost{grid-column:1/-1}
+  .home>#slHost{grid-column:1}.home>#catHost{grid-column:2}
+  .home:has(#slHost:empty)>#catHost{grid-column:1/-1}
+  .home:has(#catHost:empty)>#slHost{grid-column:1/-1;max-width:900px;justify-self:center;width:100%}
+  .home>#catHost .cats{flex-wrap:wrap;overflow:visible;gap:16px 14px;padding-bottom:0}
+  .pg{--cols:5}.pg.m3{--cols:7}.pg.m1{--cols:2}
+  .pgA{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hubg{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .auth{max-width:480px;margin-inline:auto}
+  .modal{width:min(440px,100%)}
+}
+@media(min-width:1440px){main{max-width:1360px}.pg{--cols:6}.pg.m3{--cols:8}}
+/* medium tablets: centred auth cards + 3-col hub */
+@media(min-width:768px) and (max-width:1023px){.auth{max-width:480px;margin-inline:auto}.hubg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* phones in landscape: short screen -> slimmer bars, compact nav */
+@media(orientation:landscape) and (max-height:500px){
+  :root{--h:52px}
+  #logo svg{height:26px}
+  main{padding-top:calc(var(--h) + env(safe-area-inset-top) + 12px);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  #bnav{height:50px;bottom:calc(6px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px))}
+  #bnav a{flex-direction:row;gap:6px;font-size:.72rem}
+  .bpill{border-radius:14px}
+  .modal{padding:18px;max-height:92dvh}.modal .mic{width:44px;height:44px;margin-bottom:8px}
+  .avatar.lg{width:64px;height:64px}
+  #drawer{padding-top:12px}
+  .home{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+  .home>.srch,.home>#adsHost,.home>#homeEmpty,.home>#prodHost{grid-column:1/-1}
+  .home>#slHost{grid-column:1}.home>#catHost{grid-column:2}
+  .home:has(#slHost:empty)>#catHost,.home:has(#catHost:empty)>#slHost{grid-column:1/-1}
+  .home>#catHost .cats{flex-wrap:wrap;overflow:visible}
+  .pg{--cols:4}.pg.m3{--cols:6}.pg.m1{--cols:2}
+  .pdp{grid-template-columns:1.1fr 1fr;align-items:start}.pdp .pgal{grid-column:1}.pdp .pright{grid-column:2;grid-row:1/span 2}.pdp .prel{grid-column:1/-1}
+  .cart{grid-template-columns:1.4fr 1fr;align-items:start}
+  #loader svg{width:min(30vw,200px)}
+  .toast{max-width:min(420px,70vw)}
+}
+@media print{#bar,#bnav,#drawer,#overlay,#splash,#toasts{display:none!important}main{padding:0}}
+
+/* Phase 16.5: install banner */
+.pwab{position:fixed;z-index:26;inset-inline:12px;bottom:calc(88px + env(safe-area-inset-bottom));margin-inline:auto;max-width:420px;display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;transition:opacity .3s,transform .3s}
+.pwab.out{opacity:0;transform:translateY(20px)}
+.pwab div{flex:1;min-width:0;display:grid;line-height:1.35}.pwab small{color:var(--mut)}
+.pwai{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+body.kb .pwab{display:none}
+.ios{text-align:start;padding-inline-start:22px;display:grid;gap:8px;color:var(--tx);margin-top:6px}
+@media(orientation:landscape) and (max-height:500px){.pwab{bottom:calc(64px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+
+<!-- Shared SVG defs: Moonz line-art wordmark + gradients -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9a063"/><stop offset=".5" stop-color="#f3e1b5"/><stop offset="1" stop-color="#c9a063"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a87a35"/><stop offset=".5" stop-color="#cfa257"/><stop offset="1" stop-color="#a87a35"/>
+    </linearGradient>
+    <symbol id="wordmark" viewBox="0 0 250 80">
+      <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path id="wm-m" pathLength="1" d="M6 72V8l28 42L62 8v64"/>
+        <circle id="wm-o1" pathLength="1" cx="88" cy="50" r="22"/>
+        <circle id="wm-o2" pathLength="1" cx="116" cy="50" r="22"/>
+        <path id="wm-n" pathLength="1" d="M152 72V46a16 16 0 0 1 32 0V72"/>
+        <path id="wm-z" pathLength="1" d="M196 32h40l-40 40h46"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Splash -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 250 80">
+    <defs>
+      <linearGradient id="shineG" gradientUnits="userSpaceOnUse" x1="-90" y1="110" x2="-40" y2="60">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate"
+          from="0 0" to="420 -420" begin="0.3s" dur="1.3s" fill="freeze"/>
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#wordmark"/>
+    </g>
+    <g class="shine" fill="none" stroke="url(#shineG)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#wordmark"/>
+    </g>
+  </svg>
+</div>
+
+<header id="bar">
+  <button id="back" class="icon-btn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <a id="logo" href="#/" aria-label="Moonz">
+    <svg viewBox="0 0 250 80" fill="none" stroke="url(#gold)"><use href="#wordmark"/></svg>
+  </a>
+  <div id="tools">
+    <button id="bell" class="icon-btn" type="button" hidden aria-label="Notifications" onclick="location.hash='#/notifications'"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i class="bdg" id="bellN" hidden></i></button>
+    <button id="lang" class="icon-btn" type="button">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      <span id="langTxt">EN</span>
+    </button>
+    <button id="theme" class="toggle" type="button" role="switch" aria-checked="false">
+      <i>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </i>
+    </button>
+    <button id="menuBtn" class="icon-btn burger" type="button" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="view"></main>
+<nav id="bnav"></nav>
+<div id="overlay" hidden></div>
+<aside id="drawer" hidden></aside>
+
+<div id="loader" hidden aria-live="polite" aria-busy="true">
+  <svg viewBox="0 0 250 80" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <g class="ghost"><use href="#wordmark"/></g>
+    <g class="trace"><use href="#wordmark"/></g>
+  </svg>
+</div>
+<div id="modalHost"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =====================================================
+   MOONZ · app (Phase 1)
+   config · store · i18n · theme · splash/intro · boot
+   ===================================================== */
+const CONFIG = {
+  SPLASH_MS: 2000,        // splash length
+  INTRO_ONCE: true,       // theme intro (light > dark > light): true = first launch only, false = every launch
+  DEFAULT_LANG: 'ar',
+  PHONE_LEN: 11,          // mobile = starts with 0, exactly 11 digits
+  PW_MIN: 6,              // password min length (case-insensitive)
+  IMG_MAX_BYTES: 500 * 1024, // every uploaded image is compressed client-side to <= this
+  API_TIMEOUT_MS: 60000,     // give up on a hanging request (Apps Script cold start ~5-10s; image uploads to Drive are slower)
+  API_URL: 'https://script.google.com/macros/s/AKfycbxiIeEyDoxNvH4elFwbXIAOogdb9GRT-CDFRm_JSMP2pL3pD9yivYgwK7N9GiGDgOz4yA/exec'             // Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
+};
+
+/* ---------- store (safe localStorage) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('moonz.' + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('moonz.' + k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+
+/* ---------- i18n ---------- */
+const I18N = {
+  ar: {
+    langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
+    welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
+    navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
+    dHome:'الرئيسية', dFavs:'المفضلة', dHub:'لوحة الأدمن', dAccount:'حسابي', dPrivacy:'سياسة الخصوصية',
+    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'تم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
+    guest:'زائرة', roleAdmin:'أدمن', roleCustomer:'عميلة', roleGuest:'زائر',
+    emptyCart:'السلة فاضية. أضيفي منتجات تعجبك', emptyFavs:'مفيش مفضلات لسه. دوسي على القلب في أي منتج',
+    emptyOrders:'مفيش طلبات لسه', soonMsg:'الصفحة دي هتتجهز في مرحلة قادمة',
+    ok:'تمام', cancel:'إلغاء', confirm:'تأكيد', close:'إغلاق',
+    phoneLabel:'رقم الموبايل', pwLabel:'كلمة المرور', showPw:'إظهار كلمة المرور', hidePw:'إخفاء كلمة المرور',
+    errPhone:'رقم الموبايل لازم يبدأ بـ 0 ويكون 11 رقم', errPw:'كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل',
+    idLabel:'الاسم أو رقم الموبايل', nameLabel:'الاسم', errId:'اكتبي الاسم أو رقم الموبايل', errName:'الاسم لازم يكون حرفين على الأقل',
+    lgSub:'سجّلي دخولك بالاسم أو رقم الموبايل', forgotLink:'نسيتي كلمة المرور؟', noAcc:'ليكي حساب جديد؟ سجّلي',
+    rgTitle:'حساب جديد', rgSub:'رقم الموبايل هو الـ ID بتاعك', rgBtn:'إنشاء الحساب', haveAcc:'عندك حساب؟ سجّلي دخول',
+    welcomeBack:'أهلًا بيكي', welcomeNew:'تم إنشاء حسابك، أهلًا', 
+    fgTitle:'نسيتي كلمة المرور؟', fgSub:'اكتبي رقمك وابعتي طلب الكود للأدمن على واتساب', fgReq:'اطلبي كود على واتساب',
+    fgHave:'عندي كود', codeLabel:'كود إعادة التعيين', errCode:'الكود 8 أرقام', newPw:'كلمة المرور الجديدة', oldPw:'كلمة المرور الحالية',
+    fgReset:'تغيير كلمة المرور', fgDone:'تم تغيير كلمة المرور، أهلًا', fgNoWa:'رقم الواتساب لسه ما اتحددش، كلمي الأدمن',
+    waMsg:'أهلًا، أنا صاحبة الرقم {p} ونسيت كلمة المرور في Moonz. ممكن كود إعادة تعيين؟',
+    mcTitle:'غيّري كلمة المرور', mcMsg:'ده أول دخول بكلمة مرور مبدئية. اختاري كلمة مرور جديدة عشان تكملي.', pwChanged:'تم تغيير كلمة المرور',
+    e_api_missing:'رابط السيرفر لسه ما اتضافش', e_network:'مفيش اتصال، حاولي تاني', e_timeout:'السيرفر اتأخر، حاولي تاني', e_server_error:'حصلت مشكلة، حاولي تاني',
+    e_name_invalid:'الاسم مش صالح', e_phone_invalid:'رقم الموبايل مش صالح', e_password_short:'كلمة المرور قصيرة',
+    e_phone_taken:'رقم الموبايل مسجّل قبل كده', e_name_taken:'الاسم ده مستخدم، اختاري اسم تاني', e_missing_fields:'كمّلي البيانات',
+    e_bad_credentials:'البيانات غلط', e_unauthorized:'سجّلي دخولك تاني', e_token_expired:'انتهت الجلسة، سجّلي دخولك تاني',
+    cropTitle:'اضبطي الصورة', cropHint:'حرّكي الصورة بصباعك وكبّري/صغّري بالسلايدر', cropApply:'تمام، استخدمي الصورة', pickImg:'اختيار صورة',
+    zoomIn:'تكبير', zoomOut:'تصغير', avatarChanged:'تم تغيير الصورة', imgUploaded:'تم رفع الصورة', avChange:'تغيير الصورة',
+    e_image_invalid:'الصورة دي مش مدعومة، جرّبي صورة تانية', e_image_too_big:'الصورة كبيرة قوي حتى بعد الضغط', e_upload_failed:'فشل رفع الصورة، حاولي تاني',
+    e_forbidden:'مش مسموح', e_bad_code:'الكود غلط أو منتهي', e_too_many_attempts:'محاولات كتير، جرّبي بعد ساعة', e_user_not_found:'الحساب مش موجود',
+    searchPh:'دوري على منتج…', recent:'عمليات البحث السابقة', clearAll:'مسح الكل', clear:'مسح', noRes:'مفيش نتائج',
+    adsTitle:'الإعلانات', catTitle:'الأقسام', bestTitle:'الأكثر مبيعًا', cur:'ج.م', productTitle:'المنتج',
+    homeSoon:'لسه مفيش محتوى هنا. المنتجات والعروض قريبًا',
+    cartTitle:'السلة', cItems:'المنتجات', cSub:'المجموع', cShip:'مصاريف الشحن', cTotal:'الإجمالي', cCheckout:'إتمام الطلب', cRemove:'شيلي من السلة', cMissing:'المنتج ده مبقاش متاح',
+    ckTitle:'تأكيد الطلب', ckAddr:'العنوان بالتفصيل', ckLoc:'حدّدي موقعي', ckLocing:'بنحدد موقعك…', ckLocHint:'اختياري لكن بيساعدنا نوصلك أسرع. اسحبي الدبوس لو محتاجة تظبطي المكان', ckLocOk:'تم تحديد الموقع', ckLocErr:'مقدرناش نحدد موقعك، اتأكدي إن الموقع (GPS) شغال وإنك سمحتي للمتصفح',
+    ckConfirm:'تأكيد الطلب وإنشاء حساب', ckConfirmIn:'تأكيد الطلب', ckDone:'تم تسجيل طلبك', ckWaNo:'تم تسجيل الطلب. رقم الواتساب لسه ما اتحددش، هنتواصل معاكي', errAddr:'اكتبي العنوان', e_cart_empty:'السلة فاضية', e_product_missing:'في منتج في السلة مبقاش متاح',
+    waOrder:'طلب جديد من Moonz 🌙', waName:'الاسم', waPhone:'الموبايل', waAddr:'العنوان', waMap:'الموقع', waItems:'الطلب', waSub:'المجموع', waShip:'الشحن', waTot:'الإجمالي', waId:'رقم الطلب',
+    hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟',
+    thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
+    pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
+    pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
+    hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
+    annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
+    hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
+    hubAcc:'الحسابات', accMonth:'شهري', accWeek:'أسبوعي', accRev:'الإيراد', accProfit:'صافي الربح', accOrders:'عدد الطلبات', accAvg:'متوسط الطلب', accShip:'الشحن المحصّل', accCost:'تكلفة الخامات', accMargin:'هامش الربح', accVsPrev:'الحالية عن السابقة', accVsNext:'التالية عن الحالية', accNoData:'مفيش طلبات في الفترة دي', accRevS:'الإيراد', accProS:'الربح', accEst:'تكلفة بعض الأوردرات القديمة تقديرية (محسوبة من أسعار الخامات الحالية).', accNote:'الإيراد = مبيعات المنتجات من غير الشحن، والطلبات الملغية مش بتتحسب.',
+    ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
+    delUserAsk:'هيتم حذف الحساب ده نهائيًا (الطلبات القديمة هتفضل محفوظة). متأكدة؟', resetTitle:'كود إعادة تعيين الباسورد', resetNote:'الكود صالح 24 ساعة ويُستخدم مرة واحدة، وبيظهر دلوقتي بس. أي كود قديم للعميل اتلغى.', copy:'نسخ', copied:'تم النسخ',
+    sendWa:'إرسال على واتساب', waResetMsg:'كود إعادة تعيين الباسورد في Moonz 🌙: {c}\nصالح 24 ساعة ويُستخدم مرة واحدة.', addAdmin:'إضافة أدمن', addAdminHint:'الأدمن الجديد هيتطلب منه تغيير الباسورد أول ما يدخل.', adminAdded:'تمت إضافة الأدمن',
+    waNum:'رقم واتساب المتجر', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بتتبعتله كل الرسائل الأوتوماتيك (الطلبات ونسيت الباسورد). مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
+    pNotFound:'المنتج مش موجود', pColor:'اللون', pDims:'الأبعاد', pWeight:'الوزن', gram:'جم', addCart:'أضيفي للسلة', buyNow:'اشتري الآن', addedCart:'اتضاف للسلة',
+    favAdd:'أضيفي للمفضلة', favRemove:'شيلي من المفضلة', favAdded:'اتضاف للمفضلة', favRemoved:'اتشال من المفضلة', related:'منتجات ذات صلة',
+    prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
+  },
+  en: {
+    langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
+    welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
+    navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
+    dHome:'Home', dFavs:'Favorites', dHub:'Admin Hub', dAccount:'My account', dPrivacy:'Privacy policy',
+    dInquiry:'Send an inquiry', dInstall:'Install the app', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'App installed 🎉', dLogin:'Log in', dLogout:'Log out',
+    guest:'Guest', roleAdmin:'Admin', roleCustomer:'Customer', roleGuest:'Visitor',
+    emptyCart:'Your cart is empty. Add something you love', emptyFavs:'No favorites yet. Tap the heart on any product',
+    emptyOrders:'No orders yet', soonMsg:'This page is coming in a later phase',
+    ok:'OK', cancel:'Cancel', confirm:'Confirm', close:'Close',
+    phoneLabel:'Mobile number', pwLabel:'Password', showPw:'Show password', hidePw:'Hide password',
+    errPhone:'Mobile must start with 0 and be 11 digits', errPw:'Password must be at least 6 characters',
+    idLabel:'Name or mobile number', nameLabel:'Name', errId:'Enter your name or mobile number', errName:'Name must be at least 2 characters',
+    lgSub:'Log in with your name or mobile number', forgotLink:'Forgot password?', noAcc:'New here? Create an account',
+    rgTitle:'Create account', rgSub:'Your mobile number is your ID', rgBtn:'Create account', haveAcc:'Have an account? Log in',
+    welcomeBack:'Welcome back', welcomeNew:'Account created, welcome',
+    fgTitle:'Forgot password?', fgSub:'Enter your number and send the admin a code request on WhatsApp', fgReq:'Request a code on WhatsApp',
+    fgHave:'I have a code', codeLabel:'Reset code', errCode:'The code is 8 digits', newPw:'New password', oldPw:'Current password',
+    fgReset:'Change password', fgDone:'Password changed, welcome', fgNoWa:'WhatsApp number is not set yet, contact the admin',
+    waMsg:'Hi, my number is {p} and I forgot my Moonz password. Can I get a reset code?',
+    mcTitle:'Change your password', mcMsg:'This is your first login with a temporary password. Choose a new one to continue.', pwChanged:'Password changed',
+    e_api_missing:'Server URL is not set yet', e_network:'No connection, please try again', e_timeout:'Server took too long, please try again', e_server_error:'Something went wrong, please try again',
+    e_name_invalid:'Invalid name', e_phone_invalid:'Invalid mobile number', e_password_short:'Password is too short',
+    e_phone_taken:'This mobile number is already registered', e_name_taken:'This name is taken, choose another', e_missing_fields:'Please fill in all fields',
+    e_bad_credentials:'Wrong details', e_unauthorized:'Please log in again', e_token_expired:'Session expired, please log in again',
+    cropTitle:'Adjust the photo', cropHint:'Drag the photo and use the slider to zoom', cropApply:'Use this photo', pickImg:'Choose a photo',
+    zoomIn:'Zoom in', zoomOut:'Zoom out', avatarChanged:'Photo updated', imgUploaded:'Image uploaded', avChange:'Change photo',
+    e_image_invalid:'This image is not supported, try another one', e_image_too_big:'The image is too large even after compression', e_upload_failed:'Image upload failed, please try again',
+    e_forbidden:'Not allowed', e_bad_code:'Wrong or expired code', e_too_many_attempts:'Too many attempts, try again in an hour', e_user_not_found:'Account not found',
+    searchPh:'Search products…', recent:'Recent searches', clearAll:'Clear all', clear:'Clear', noRes:'No results',
+    adsTitle:'Announcements', catTitle:'Categories', bestTitle:'Best sellers', cur:'EGP', productTitle:'Product',
+    homeSoon:'Nothing here yet. Products and offers are coming soon',
+    cartTitle:'Cart', cItems:'Items', cSub:'Subtotal', cShip:'Shipping', cTotal:'Total', cCheckout:'Checkout', cRemove:'Remove from cart', cMissing:'This product is no longer available',
+    ckTitle:'Confirm order', ckAddr:'Full address', ckLoc:'Locate me', ckLocing:'Finding your location…', ckLocHint:'Optional, but helps us deliver faster. Drag the pin to adjust', ckLocOk:'Location set', ckLocErr:'Could not get your location. Make sure GPS is on and the browser is allowed to use it',
+    ckConfirm:'Confirm order & create account', ckConfirmIn:'Confirm order', ckDone:'Your order is placed', ckWaNo:'Order placed. The WhatsApp number is not set yet, we will contact you', errAddr:'Enter your address', e_cart_empty:'Your cart is empty', e_product_missing:'A product in your cart is no longer available',
+    waOrder:'New Moonz order 🌙', waName:'Name', waPhone:'Phone', waAddr:'Address', waMap:'Location', waItems:'Order', waSub:'Subtotal', waShip:'Shipping', waTot:'Total', waId:'Order #',
+    hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?',
+    thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
+    pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
+    pThreads:'Threads used', addThread:'Add thread', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
+    hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
+    annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
+    hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
+    hubAcc:'Accounts', accMonth:'Monthly', accWeek:'Weekly', accRev:'Revenue', accProfit:'Net profit', accOrders:'Orders', accAvg:'Average order', accShip:'Shipping collected', accCost:'Material cost', accMargin:'Profit margin', accVsPrev:'Current vs previous', accVsNext:'Next vs current', accNoData:'No orders in this period', accRevS:'Revenue', accProS:'Profit', accEst:'Cost of some older orders is an estimate (from current material prices).', accNote:'Revenue = product sales excluding shipping; cancelled orders are not counted.',
+    ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
+    delUserAsk:'This account will be deleted permanently (past orders are kept). Sure?', resetTitle:'Password reset code', resetNote:'Valid for 24 hours, single use, and shown only now. Any older code for this customer is cancelled.', copy:'Copy', copied:'Copied',
+    sendWa:'Send via WhatsApp', waResetMsg:'Your Moonz 🌙 password reset code: {c}\nValid for 24 hours, single use.', addAdmin:'Add admin', addAdminHint:'The new admin will be asked to change the password on first login.', adminAdded:'Admin added',
+    waNum:'Store WhatsApp number', shipFeeL:'Shipping fee', stHint:'All automatic WhatsApp messages (orders, forgot password) go to this number. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
+    pNotFound:'Product not found', pColor:'Colour', pDims:'Dimensions', pWeight:'Weight', gram:'g', addCart:'Add to cart', buyNow:'Buy now', addedCart:'Added to cart',
+    favAdd:'Add to favorites', favRemove:'Remove from favorites', favAdded:'Added to favorites', favRemoved:'Removed from favorites', related:'Related products',
+    prodTitle:'Products', noProd:'No matching products', viewLabel:'Change layout', searchChip:'Search', removeFilter:'Remove filter'
+  }
+};
+let lang = store.get('lang', CONFIG.DEFAULT_LANG);
+const t = k => (I18N[lang] && I18N[lang][k]) || k;
+function applyLang(){
+  root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $('#langTxt').textContent = t('langBtn');
+  $('#lang').setAttribute('aria-label', t('langLabel'));
+  $('#theme').setAttribute('aria-label', t('themeLabel'));
+  $('#menuBtn').setAttribute('aria-label', t('menuLabel'));
+  $('#back').setAttribute('aria-label', t('backLabel'));
+}
+function setLang(l){ lang = l; store.set('lang', l); applyLang(); renderChrome(); render(); }
+
+/* ---------- theme ---------- */
+const THEME_COLOR = { light: '#fff4f6', dark: '#150d1c' };
+function setTheme(m, save = true){
+  root.dataset.theme = m;
+  $('#theme').setAttribute('aria-checked', m === 'dark');
+  document.querySelector('meta[name=theme-color]').content = THEME_COLOR[m];
+  if(save) store.set('theme', m);
+}
+
+/* Intro: light -> dark -> light so users discover both modes */
+function themeIntro(done){
+  root.classList.add('th-anim');
+  setTheme('light', false);
+  setTimeout(() => setTheme('dark', false), 800);
+  setTimeout(() => setTheme('light', false), 1800);
+  setTimeout(() => { root.classList.remove('th-anim'); store.set('introDone', true); done && done(); }, 2500);
+}
+
+/* ---------- icons ---------- */
+const ICONS = {
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
+  cart:'<path d="M3 4h2l2.4 11h9.2L19 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  hub:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H4"/>',
+  logout:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H8"/>',
+  install:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 5.2A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  star:'<path d="M12 3.5l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.8l6-.8z"/>',
+  mega:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9.5a4 4 0 0 1 0 5"/>',
+  grid2:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  grid3:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="16" rx="1.5"/><rect x="16" y="4" width="5" height="16" rx="1.5"/>',
+  list:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  chevl:'<path d="M15 5l-7 7 7 7"/>',
+  chevr:'<path d="M9 5l7 7-7 7"/>',
+  bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'
+};
+const ico = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+
+/* =====================================================
+   Shared components (Phase 3): Loader · Popup · Toast · Fields
+   ===================================================== */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Loader: use around anything that waits (network, DB, location). Counter-based so nested calls are safe. */
+const Loader = (() => {
+  let n = 0, timer = null;
+  const el = () => $('#loader');
+  return {
+    show(){ n++; if(n === 1){ timer = setTimeout(() => { el().hidden = false; }, 120); } },   // 120ms grace: no flash on instant calls
+    hide(){ n = Math.max(0, n - 1); if(n === 0){ clearTimeout(timer); el().hidden = true; } },
+    async wrap(p){ this.show(); try{ return await (typeof p === 'function' ? p() : p); } finally{ this.hide(); } }
+  };
+})();
+
+/* Popup: Popup.open({icon,title,html,actions:[{label,kind,onClick,keep}],dismissible}) -> {el,close}
+   Every dialog in the app must go through this (bounce animation lives here). */
+const Popup = (() => {
+  const stack = [];
+  function open(o){
+    const back = document.createElement('div'); back.className = 'mback';
+    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      ${o.icon ? `<div class="mic${o.danger ? ' danger' : ''}">${ico(o.icon)}</div>` : ''}
+      ${o.title ? `<h3>${o.title}</h3>` : ''}<div class="mbody">${o.html || ''}</div>
+      <div class="mact"></div></div>`;
+    const api = { el: back.firstElementChild, close };
+    (o.actions || []).forEach(a => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'btn' + (a.kind ? ' ' + a.kind : ''); b.textContent = a.label;
+      b.onclick = async () => { const r = a.onClick ? await a.onClick(api) : undefined; if(!a.keep && r !== false) close(); };
+      back.querySelector('.mact').appendChild(b);
+    });
+    if(!(o.actions || []).length) back.querySelector('.mact').remove();
+    if(o.dismissible !== false) back.addEventListener('mousedown', e => { if(e.target === back) close(); });
+    function close(){
+      const i = stack.indexOf(api); if(i < 0) return; stack.splice(i, 1);
+      back.classList.add('closing'); setTimeout(() => { back.remove(); o.onClose && o.onClose(); }, 200);
+    }
+    api.dismissible = o.dismissible !== false;
+    stack.push(api); $('#modalHost').appendChild(back);
+    return api;
+  }
+  const confirm = o => new Promise(res => open({
+    icon: o.danger ? 'trash' : 'alert', danger: o.danger, title: o.title, html: o.msg || '',
+    actions: [
+      { label: o.cancelLabel || t('cancel'), kind: 'ghost', onClick: () => res(false) },
+      { label: o.okLabel || t('confirm'), kind: o.danger ? 'danger' : '', onClick: () => res(true) }
+    ],
+    onClose: () => res(false)
+  }));
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && stack.length){ const top = stack[stack.length - 1]; if(top.dismissible) top.close(); }
+  });
+  return { open, confirm };
+})();
+
+/* Toast: toast('text','ok'|'err'|'info') */
+function toast(msg, type = 'ok'){
+  const el = document.createElement('div'); el.className = 'toast ' + type;
+  el.innerHTML = ico(type === 'ok' ? 'check' : type === 'err' ? 'alert' : 'info') + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 230); }, 2600);
+}
+
+/* Fields: HTML builders + validators. Phone: starts with 0, max 11 digits. Password: eye toggle, min length, case-insensitive. */
+const Fields = {
+  text:  (id, label, ph = '', extra = '') => `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" type="text" placeholder="${ph}" ${extra}></div><small class="ferr" data-for="${id}"></small></div>`,
+  phone: (id, label = t('phoneLabel')) => `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="${CONFIG.PHONE_LEN}" placeholder="01xxxxxxxxx" data-phone></div><small class="ferr" data-for="${id}"></small></div>`,
+  pw:    (id, label = t('pwLabel'), ac = 'current-password') => `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" type="password" autocomplete="${ac}" data-pw><button type="button" class="eye" data-eye="${id}" aria-label="${t('showPw')}">${ico('eye')}</button></div><small class="ferr" data-for="${id}"></small></div>`,
+  normPhone(v){
+    v = String(v).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776).replace(/\D/g, '');
+    if(v && v[0] !== '0') v = '0' + v;
+    return v.slice(0, CONFIG.PHONE_LEN);
+  },
+  phoneOk: v => v.length === CONFIG.PHONE_LEN && v[0] === '0',
+  normPw:  v => String(v).toLowerCase(),          // case is ignored everywhere (login + register)
+  pwOk:    v => String(v).length >= CONFIG.PW_MIN,
+  err(id, msg){
+    const i = document.getElementById(id); if(!i) return;
+    i.closest('.field').classList.toggle('bad', !!msg);
+    const e = document.querySelector(`.ferr[data-for="${id}"]`); if(e) e.textContent = msg || '';
+  }
+};
+document.addEventListener('input', e => {
+  const i = e.target;
+  if(i.matches && i.matches('[data-phone]')){ const v = Fields.normPhone(i.value); if(v !== i.value) i.value = v; }
+  if(i.matches && i.matches('[data-phone],[data-pw]')) Fields.err(i.id, '');
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-eye]'); if(!b) return;
+  const i = document.getElementById(b.dataset.eye), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.innerHTML = ico(show ? 'eyeoff' : 'eye'); b.setAttribute('aria-label', t(show ? 'hidePw' : 'showPw'));
+});
+
+
+/* =====================================================
+   Phase 6: ImageTool = pick -> crop (zoom/drag/frame) -> compress <= CONFIG.IMG_MAX_BYTES -> upload to Drive
+   ImageTool.pick({aspect,outW,round,title}) -> {blob,dataUrl,w,h} | null
+   ImageTool.pickAndUpload({kind,aspect,outW,round,title}) -> {id,url} | null     (kind: avatar|product|category|slider|ad)
+   Use for EVERY image input in the app (avatar / slider / product / category).
+   ===================================================== */
+const ImageTool = (() => {
+  const PRESETS = { avatar:{aspect:1,outW:512,round:true}, product:{aspect:16/9,outW:1280}, slider:{aspect:16/9,outW:1280}, category:{aspect:1,outW:800}, ad:{aspect:16/9,outW:1280} };
+  const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+  const toBlob = (cv, q) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+
+  /* draws the cropped frame to a canvas and shrinks quality/size until it fits the byte limit */
+  async function compress(draw, w, h){
+    let k = 1, blob = null;
+    for(let round = 0; round < 6; round++){
+      const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+      draw(c, cv.width / w);
+      for(const q of [.9, .82, .74, .66, .58, .5]){
+        blob = await toBlob(cv, q);
+        if(blob && blob.size <= CONFIG.IMG_MAX_BYTES) return { blob, w: cv.width, h: cv.height };
+      }
+      k *= .82;                                   // still too big at q=.5 -> shrink dimensions and retry
+    }
+    throw { code: 'image_too_big' };
+  }
+
+  function pick(o = {}){
+    const base = PRESETS[o.kind] || {};
+    const aspect = o.aspect || base.aspect || 1, outW = o.outW || base.outW || 1000, round = o.round != null ? o.round : !!base.round;
+    return new Promise(resolve => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+      document.body.appendChild(inp);
+      const cleanup = () => setTimeout(() => inp.remove(), 0);
+      inp.addEventListener('cancel', () => { cleanup(); resolve(null); });
+      inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0]; cleanup();
+        if(!f) return resolve(null);
+        const url = URL.createObjectURL(f); let img;
+        try{ img = await loadImg(url); }catch(e){ URL.revokeObjectURL(url); toast(errMsg({ code: 'image_invalid' }), 'err'); return resolve(null); }
+        openCropper(img, url);
+      });
+      inp.click();
+
+      function openCropper(img, url){
+        const pop = Popup.open({
+          icon: 'camera', title: o.title || t('cropTitle'), dismissible: false,
+          html: `<div class="crop${round ? ' round' : ''}" id="cropBox" style="aspect-ratio:${aspect}"><canvas id="cropCv"></canvas></div>
+            <div class="zoomrow"><button type="button" class="icon-btn" id="zOut" aria-label="${t('zoomOut')}">${ico('minus')}</button>
+            <input type="range" id="zRange" min="1" max="4" step="0.01" value="1" aria-label="zoom">
+            <button type="button" class="icon-btn" id="zIn" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
+            <p class="crophint">${t('cropHint')}</p>`,
+          actions: [
+            { label: t('cancel'), kind: 'ghost', onClick: () => { URL.revokeObjectURL(url); resolve(null); } },
+            { label: t('cropApply'), keep: true, onClick: async api => {
+                try{
+                  const r = await Loader.wrap(() => compress((c, m) => paint(c, 1, m * outW / W), outW, Math.round(outW / aspect)));
+                  r.dataUrl = await new Promise(rs => { const fr = new FileReader(); fr.onload = () => rs(fr.result); fr.readAsDataURL(r.blob); });
+                  URL.revokeObjectURL(url); api.close(); resolve(r);
+                }catch(e){ toast(errMsg(e), 'err'); }
+              } }
+          ]
+        });
+        const box = pop.el.querySelector('#cropBox'), cv = pop.el.querySelector('#cropCv'), rg = pop.el.querySelector('#zRange');
+        let W = 0, H = 0, z = 1, ox = 0, oy = 0, baseS = 1;          // ox/oy = image centre offset from frame centre (frame px)
+        const clamp = () => {
+          const iw = img.naturalWidth * baseS * z, ih = img.naturalHeight * baseS * z;
+          ox = Math.min(Math.max(ox, -(iw - W) / 2), (iw - W) / 2); oy = Math.min(Math.max(oy, -(ih - H) / 2), (ih - H) / 2);
+        };
+        /* paints into ctx; unit = canvas px per frame px (frame size W x H); extra arg = out scale handled by caller */
+        function paint(c, m, outK){
+          const k = outK || 1, s = baseS * z * k, iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+          c.drawImage(img, (W * k) / 2 + ox * k - iw / 2, (H * k) / 2 + oy * k - ih / 2, iw, ih);
+        }
+        function draw(){
+          const dpr = window.devicePixelRatio || 1;
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); paint(c, 1, dpr);
+        }
+        function layout(){
+          W = box.clientWidth; H = box.clientHeight; if(!W) return;
+          baseS = Math.max(W / img.naturalWidth, H / img.naturalHeight); clamp(); draw();
+        }
+        const setZ = v => { z = Math.min(4, Math.max(1, v)); rg.value = z; clamp(); draw(); };
+        requestAnimationFrame(layout); window.addEventListener('resize', () => { if(box.isConnected) layout(); });
+        rg.addEventListener('input', () => setZ(+rg.value));
+        pop.el.querySelector('#zIn').onclick = () => setZ(z + .25);
+        pop.el.querySelector('#zOut').onclick = () => setZ(z - .25);
+        box.addEventListener('wheel', e => { e.preventDefault(); setZ(z + (e.deltaY < 0 ? .15 : -.15)); }, { passive: false });
+        /* drag + pinch via pointer events */
+        const pts = new Map(); let pd = 0;
+        box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; });
+        box.addEventListener('pointermove', e => {
+          if(!pts.has(e.pointerId)) return;
+          const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+          if(pts.size === 1){ ox += e.clientX - prev[0]; oy += e.clientY - prev[1]; clamp(); draw(); }
+          else if(pts.size === 2){
+            const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+            if(pd) setZ(z * d / pd); pd = d;
+          }
+        });
+        const up = e => { pts.delete(e.pointerId); pd = 0; };
+        box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+      }
+    });
+  }
+
+  const b64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+  async function upload(blob, kind){
+    if(blob.size > CONFIG.IMG_MAX_BYTES + 20 * 1024) throw { code: 'image_too_big' };
+    return api('uploadImage', { kind, mime: 'image/jpeg', data: await b64(blob) });
+  }
+  async function pickAndUpload(o = {}){
+    const r = await pick(o); if(!r) return null;
+    try{ return await upload(r.blob, o.kind || 'product'); }
+    catch(e){ toast(errMsg(e.code && e.code !== 'server_error' ? e : { code: 'upload_failed' }), 'err'); return null; }
+  }
+  return { pick, upload, pickAndUpload, compress };
+})();
+
+/* avatar: pick -> crop (round) -> upload -> server saves avatarUrl on the user -> session + drawer refresh */
+async function changeAvatar(){
+  const r = await ImageTool.pickAndUpload({ kind: 'avatar', title: t('avChange') });
+  if(!r) return;
+  const s = session(); if(s){ s.avatarUrl = r.url; store.set('session', s); }
+  buildDrawer(); toast(t('avatarChanged'), 'ok');
+}
+
+/* =====================================================
+   Phase 4/5: session · api · auth pages (login / register / forgot)
+   ===================================================== */
+const session = () => store.get('session', null);
+const role = () => (session() && session().role) || 'guest';
+function saveSession(token, u){
+  store.set('session', { token, id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl || '', mustChange: !!u.mustChange });
+}
+function clearSession(){ store.set('session', null); }
+
+/* api(action, data, {silent}) -> data. Throws {code}. Wrapped by Loader unless silent. */
+async function api(action, data = {}, opts = {}){
+  if(!CONFIG.API_URL) throw { code: 'api_missing' };
+  const s = session();
+  const call = async () => {
+    let res;
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), CONFIG.API_TIMEOUT_MS);
+    try{
+      // no custom headers -> simple request, no CORS preflight (Apps Script)
+      const r = await fetch(CONFIG.API_URL, { method: 'POST', credentials: 'omit', signal: ctl.signal,
+        body: JSON.stringify(Object.assign({ action, token: s && s.token }, data)) });
+      res = await r.json();
+    }catch(e){
+      console.error('[moonz api]', action, e);
+      throw { code: e && e.name === 'AbortError' ? 'timeout' : 'network', detail: String(e && (e.message || e)) };
+    }finally{ clearTimeout(to); }
+    if(!res.ok) throw { code: res.error || 'server_error' };
+    return res.data;
+  };
+  try{ return await (opts.silent ? call() : Loader.wrap(call)); }
+  catch(e){
+    if(e.code === 'unauthorized' || e.code === 'token_expired'){ clearSession(); renderChrome(); }
+    throw e;
+  }
+}
+const errMsg = e => { const k = 'e_' + ((e && e.code) || 'server_error'); const m = t(k); return (m === k ? t('e_server_error') : m) + (e && e.code === 'network' && e.detail ? ' (' + e.detail + ')' : ''); };
+
+function onAuth(d, msgKey){
+  saveSession(d.token, d.user);
+  renderChrome();
+  location.hash = '#/';
+  toast(t(msgKey || 'welcomeBack') + ' ' + d.user.name, 'ok');
+  if(d.user.mustChange) setTimeout(forceChangePw, 400);
+}
+async function refreshSession(){
+  const s = session(); if(!s || !CONFIG.API_URL) return;
+  try{
+    const d = await api('me', {}, { silent: true });
+    saveSession(s.token, d.user); renderChrome();
+    if(d.user.mustChange) forceChangePw();
+  }catch(e){ if(!session()) render(); }
+}
+function forceChangePw(){
+  if(document.querySelector('#cpOld')) return;
+  Popup.open({ icon: 'shield', title: t('mcTitle'), dismissible: false,
+    html: `<p style="color:var(--mut);font-size:.85rem">${t('mcMsg')}</p>` + Fields.pw('cpOld', t('oldPw')) + Fields.pw('cpNew', t('newPw'), 'new-password'),
+    actions: [{ label: t('confirm'), keep: true, onClick: async pop => {
+      const o = $('#cpOld').value, n = $('#cpNew').value; let bad = false;
+      if(!o){ Fields.err('cpOld', t('errPw')); bad = true; }
+      if(!Fields.pwOk(n)){ Fields.err('cpNew', t('errPw')); bad = true; }
+      if(bad) return false;
+      try{
+        await api('changePassword', { oldPassword: Fields.normPw(o), newPassword: Fields.normPw(n) });
+        const s = session(); if(s){ s.mustChange = false; store.set('session', s); }
+        pop.close(); toast(t('pwChanged'), 'ok');
+      }catch(e){ toast(errMsg(e), 'err'); return false; }
+    } }] });
+}
+
+/* ----- Login ----- */
+const loginPage = () => `<section class="card auth"><h2>${t('dLogin')}</h2><p class="sub">${t('lgSub')}</p>
+  ${Fields.text('lgId', t('idLabel'), '', 'autocomplete="username" autocapitalize="off"')}
+  ${Fields.pw('lgPw')}
+  <button class="btn" id="lgGo" type="button">${t('dLogin')}</button>
+  <div class="alinks"><a href="#/forgot">${t('forgotLink')}</a><a href="#/register">${t('noAcc')}</a></div></section>`;
+function initLogin(){
+  const idEl = $('#lgId'); idEl.value = store.get('lastId', '');
+  idEl.addEventListener('input', () => Fields.err('lgId', ''));
+  const go = async () => {
+    const id = idEl.value.trim(), pw = $('#lgPw').value; let bad = false;
+    if(!id){ Fields.err('lgId', t('errId')); bad = true; }
+    if(!pw){ Fields.err('lgPw', t('errPw')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('login', { id, password: Fields.normPw(pw) }); store.set('lastId', id); onAuth(d); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#lgGo').onclick = go;
+  $('#lgPw').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+
+/* ----- Register ----- */
+const registerPage = () => `<section class="card auth"><h2>${t('rgTitle')}</h2><p class="sub">${t('rgSub')}</p>
+  ${Fields.text('rgName', t('nameLabel'), '', 'autocomplete="name" maxlength="40"')}
+  ${Fields.phone('rgPh')}
+  ${Fields.pw('rgPw', t('pwLabel'), 'new-password')}
+  <button class="btn" id="rgGo" type="button">${t('rgBtn')}</button>
+  <div class="alinks"><a href="#/login">${t('haveAcc')}</a></div></section>`;
+function initRegister(){
+  $('#rgName').addEventListener('input', () => Fields.err('rgName', ''));
+  const go = async () => {
+    const name = $('#rgName').value.trim(), ph = $('#rgPh').value, pw = $('#rgPw').value; let bad = false;
+    if(name.length < 2){ Fields.err('rgName', t('errName')); bad = true; }
+    if(!Fields.phoneOk(ph)){ Fields.err('rgPh', t('errPhone')); bad = true; }
+    if(!Fields.pwOk(pw)){ Fields.err('rgPw', t('errPw')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('register', { name, phone: ph, password: Fields.normPw(pw) }); store.set('lastId', ph); onAuth(d, 'welcomeNew'); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#rgGo').onclick = go;
+  $('#rgPw').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+
+/* ----- Forgot password: ask admin for a code on WhatsApp, then enter code + new password ----- */
+const forgotPage = () => `<section class="card auth"><h2>${t('fgTitle')}</h2><p class="sub">${t('fgSub')}</p>
+  ${Fields.phone('fgPh1')}
+  <button class="btn" id="fgReq" type="button">${t('fgReq')}</button></section>
+  <section class="card auth"><h2>${t('fgHave')}</h2>
+  ${Fields.phone('fgPh2')}
+  ${Fields.text('fgCode', t('codeLabel'), '', 'inputmode="numeric" maxlength="8" autocomplete="one-time-code"')}
+  ${Fields.pw('fgPw', t('newPw'), 'new-password')}
+  <button class="btn" id="fgGo" type="button">${t('fgReset')}</button>
+  <div class="alinks"><a href="#/login">${t('dLogin')}</a></div></section>`;
+function waLink(num, text){
+  let d = String(num).replace(/\D/g, '');
+  if(d[0] === '0') d = '20' + d.slice(1);       // Egypt local -> international
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text);
+}
+function initForgot(){
+  const last = store.get('lastId', ''); if(/^\d+$/.test(last)) $('#fgPh1').value = last;
+  $('#fgCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); Fields.err('fgCode', ''); });
+  $('#fgReq').onclick = async () => {
+    const ph = $('#fgPh1').value;
+    if(!Fields.phoneOk(ph)){ Fields.err('fgPh1', t('errPhone')); return; }
+    try{
+      const s = await api('settings');
+      if(!s.whatsapp){ toast(t('fgNoWa'), 'err'); return; }
+      $('#fgPh2').value = ph;
+      window.open(waLink(s.whatsapp, t('waMsg').replace('{p}', ph)), '_blank');
+    }catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#fgGo').onclick = async () => {
+    const ph = $('#fgPh2').value, code = $('#fgCode').value, pw = $('#fgPw').value; let bad = false;
+    if(!Fields.phoneOk(ph)){ Fields.err('fgPh2', t('errPhone')); bad = true; }
+    if(code.length < 8){ Fields.err('fgCode', t('errCode')); bad = true; }
+    if(!Fields.pwOk(pw)){ Fields.err('fgPw', t('errPw')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('resetPassword', { phone: ph, code, newPassword: Fields.normPw(pw) }); store.set('lastId', ph); onAuth(d, 'fgDone'); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+}
+
+/* ---------- routes ---------- */
+const emptyPage = (icon, title, msg) =>
+  () => `<section class="card empty"><div class="eic">${ico(icon)}</div><h2>${t(title)}</h2><p>${t(msg)}</p></section>`;
+/* =====================================================
+   Phase 7: Home — search · ads ticker · best-sellers slider · categories
+   Data = ONE public call `catalog` (cached in localStorage 'catalog'; re-checked by version `v`, so only changes download).
+   ===================================================== */
+const HomeState = { cat: null, q: '' };            // Phase 8 reads these to filter the products grid
+let catData = store.get('catalog', null), catChecked = 0, slideTimer = null;
+const pickL = (o, k) => (lang === 'ar' ? (o[k + 'Ar'] || o[k + 'En']) : (o[k + 'En'] || o[k + 'Ar'])) || '';
+const fmtPrice = n => Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur');
+const normQ = s => String(s || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+const openProduct = id => { location.hash = '#/product/' + encodeURIComponent(id); };
+const openLink = l => { l = String(l || '').trim(); if(!l) return; if(/^https?:\/\//i.test(l)) window.open(l, '_blank', 'noopener'); else openProduct(l); };
+function onHomeFilter(){ paintProducts(); }
+
+const homePage = () => `<div class="home">
+  <div class="srch" id="srch">
+    <label class="sbox">${ico('search')}<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${t('searchPh')}" aria-label="${t('searchPh')}">
+    <button type="button" class="sx" id="sx" aria-label="${t('clear')}" hidden>${ico('x')}</button></label>
+    <div class="sdd" id="sdd" hidden></div>
+  </div>
+  <div id="adsHost"></div><div id="slHost"></div><div id="catHost"></div><div id="homeEmpty"></div><div id="prodHost"></div>
+</div>`;
+
+function initHome(){
+  clearInterval(slideTimer);
+  initSearch();
+  if(catData) paintHome();
+  if(catData && Date.now() - catChecked < 60000) return;     // checked a minute ago -> no network
+  refreshCatalog();
+}
+async function refreshCatalog(){
+  const had = !!catData;
+  try{
+    // cached -> silent background check (no loader); first ever load -> Loader overlay
+    const d = await api('catalog', { v: had ? catData.v : '' }, { silent: had });
+    catChecked = Date.now();
+    if(d.same) return;
+    catData = d; store.set('catalog', d);
+    if(curPath() === '/') paintHome(); else if(/^\/(product\/|favs)/.test(curPath())) render();
+  }catch(e){ if(!had) toast(errMsg(e), 'err'); }
+}
+function paintHome(){
+  const d = catData; if(!d || !$('#adsHost')) return;
+  paintAds(d.ads || []); paintSlider(d.slider || []); paintCats(d.categories || []); paintProducts();
+  const none = !(d.ads || []).length && !(d.slider || []).length && !(d.categories || []).length && !(d.products || []).length;
+  $('#homeEmpty').innerHTML = none ? `<section class="card empty"><div class="eic">${ico('sparkle')}</div><p>${t('homeSoon')}</p></section>` : '';
+}
+
+/* ----- ads ticker: items separated by ★, tap = popup with all ads ----- */
+function paintAds(list){
+  const host = $('#adsHost'), items = list.map(a => pickL(a, 'text')).filter(Boolean);
+  if(!items.length){ host.innerHTML = ''; return; }
+  const grp = items.map(x => `<span dir="auto">${esc(x)}</span><i class="adstar">★</i>`).join('');
+  host.innerHTML = `<button type="button" class="ads" id="adsBar" aria-label="${t('adsTitle')}"><span class="adico">${ico('mega')}</span><div class="adsv"><div class="adst" id="adsT"><div class="adg">${grp}</div></div></div></button>`;
+  requestAnimationFrame(() => {                                // repeat the group until it is wider than the bar, then duplicate for a seamless loop
+    const v = host.querySelector('.adsv'), tr = $('#adsT'); if(!v || !tr) return;
+    const g = tr.firstElementChild, gw = g.scrollWidth || 1;
+    g.innerHTML = grp.repeat(Math.max(1, Math.ceil(v.clientWidth / gw)));
+    tr.appendChild(g.cloneNode(true));
+    tr.style.setProperty('--dur', Math.max(10, g.scrollWidth / 55) + 's');
+  });
+  $('#adsBar').onclick = () => Popup.open({ icon: 'mega', title: t('adsTitle'),
+    html: `<ul class="adlist">${items.map(x => `<li><i>★</i><span dir="auto">${esc(x)}</span></li>`).join('')}</ul>`,
+    actions: [{ label: t('close'), kind: 'ghost' }] });
+}
+
+/* ----- slider 16:9: auto every 2s, native swipe (scroll-snap), pauses while the finger is on it ----- */
+function paintSlider(list){
+  const host = $('#slHost'); clearInterval(slideTimer);
+  const items = [...list].filter(s => s.imageUrl).sort((a, b) => (a.order || 0) - (b.order || 0));
+  if(!items.length){ host.innerHTML = ''; return; }
+  host.innerHTML = `<section class="sl"><div class="slt" id="slT">${items.map((s, i) =>
+      `<div class="sls" data-i="${i}"><img src="${esc(s.imageUrl)}" alt="" loading="${i ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" draggable="false"></div>`).join('')}</div>
+    <span class="slb">${ico('star')}${t('bestTitle')}</span>
+    ${items.length > 1 ? `<div class="sld">${items.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</section>`;
+  const T = $('#slT'), dots = host.querySelectorAll('.sld i');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let idx = 0, hold = 0;
+  T.addEventListener('scroll', () => {
+    const i = Math.round(T.scrollLeft / (T.clientWidth || 1));
+    if(i !== idx){ idx = i; dots.forEach((d, k) => d.classList.toggle('on', k === i)); }
+  }, { passive: true });
+  ['pointerdown', 'touchstart', 'wheel'].forEach(ev => T.addEventListener(ev, () => { hold = Date.now() + 2500; }, { passive: true }));
+  T.addEventListener('click', e => { const s = e.target.closest('.sls'); if(s) openLink(items[+s.dataset.i].link); });
+  if(items.length > 1) slideTimer = setInterval(() => {
+    if(!document.getElementById('slT')){ clearInterval(slideTimer); return; }
+    if(Date.now() < hold || document.hidden) return;
+    T.scrollTo({ left: ((idx + 1) % items.length) * T.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+  }, 2000);
+}
+
+/* ----- categories: 1-4 cover photos as a collage + name; tap toggles the filter ----- */
+const coverHtml = c => {
+  const a = (c.covers || []).slice(0, 4);
+  if(!a.length) return `<div class="cvr e">${ico('sparkle')}</div>`;
+  return `<div class="cvr n${a.length}">${a.map(u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">`).join('')}</div>`;
+};
+function paintCats(list){
+  const host = $('#catHost'); if(!list.length){ host.innerHTML = ''; return; }
+  host.innerHTML = `<section><h2 class="sech">${t('catTitle')}</h2><div class="cats" id="catsT">${list.map(c =>
+    `<button type="button" class="cat${HomeState.cat === c.id ? ' on' : ''}" data-id="${esc(c.id)}">${coverHtml(c)}<span>${esc(pickL(c, 'name'))}</span></button>`).join('')}</div></section>`;
+  $('#catsT').onclick = e => {
+    const b = e.target.closest('.cat'); if(!b) return;
+    HomeState.cat = HomeState.cat === b.dataset.id ? null : b.dataset.id;
+    host.querySelectorAll('.cat').forEach(x => x.classList.toggle('on', x.dataset.id === HomeState.cat));
+    onHomeFilter();
+  };
+}
+
+/* =====================================================
+   Phase 8: products grid — colour dots · 2/3 columns/list toggle · long-press preview · filters from HomeState
+   Colours in the sheet (`colors` column): "#e91e63" · "Rose=#e91e63" · or a CSS colour name ("pink"). Separate with comma / | / new line.
+   ===================================================== */
+const VIEW_MODES = ['m2', 'm3', 'm1'], VIEW_ICON = { m2: 'grid2', m3: 'grid3', m1: 'list' };
+const nextMode = m => VIEW_MODES[(VIEW_MODES.indexOf(m) + 1) % VIEW_MODES.length];
+let viewMode = store.get('viewMode', 'm2');
+function colorOf(c){
+  c = String(c).trim(); const m = c.match(/^(?:(.*?)\s*[=:]\s*)?(#[0-9a-f]{3,8})$/i);
+  if(m) return { hex: m[2], name: (m[1] || '').trim() };
+  if(window.CSS && CSS.supports('color', c)) return { hex: c, name: c };
+  return { hex: '#cfc3c9', name: c };
+}
+const dotsHtml = cols => {
+  const a = (cols || []).map(colorOf); if(!a.length) return '';
+  return `<div class="cd">${a.slice(0, 5).map(c => `<i style="background:${esc(c.hex)}" title="${esc(c.name)}"></i>`).join('')}${a.length > 5 ? `<small>+${a.length - 5}</small>` : ''}</div>`;
+};
+function filteredProducts(){
+  const q = normQ(HomeState.q);
+  return ((catData && catData.products) || []).filter(p =>
+    (!HomeState.cat || String(p.catId) === String(HomeState.cat)) && (!q || normQ(p.nameAr + ' ' + p.nameEn).includes(q)));
+}
+const prodCard = (p, i) => `<button type="button" class="pc" data-pid="${esc(p.id)}" style="--i:${Math.min(i, 12)}">
+  <div class="pi">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">` : ico('sparkle')}</div>
+  ${p.bestSeller ? `<span class="pbs">${ico('star')}${t('bestTitle')}</span>` : ''}
+  <div class="pb"><span class="pn">${esc(pickL(p, 'name'))}</span><span class="pp">${fmtPrice(p.price)}</span>${dotsHtml(p.colors)}</div></button>`;
+function paintProducts(){
+  const host = $('#prodHost'); if(!host) return;
+  const all = (catData && catData.products) || [];
+  if(!all.length){ host.innerHTML = ''; return; }
+  const list = filteredProducts(), cat = ((catData.categories) || []).find(c => String(c.id) === String(HomeState.cat));
+  const chips = [cat ? ['cat', pickL(cat, 'name')] : null, HomeState.q ? ['q', t('searchChip') + ': ' + HomeState.q] : null].filter(Boolean);
+  host.innerHTML = `<div class="ph"><h2 class="sech">${t('prodTitle')}</h2>
+    <button type="button" class="icon-btn" id="viewBtn" aria-label="${t('viewLabel')}">${ico(VIEW_ICON[nextMode(viewMode)])}</button></div>
+    ${chips.length ? `<div class="chips">${chips.map(c => `<button type="button" class="chip" data-rm="${c[0]}" aria-label="${t('removeFilter')}">${esc(c[1])}${ico('x')}</button>`).join('')}</div>` : ''}
+    ${list.length ? `<div class="pg ${viewMode}" id="pg">${list.map(prodCard).join('')}</div>` : `<section class="card empty"><div class="eic">${ico('search')}</div><p>${t('noProd')}</p></section>`}`;
+  $('#viewBtn').onclick = () => {
+    viewMode = nextMode(viewMode); store.set('viewMode', viewMode);
+    const g = $('#pg'); if(g) g.className = 'pg ' + viewMode;
+    $('#viewBtn').innerHTML = ico(VIEW_ICON[nextMode(viewMode)]);
+  };
+  host.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    if(b.dataset.rm === 'cat'){ HomeState.cat = null; document.querySelectorAll('.cat.on').forEach(x => x.classList.remove('on')); }
+    else{ HomeState.q = ''; const i = $('#sq'); if(i) i.value = ''; const x = $('#sx'); if(x) x.hidden = true; }
+    paintProducts();
+  });
+  bindProductGesture($('#pg'));
+}
+
+/* tap -> product page · hold ~0.45s -> preview popup that flips through the photos until the finger lifts */
+function bindProductGesture(g){
+  if(!g) return;
+  let timer = null, sx = 0, sy = 0, held = false;
+  g.addEventListener('contextmenu', e => e.preventDefault());
+  g.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.pc'); if(!c) return;
+    held = false; sx = e.clientX; sy = e.clientY;
+    clearTimeout(timer);
+    timer = setTimeout(() => { held = true; previewProduct(c.dataset.pid); }, 450);
+  });
+  g.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10){ clearTimeout(timer); timer = null; } });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => g.addEventListener(ev, () => { clearTimeout(timer); timer = null; }));
+  g.addEventListener('click', e => {
+    const c = e.target.closest('.pc'); if(!c) return;
+    if(held){ held = false; return; }                     // the click that ends a long-press must not navigate
+    openProduct(c.dataset.pid);
+  });
+}
+function previewProduct(id){
+  const p = ((catData && catData.products) || []).find(x => String(x.id) === String(id)); if(!p) return;
+  const imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+  const pop = Popup.open({ title: '', html: `<div class="pv">${imgs.length ? imgs.map((u, i) => `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="${i ? '' : 'on'}">`).join('') : ''}</div>
+    <div class="pvi"><b>${esc(pickL(p, 'name'))}</b><span>${fmtPrice(p.price)}</span>${dotsHtml(p.colors)}</div>` });
+  let k = 0, tm = null;
+  if(imgs.length > 1){
+    const els = pop.el.querySelectorAll('.pv img');
+    tm = setInterval(() => { els[k].classList.remove('on'); k = (k + 1) % els.length; els[k].classList.add('on'); }, 900);
+  }
+  const end = () => { clearInterval(tm); pop.close(); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end); };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+}
+
+/* =====================================================
+   Phase 9: product page · related products · favourites (local, per device) · cart store (screen = Phase 10)
+   ===================================================== */
+const favs = () => store.get('favs', []);
+const isFav = id => favs().includes(String(id));
+function toggleFav(id){
+  id = String(id); const a = favs(), on = a.includes(id);
+  store.set('favs', on ? a.filter(x => x !== id) : [id, ...a]);
+  toast(t(on ? 'favRemoved' : 'favAdded'), on ? 'info' : 'ok');
+  return !on;
+}
+/* Cart store: [{id, color, qty}] — Phase 10 builds the cart page / checkout on top of this */
+const Cart = {
+  get: () => store.get('cart', []),
+  count: () => Cart.get().reduce((n, x) => n + x.qty, 0),
+  add(id, color){
+    id = String(id); color = color || ''; const a = Cart.get(), f = a.find(x => x.id === id && x.color === color);
+    if(f) f.qty++; else a.push({ id, color, qty: 1 });
+    store.set('cart', a);
+  },
+  set: a => store.set('cart', a),
+  clear: () => store.set('cart', [])
+};
+const findProduct = id => ((catData && catData.products) || []).find(x => String(x.id) === String(id));
+const pdpId = () => decodeURIComponent(curPath().slice('/product/'.length));
+const notFoundCard = () => `<section class="card empty"><div class="eic">${ico('alert')}</div><h2>${t('pNotFound')}</h2></section>`;
+
+function productPage(){
+  const p = findProduct(pdpId());
+  if(!p) return catData ? notFoundCard() : `<div class="home"></div>`;     // no cache yet: initProduct loads, then re-renders
+  const imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+  const cols = (p.colors || []).map(colorOf), desc = lang === 'ar' ? (p.descAr || p.descEn) : (p.descEn || p.descAr);
+  const w = String(p.weight || '').trim(), wTxt = /^[\d.]+$/.test(w) ? w + ' ' + t('gram') : w;
+  const rel = ((catData && catData.products) || []).filter(x => String(x.catId) === String(p.catId) && String(x.id) !== String(p.id)).slice(0, 8);
+  return `<div class="pdp">
+    <section class="sl pgal"><div class="slt" id="pgT">${imgs.length ? imgs.map((u, i) =>
+        `<div class="sls"><img src="${esc(u)}" alt="" loading="${i ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" draggable="false"></div>`).join('') : `<div class="sls pi" style="display:grid;place-items:center;color:var(--g)">${ico('sparkle')}</div>`}</div>
+      <button type="button" class="pfav${isFav(p.id) ? ' on' : ''}" id="pFav" aria-label="${t(isFav(p.id) ? 'favRemove' : 'favAdd')}">${ico('heart')}</button>
+      ${imgs.length > 1 ? `<div class="sld">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</section>
+    <div class="pright">
+      <section class="card pinfo"><h1>${esc(pickL(p, 'name'))}</h1><div class="ppr">${fmtPrice(p.price)}</div>
+        ${cols.length ? `<div class="plbl">${t('pColor')}</div><div class="cchs" id="pCols">${cols.map((c, i) =>
+          `<button type="button" class="cch${i ? '' : ' on'}" data-c="${esc(c.name || c.hex)}"><i style="background:${esc(c.hex)}"></i>${esc(c.name || '')}</button>`).join('')}</div>` : ''}
+        ${desc ? `<p class="pdesc">${esc(desc)}</p>` : ''}
+        ${p.dims || wTxt ? `<div class="specs">${p.dims ? `<div><span>${t('pDims')}</span><b>${esc(p.dims)}</b></div>` : ''}${wTxt ? `<div><span>${t('pWeight')}</span><b>${esc(wTxt)}</b></div>` : ''}</div>` : ''}
+      </section>
+      <div class="pact"><button type="button" class="btn ghost" id="pCart">${ico('cart')}${t('addCart')}</button><button type="button" class="btn" id="pBuy">${t('buyNow')}</button></div>
+    </div>
+    ${rel.length ? `<section class="prel"><h2 class="sech">${t('related')}</h2><div class="pg m2" id="pgRel">${rel.map(prodCard).join('')}</div></section>` : ''}
+  </div>`;
+}
+function initProduct(){
+  if(!catData || Date.now() - catChecked > 60000) refreshCatalog();
+  const p = findProduct(pdpId()); if(!p) return;
+  const T = $('#pgT'), dots = document.querySelectorAll('.pgal .sld i');
+  if(T) T.addEventListener('scroll', () => {
+    const i = Math.round(T.scrollLeft / (T.clientWidth || 1)); dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  }, { passive: true });
+  const fb = $('#pFav');
+  fb.onclick = () => {
+    const on = toggleFav(p.id); fb.classList.toggle('on', on); fb.setAttribute('aria-label', t(on ? 'favRemove' : 'favAdd'));
+    fb.classList.remove('pop'); void fb.offsetWidth; fb.classList.add('pop');
+  };
+  const cc = $('#pCols'); let color = cc ? cc.querySelector('.cch').dataset.c : '';
+  if(cc) cc.onclick = e => {
+    const b = e.target.closest('.cch'); if(!b) return;
+    color = b.dataset.c; cc.querySelectorAll('.cch').forEach(x => x.classList.toggle('on', x === b));
+  };
+  $('#pCart').onclick = () => { Cart.add(p.id, color); toast(t('addedCart'), 'ok'); };
+  $('#pBuy').onclick = () => { Cart.add(p.id, color); buyNowFlag = true; location.hash = '#/cart'; };
+  bindProductGesture($('#pgRel'));
+}
+
+/* favourites page: same grid + gestures as Home */
+function favsPage(){
+  const ids = favs(), list = ids.map(findProduct).filter(Boolean);
+  if(!ids.length || (catData && !list.length)) return emptyPage('heart', 'navFavs', 'emptyFavs')();
+  if(!catData) return `<div class="home"></div>`;
+  return `<h2 class="sech">${t('navFavs')}</h2><div class="pg ${viewMode}" id="pgFav">${list.map(prodCard).join('')}</div>`;
+}
+function initFavs(){
+  if(!catData || Date.now() - catChecked > 60000) refreshCatalog();
+  bindProductGesture($('#pgFav'));
+}
+
+/* ----- search: live suggestions from the cached products; recent searches (saved locally) show on focus ----- */
+const recents = () => store.get('recent', []);
+function addRecent(q){
+  q = String(q || '').trim(); if(!q) return;
+  store.set('recent', [q, ...recents().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8));
+}
+document.addEventListener('pointerdown', e => { const dd = $('#sdd'); if(dd && !dd.hidden && !e.target.closest('#srch')) dd.hidden = true; });
+function initSearch(){
+  const inp = $('#sq'), dd = $('#sdd'), sx = $('#sx');
+  inp.value = HomeState.q || ''; sx.hidden = !inp.value;
+  const close = () => { dd.hidden = true; };
+  function show(){
+    const q = normQ(inp.value); let h = '';
+    if(!q){
+      const r = recents(); if(!r.length) return close();
+      h = `<div class="sdh"><span>${t('recent')}</span><button type="button" data-clr>${t('clearAll')}</button></div>` +
+        r.map((x, i) => `<div class="sr" data-rec="${i}">${ico('clock')}<b>${esc(x)}</b><button type="button" class="rx" data-del="${i}" aria-label="${t('clear')}">${ico('x')}</button></div>`).join('');
+    }else{
+      const list = ((catData && catData.products) || []).filter(p => normQ(p.nameAr + ' ' + p.nameEn).includes(q)).slice(0, 6);
+      h = list.length ? list.map(p => `<button type="button" class="sr" data-pid="${esc(p.id)}">${
+          p.image ? `<img class="th" src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="th">${ico('sparkle')}</span>`
+        }<span class="st"><b>${esc(pickL(p, 'name'))}</b><small>${fmtPrice(p.price)}</small></span></button>`).join('')
+        : `<div class="sno">${t('noRes')}</div>`;
+    }
+    dd.innerHTML = h; dd.hidden = false;
+  }
+  function submit(){
+    const v = inp.value.trim(); HomeState.q = v; addRecent(v); close(); inp.blur(); sx.hidden = !v; onHomeFilter();
+  }
+  inp.addEventListener('focus', show);
+  inp.addEventListener('input', () => {
+    sx.hidden = !inp.value;
+    if(!inp.value && HomeState.q){ HomeState.q = ''; onHomeFilter(); }
+    show();
+  });
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter') submit();
+    if(e.key === 'Escape'){ close(); inp.blur(); }
+  });
+  sx.onclick = () => { inp.value = ''; sx.hidden = true; if(HomeState.q){ HomeState.q = ''; onHomeFilter(); } show(); inp.focus(); };
+  dd.addEventListener('click', e => {
+    if(e.target.closest('[data-clr]')){ store.set('recent', []); close(); return; }
+    const del = e.target.closest('[data-del]');
+    if(del){ const a = recents(); a.splice(+del.dataset.del, 1); store.set('recent', a); show(); return; }
+    const rec = e.target.closest('[data-rec]');
+    if(rec){ inp.value = recents()[+rec.dataset.rec] || ''; submit(); return; }
+    const pr = e.target.closest('[data-pid]');
+    if(pr){
+      const p = ((catData && catData.products) || []).find(x => String(x.id) === pr.dataset.pid);
+      if(p) addRecent(pickL(p, 'name'));
+      close(); openProduct(pr.dataset.pid);
+    }
+  });
+}
+/* =====================================================
+   Phase 10: cart page · checkout popup (account created on the fly) · map (Leaflet/OSM) · WhatsApp order message
+   Prices are ALWAYS recomputed on the server (`createOrder`); the numbers here are only for display.
+   ===================================================== */
+let buyNowFlag = false, shipFee = Number(store.get('shipFee', 0)) || 0;
+const cartLines = () => Cart.get().map(x => ({ x, p: findProduct(x.id) }));
+const cartSub = () => cartLines().reduce((n, l) => n + (l.p ? l.p.price * l.x.qty : 0), 0);
+
+function cartPage(){
+  if(!catData) return `<div class="home"></div>`;                  // initCart loads the catalog, then re-renders
+  const L = cartLines().filter(l => l.p);
+  if(!L.length) return emptyPage('cart', 'navCart', 'emptyCart')();
+  const sub = cartSub();
+  return `<div class="cart"><div class="cl">${L.map(({ x, p }, i) => {
+    const c = x.color ? ((p.colors || []).map(colorOf).find(k => (k.name || k.hex) === x.color) || colorOf(x.color)) : null;
+    return `<div class="ci" data-i="${Cart.get().indexOf(x)}">
+      <div class="cim">${p.image ? `<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : ico('sparkle')}</div>
+      <div class="cin"><b>${esc(pickL(p, 'name'))}</b>${c ? `<small><i style="background:${esc(c.hex)}"></i>${esc(c.name || '')}</small>` : ''}<span class="cpr">${fmtPrice(p.price * x.qty)}</span></div>
+      <div class="qty"><button type="button" data-q="-1" aria-label="${t('zoomOut')}">${ico('minus')}</button><span>${x.qty}</span><button type="button" data-q="1" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
+      <button type="button" class="cdel" data-del aria-label="${t('cRemove')}">${ico('trash')}</button></div>`;
+  }).join('')}</div>
+  <section class="card sumc"><div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b>${fmtPrice(shipFee)}</b></div>
+    <div class="tot"><span>${t('cTotal')}</span><b>${fmtPrice(sub + shipFee)}</b></div></div>
+    <button type="button" class="btn" id="cartGo">${t('cCheckout')}</button></section></div>`;
+}
+async function initCart(){
+  if(!catData){ try{ await refreshCatalog(); }catch(e){} render(); return; }
+  if(!catChecked || Date.now() - catChecked > 60000) refreshCatalog();
+  api('settings', {}, { silent: true }).then(s => { const f = Number(s.shippingFee) || 0; if(f !== shipFee){ shipFee = f; store.set('shipFee', f); if(curPath() === '/cart') paintCart(); } }).catch(() => {});
+  // drop lines whose product no longer exists
+  const keep = Cart.get().filter(x => findProduct(x.id));
+  if(keep.length !== Cart.get().length){ Cart.set(keep); toast(t('cMissing'), 'info'); paintCart(); }
+  const host = $('.page'); if(!host) return;
+  host.onclick = e => {
+    const row = e.target.closest('.ci'), a = Cart.get();
+    if(e.target.closest('#cartGo')) return openCheckout();
+    if(!row) return;
+    const i = Number(row.dataset.i), line = a[i]; if(!line) return;
+    const q = e.target.closest('[data-q]');
+    if(q){ line.qty = Math.max(1, Math.min(99, line.qty + Number(q.dataset.q))); Cart.set(a); paintCart(); }
+    else if(e.target.closest('[data-del]')){ a.splice(i, 1); Cart.set(a); paintCart(); }
+  };
+  if(buyNowFlag){ buyNowFlag = false; openCheckout(); }
+}
+function paintCart(){ const p = $('.page'); if(!p) return; p.innerHTML = cartPage(); if(cartLines().length) initCartHandlers(); }
+function initCartHandlers(){ /* handlers are delegated on .page (see initCart) */ }
+
+/* ----- Leaflet (loaded on demand, OpenStreetMap tiles, no API key) ----- */
+let leafletP = null;
+function loadLeaflet(){
+  if(window.L) return Promise.resolve();
+  return leafletP || (leafletP = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = res; s.onerror = () => { leafletP = null; rej(new Error('leaflet')); };
+    document.head.appendChild(s);
+  }));
+}
+function getPosition(){
+  return new Promise((res, rej) => {
+    if(!navigator.geolocation) return rej(new Error('nogeo'));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }), rej, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+  });
+}
+
+/* ----- checkout ----- */
+function openCheckout(){
+  if(!cartLines().some(l => l.p)) return;
+  const s = session(), loc = { lat: null, lng: null }; let map = null, pin = null;
+  const known = !!s;                                                // logged in: name/phone/password are already known
+  const last = store.get('ckInfo', {});                             // saved on the device so they are not retyped
+  const sub = cartSub();
+  const html = `<div class="ck">
+    <div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b>${fmtPrice(shipFee)}</b></div><div class="tot"><span>${t('cTotal')}</span><b>${fmtPrice(sub + shipFee)}</b></div></div>
+    ${known ? '' : Fields.text('ckName', t('nameLabel'), '', 'autocomplete="name" maxlength="40"') + Fields.phone('ckPh') + Fields.pw('ckPw', t('pwLabel'), 'new-password')}
+    ${Fields.text('ckAddr', t('ckAddr'), '', 'autocomplete="street-address" maxlength="200"')}
+    <p class="lochint">${t('ckLocHint')}</p>
+    <button type="button" class="btn ghost sm" id="ckLoc" style="width:100%;padding:11px">${t('ckLoc')}</button>
+    <div id="ckLocState"></div><div id="ckMap" hidden></div></div>`;
+  Popup.open({ icon: 'cart', title: t('ckTitle'), html,
+    actions: [
+      { label: t('cancel'), kind: 'ghost', onClick: () => {} },
+      { label: known ? t('ckConfirmIn') : t('ckConfirm'), keep: true, onClick: async pop => {
+        const addr = $('#ckAddr').value.trim(); let bad = false, name = '', ph = '', pw = '';
+        if(!known){
+          name = $('#ckName').value.trim(); ph = $('#ckPh').value; pw = $('#ckPw').value;
+          if(name.length < 2){ Fields.err('ckName', t('errName')); bad = true; }
+          if(!Fields.phoneOk(ph)){ Fields.err('ckPh', t('errPhone')); bad = true; }
+          if(!Fields.pwOk(pw)){ Fields.err('ckPw', t('errPw')); bad = true; }
+        }
+        if(addr.length < 4){ Fields.err('ckAddr', t('errAddr')); bad = true; }
+        if(bad) return false;
+        try{
+          const d = await api('createOrder', { items: Cart.get().map(x => ({ id: x.id, color: x.color, qty: x.qty })),
+            name, phone: ph, password: Fields.normPw(pw), address: addr, lat: loc.lat, lng: loc.lng, lang });
+          if(d.token){ saveSession(d.token, d.user); store.set('lastId', d.user.id); }
+          store.set('ckInfo', { addr, lat: loc.lat, lng: loc.lng });
+          Cart.clear(); pop.close(); renderChrome();
+          sendOrderWa(d, { name: known ? s.name : name, phone: known ? s.id : ph, addr, loc });
+          location.hash = '#/'; toast(t('ckDone'), 'ok');
+        }catch(e){ toast(errMsg(e), 'err'); return false; }
+      } }
+    ], onClose: () => { if(map){ map.remove(); map = null; } } });
+  // remembered address/location from the last order (or the account itself)
+  const saved = last.addr || (s && s.address) || ''; if(saved) $('#ckAddr').value = saved;
+  if(last.lat){ loc.lat = last.lat; loc.lng = last.lng; }
+
+  async function showMap(){
+    await loadLeaflet();
+    const box = $('#ckMap'); box.hidden = false;
+    if(!map){
+      map = L.map(box, { zoomControl: true, attributionControl: true }).setView([loc.lat, loc.lng], 16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      pin = L.marker([loc.lat, loc.lng], { draggable: true }).addTo(map);
+      pin.on('dragend', () => { const p = pin.getLatLng(); loc.lat = p.lat; loc.lng = p.lng; });
+    }else{ map.setView([loc.lat, loc.lng], 16); pin.setLatLng([loc.lat, loc.lng]); }
+    setTimeout(() => map && map.invalidateSize(), 120);
+    $('#ckLocState').innerHTML = `<div class="locok">${ico('check')}${t('ckLocOk')}</div>`;
+  }
+  $('#ckLoc').onclick = async () => {
+    Loader.show();                                       // spinner until the position is resolved
+    try{ const p = await getPosition(); loc.lat = p.lat; loc.lng = p.lng; await showMap(); }
+    catch(e){ toast(t('ckLocErr'), 'err'); }
+    finally{ Loader.hide(); }
+  };
+  if(loc.lat) showMap().catch(() => {});
+}
+
+/* WhatsApp message to the admin number (Settings.whatsapp): customer + order + total incl. shipping */
+function sendOrderWa(d, c){
+  const o = d.order, wa = d.whatsapp;
+  if(!wa){ toast(t('ckWaNo'), 'info'); return; }
+  const lines = o.items.map(i => `• ${lang === 'ar' ? (i.nameAr || i.nameEn) : (i.nameEn || i.nameAr)}${i.color ? ' (' + i.color + ')' : ''} × ${i.qty} = ${fmtPrice(i.price * i.qty)}`);
+  const map = c.loc && c.loc.lat ? `\n${t('waMap')}: https://www.google.com/maps?q=${c.loc.lat.toFixed(6)},${c.loc.lng.toFixed(6)}` : '';
+  const msg = `${t('waOrder')}\n${t('waId')}: ${o.id}\n${t('waName')}: ${c.name}\n${t('waPhone')}: ${c.phone}\n${t('waAddr')}: ${c.addr}${map}\n\n${t('waItems')}:\n${lines.join('\n')}\n\n${t('waSub')}: ${fmtPrice(o.subtotal)}\n${t('waShip')}: ${fmtPrice(o.shipping)}\n${t('waTot')}: ${fmtPrice(o.total)}`;
+  window.open(waLink(wa, msg), '_blank');
+}
+
+/* =====================================================
+   Phase 11a: Admin Hub shell · Materials (threads / accessories) · Categories (collage covers)
+   All writes go through admin-only actions; every content change bumps the catalog version on the server.
+   ===================================================== */
+const reloadCat = async () => { const d = await api('catalog', { v: '' }); catData = d; store.set('catalog', d); catChecked = Date.now(); };
+const hubPage = () => `<div class="hubg">
+  <a class="hubt" href="#/hub-accounts"><span class="eic">${ico('chart')}</span>${t('hubAcc')}</a>
+  <a class="hubt" href="#/hub-categories"><span class="eic">${ico('grid2')}</span>${t('hubCats')}</a>
+  <a class="hubt" href="#/hub-materials"><span class="eic">${ico('sparkle')}</span>${t('hubMats')}</a>
+  <a class="hubt" href="#/hub-customers"><span class="eic">${ico('users')}</span>${t('hubCusts')}</a>
+  <a class="hubt" href="#/hub-settings"><span class="eic">${ico('gear')}</span>${t('hubSet')}</a>
+  <a class="hubt" href="#/hub-slider"><span class="eic">${ico('camera')}</span>${t('hubSlider')}</a>
+  <a class="hubt" href="#/hub-ads"><span class="eic">${ico('mega')}</span>${t('hubAds')}</a>
+  <a class="hubt" href="#/hub-inquiries"><span class="eic">${ico('chat')}</span>${t('hubInq')}</a></div>`;
+
+/* generic form popup: fields=[{k,label,type:'text'|'num',req}] */
+function formPopup(title, fields, vals, onSave, onDelete, extraHtml = '', extraInit){
+  const html = fields.map(f => Fields.text('fm_' + f.k, f.label, '', f.type === 'num' ? 'inputmode="decimal"' : 'maxlength="' + (f.max || 80) + '"')).join('') + extraHtml;
+  const acts = [{ label: t('cancel'), kind: 'ghost', onClick: () => {} },
+    { label: t('save'), keep: true, onClick: async pop => {
+      const o = {}; let bad = false;
+      fields.forEach(f => { let v = $('#fm_' + f.k).value.trim(); if(f.type === 'num') v = v.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.');
+        if(f.req && !v || f.type === 'num' && v && isNaN(Number(v))){ Fields.err('fm_' + f.k, t('errReq')); bad = true; } o[f.k] = v; });
+      if(bad) return false;
+      try{ await onSave(o); pop.close(); toast(t('saved'), 'ok'); }catch(e){ toast(errMsg(e), 'err'); return false; }
+    } }];
+  const pop = Popup.open({ icon: 'sparkle', title, html, actions: acts });
+  fields.forEach(f => { $('#fm_' + f.k).value = vals[f.k] === undefined ? '' : vals[f.k]; });
+  if(onDelete){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn danger'; b.textContent = t('del');
+    b.onclick = async () => { if(!await Popup.confirm({ title: t('del'), msg: t('delAsk'), danger: true, okLabel: t('del') })) return;
+      try{ await onDelete(); pop.close(); toast(t('deleted'), 'ok'); }catch(e){ toast(errMsg(e), 'err'); } };
+    pop.el.appendChild(b);
+  }
+  extraInit && extraInit(pop);
+  return pop;
+}
+
+/* ----- Materials ----- */
+let matData = null, matTab = 'thr';
+const matPage = () => `<div class="tabs" id="matTabs"><button type="button" data-t="thr">${t('thr')}</button><button type="button" data-t="acc">${t('acc')}</button></div><div id="matList"></div>`;
+async function initMaterials(){
+  $('#matTabs').onclick = e => { const b = e.target.closest('button'); if(b){ matTab = b.dataset.t; paintMat(); } };
+  try{ matData = await api('adminMaterials'); }catch(e){ toast(errMsg(e), 'err'); matData = { threads: [], accessories: [] }; }
+  paintMat();
+}
+function paintMat(){
+  document.querySelectorAll('#matTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === matTab));
+  const thr = matTab === 'thr', L = thr ? matData.threads : matData.accessories;
+  $('#matList').innerHTML = `<button type="button" class="addb" id="matAdd">${ico('plus')}${t('addNew')}</button>` + (L.length ? L.map(x => thr
+    ? `<button type="button" class="arow" data-id="${esc(x.id)}"><div class="ain"><b>${esc(x.type)}</b><small>${esc(x.color)} · ${x.weight} ${t('gram')}</small></div><span class="apr">${fmtPrice(x.spoolPrice)}</span></button>`
+    : `<button type="button" class="arow" data-id="${esc(x.id)}"><div class="ain"><b>${esc(x.name)}</b></div><span class="apr">${fmtPrice(x.price)}</span></button>`).join('') : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`);
+  const edit = id => {
+    const cur = L.find(x => x.id === id) || {};
+    const F = thr ? [{ k: 'type', label: t('thType'), req: 1 }, { k: 'spoolPrice', label: t('thPrice'), type: 'num', req: 1 }, { k: 'color', label: t('thColor') }, { k: 'weight', label: t('thW'), type: 'num', req: 1 }]
+                  : [{ k: 'name', label: t('accName'), req: 1 }, { k: 'price', label: t('accPrice'), type: 'num', req: 1 }];
+    formPopup(t(thr ? 'thr' : 'acc'), F, cur, async o => {
+      Object.keys(o).forEach(k => { if(['spoolPrice', 'weight', 'price'].includes(k)) o[k] = Number(o[k]); });
+      const d = await api(thr ? 'saveThread' : 'saveAccessory', Object.assign({ id }, o));
+      const arr = thr ? matData.threads : matData.accessories, i = arr.findIndex(x => x.id === d.item.id);
+      if(i >= 0) arr[i] = d.item; else arr.push(d.item); paintMat();
+    }, id ? async () => { await api(thr ? 'deleteThread' : 'deleteAccessory', { id });
+      const k = thr ? 'threads' : 'accessories'; matData[k] = matData[k].filter(x => x.id !== id); paintMat(); } : null);
+  };
+  $('#matAdd').onclick = () => edit('');
+  $('#matList').onclick = e => { const r = e.target.closest('.arow'); if(r) edit(r.dataset.id); };
+}
+
+/* ----- Categories ----- */
+const catsPage = () => `<div id="catAdm"></div>`;
+async function initCatsAdmin(){
+  if(!catData) await reloadCat().catch(e => toast(errMsg(e), 'err'));
+  paintCatsAdmin();
+}
+function paintCatsAdmin(){
+  const L = (catData && catData.categories) || [];
+  $('#catAdm').innerHTML = `<button type="button" class="addb" id="catAdd">${ico('plus')}${t('addNew')}</button>` + (L.length ? L.map(c =>
+    `<div class="arow" role="button" tabindex="0" data-id="${esc(c.id)}">${coverHtml(c)}<div class="ain"><b>${esc(pickL(c, 'name'))}</b><small>#${c.order}</small></div><button type="button" class="cdel" style="color:var(--g)" data-edit aria-label="${t('editCat')}">${ico('edit')}</button></div>`).join('') : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`);
+  $('#catAdd').onclick = () => editCat('');
+  $('#catAdm').onclick = e => { const r = e.target.closest('.arow'); if(!r) return; if(e.target.closest('[data-edit]')) editCat(r.dataset.id); else location.hash = '#/hub-cat/' + encodeURIComponent(r.dataset.id); };
+}
+function editCat(id){
+  const cur = ((catData && catData.categories) || []).find(c => c.id === id) || {}; let covers = (cur.covers || []).slice(0, 4);
+  const draw = () => { const el = $('#cvEd'); if(!el) return;
+    el.innerHTML = covers.map((u, i) => `<button type="button" data-rm="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><b>${ico('x')}</b></button>`).join('') +
+      (covers.length < 4 ? `<button type="button" data-add>${ico('plus')}</button>` : ''); };
+  formPopup(t('hubCats'), [{ k: 'nameAr', label: t('catAr'), req: 1 }, { k: 'nameEn', label: t('catEn') }, { k: 'order', label: t('catOrder'), type: 'num' }],
+    { nameAr: cur.nameAr, nameEn: cur.nameEn, order: cur.order || '' },
+    async o => { await api('saveCategory', { id, nameAr: o.nameAr, nameEn: o.nameEn, order: Number(o.order) || 0, covers }); await reloadCat(); paintCatsAdmin(); },
+    id ? async () => { await api('deleteCategory', { id }); await reloadCat(); paintCatsAdmin(); } : null,
+    `<div class="field"><label>${t('catCovers')}</label><div class="cvEd" id="cvEd"></div></div>`,
+    () => { draw(); $('#cvEd').onclick = async e => {
+      const rm = e.target.closest('[data-rm]'), ad = e.target.closest('[data-add]');
+      if(rm){ covers.splice(Number(rm.dataset.rm), 1); draw(); }
+      else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'category', title: t('catCovers') }); if(r){ covers.push(r.url); draw(); } }
+    }; });
+}
+
+/* =====================================================
+   Phase 11b: products inside a category — grid with a "+" tile · add/edit popup (4 photos, colours, threads, accessories, live cost/profit)
+   threads = [{id, g}] (grams used from a spool type) · accessories = [id] · cost = Σ spoolPrice·g/spoolWeight + Σ accessory price
+   ===================================================== */
+const hubCatId = () => decodeURIComponent(curPath().slice('/hub-cat/'.length));
+let admProds = [];
+const prodAdmPage = () => `<div id="prHead"></div><div class="pgA" id="prAdm"></div>`;
+async function initProdAdm(){
+  if(!catData) await reloadCat().catch(() => {});
+  if(!matData){ try{ matData = await api('adminMaterials'); }catch(e){ matData = { threads: [], accessories: [] }; } }
+  await loadAdmProds();
+}
+async function loadAdmProds(){
+  try{ admProds = (await api('adminProducts', { catId: hubCatId() })).items; }catch(e){ toast(errMsg(e), 'err'); admProds = []; }
+  paintProdAdm();
+}
+function paintProdAdm(){
+  const c = ((catData && catData.categories) || []).find(x => x.id === hubCatId());
+  $('#prHead').innerHTML = `<h2 class="sech">${esc(c ? pickL(c, 'name') : '')}</h2>`;
+  $('#prAdm').innerHTML = admProds.map(p => { const im = (p.images || [])[0];
+    return `<button type="button" class="ptile${p.active ? '' : ' off'}" data-id="${esc(p.id)}">${im ? `<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ico('sparkle')}<span>${esc(pickL(p, 'name'))} · ${fmtPrice(p.price)}</span></button>`; }).join('') +
+    `<button type="button" class="ptile add" data-id="" aria-label="${t('addNew')}">${ico('plus')}</button>`;
+  $('#prAdm').onclick = e => { const b = e.target.closest('.ptile'); if(b) editProduct(b.dataset.id); };
+}
+function editProduct(id){
+  const cur = admProds.find(p => p.id === id) || { active: true };
+  let imgs = (cur.images || []).slice(0, 4);
+  let cols = (cur.colors || []).map(colorOf).map(c => ({ name: c.name, hex: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#f4a6b8' }));
+  let thr = (cur.threads || []).map(x => ({ id: String(x.id), g: x.g }));
+  const acc = new Set((cur.accessories || []).map(String));
+  const M = matData || { threads: [], accessories: [] };
+  const F = [{ k: 'nameAr', label: t('pnAr'), req: 1 }, { k: 'nameEn', label: t('pnEn') }, { k: 'descAr', label: t('pdAr'), max: 600 }, { k: 'descEn', label: t('pdEn'), max: 600 },
+    { k: 'dims', label: t('pDims') }, { k: 'weight', label: t('pWeightG'), type: 'num' }, { k: 'price', label: t('accPrice'), type: 'num', req: 1 }];
+  const extra = `<div class="field"><label>${t('pImgs')}</label><div class="cvEd" id="pmImgs"></div></div>
+    <div class="field"><label>${t('pColors')}</label><div id="pmCols"></div><button type="button" class="mini" data-addc>${t('addColor')}</button></div>
+    <div class="field"><label>${t('pThreads')}</label><div id="pmThr"></div>${M.threads.length ? `<button type="button" class="mini" data-addt>${t('addThread')}</button>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
+    <div class="field"><label>${t('pAcc')}</label>${M.accessories.length ? `<details class="accdd"><summary id="pmAccS"></summary>${M.accessories.map(a =>
+      `<label><input type="checkbox" data-acc="${esc(a.id)}"${acc.has(a.id) ? ' checked' : ''}> ${esc(a.name)} · ${fmtPrice(a.price)}</label>`).join('')}</details>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
+    <label class="chk"><input type="checkbox" id="pmBest"${cur.bestSeller ? ' checked' : ''}> ${t('pBest')}</label>
+    <label class="chk"><input type="checkbox" id="pmAct"${cur.active ? ' checked' : ''}> ${t('pActive')}</label>
+    <div class="cbox" id="pmCost"></div>`;
+  const cost = () => {
+    let c = 0;
+    thr.forEach(x => { const m = M.threads.find(y => y.id === x.id), g = Number(x.g) || 0; if(m && m.weight > 0) c += m.spoolPrice * g / m.weight; });
+    M.accessories.forEach(a => { if(acc.has(a.id)) c += Number(a.price) || 0; });
+    return Math.round(c * 100) / 100;
+  };
+  const drawCost = () => {
+    const price = Number(String($('#fm_price').value).replace(',', '.')) || 0, c = cost(), pr = Math.round((price - c) * 100) / 100;
+    $('#pmCost').innerHTML = `<div class="sum"><div><span>${t('pCost')}</span><b>${fmtPrice(c)}</b></div><div><span>${t('pProfit')}</span><b class="${pr >= 0 ? 'pos' : 'neg'}">${fmtPrice(pr)}</b></div></div>`;
+    const s = $('#pmAccS'); if(s) s.textContent = t('pAccSel') + ': ' + acc.size;
+  };
+  const drawImgs = () => { $('#pmImgs').innerHTML = imgs.map((u, i) => `<button type="button" data-rm="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><b>${ico('x')}</b></button>`).join('') + (imgs.length < 4 ? `<button type="button" data-add>${ico('plus')}</button>` : ''); };
+  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => `<div class="rw" data-i="${i}"><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')}" maxlength="30"><input type="color" value="${esc(c.hex)}"><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
+  const drawThr = () => { if(!$('#pmThr')) return; $('#pmThr').innerHTML = thr.map((x, i) => `<div class="rw" data-i="${i}"><select>${M.threads.map(m => `<option value="${esc(m.id)}"${m.id === x.id ? ' selected' : ''}>${esc(m.type)}${m.color ? ' · ' + esc(m.color) : ''}</option>`).join('')}</select><input type="text" class="g" inputmode="decimal" value="${esc(x.g)}" placeholder="${t('gramsL')}"><button type="button" class="cdel" data-rmt>${ico('x')}</button></div>`).join(''); };
+  formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price },
+    async o => {
+      const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price),
+        images: imgs, colors: cols.filter(c => c.name || c.hex).map(c => (c.name ? c.name + '=' : '') + c.hex),
+        threads: thr.filter(x => x.id && Number(x.g) > 0).map(x => ({ id: x.id, g: Number(x.g) })), accessories: [...acc],
+        bestSeller: $('#pmBest').checked, active: $('#pmAct').checked };
+      await api('saveProduct', body); await reloadCat(); await loadAdmProds();
+    }, null, extra, pop => {
+      drawImgs(); drawCols(); drawThr(); drawCost();
+      const el = pop.el;
+      el.addEventListener('input', e => {
+        const row = e.target.closest('.rw');
+        if(row && row.closest('#pmCols')){ const c = cols[Number(row.dataset.i)]; if(e.target.type === 'color') c.hex = e.target.value; else c.name = e.target.value; }
+        if(row && row.closest('#pmThr') && e.target.classList.contains('g')){ thr[Number(row.dataset.i)].g = e.target.value.replace(/[٠-٩]/g, ch => ch.charCodeAt(0) - 1632); drawCost(); }
+        if(e.target.id === 'fm_price') drawCost();
+      });
+      el.addEventListener('change', e => {
+        const row = e.target.closest('.rw');
+        if(row && row.closest('#pmThr') && e.target.tagName === 'SELECT'){ thr[Number(row.dataset.i)].id = e.target.value; drawCost(); }
+        if(e.target.dataset && e.target.dataset.acc){ e.target.checked ? acc.add(e.target.dataset.acc) : acc.delete(e.target.dataset.acc); drawCost(); }
+      });
+      el.addEventListener('click', async e => {
+        const rm = e.target.closest('#pmImgs [data-rm]'), ad = e.target.closest('#pmImgs [data-add]'), row = e.target.closest('.rw');
+        if(rm){ imgs.splice(Number(rm.dataset.rm), 1); drawImgs(); }
+        else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'product', title: t('pImgs') }); if(r){ imgs.push(r.url); drawImgs(); } }
+        else if(e.target.closest('[data-addc]')){ cols.push({ name: '', hex: '#f4a6b8' }); drawCols(); }
+        else if(e.target.closest('[data-addt]')){ thr.push({ id: M.threads[0].id, g: '' }); drawThr(); drawCost(); }
+        else if(e.target.closest('[data-rmc]') && row){ cols.splice(Number(row.dataset.i), 1); drawCols(); }
+        else if(e.target.closest('[data-rmt]') && row){ thr.splice(Number(row.dataset.i), 1); drawThr(); drawCost(); }
+      });
+    });
+}
+
+/* =====================================================
+   Phase 12: Admin Hub — customers (search · edit · delete · reset code) · add admin · store settings (WhatsApp + shipping)
+   ===================================================== */
+let usrData = null, custQ = '';
+const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB'); };
+const avatarHtml = u => `<span class="avatar">${u.avatarUrl ? `<img src="${esc(u.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(String(u.name).trim().charAt(0).toUpperCase())}</span>`;
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }catch(e){}
+  try{ const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+    const ok = document.execCommand('copy'); a.remove(); return ok; }catch(e){ return false; }
+}
+
+const custPage = () => `<div class="field cq"><div class="inp"><input id="custQ" type="search" placeholder="${t('custSearch')}" autocomplete="off"></div></div>
+  <button type="button" class="addb" id="admAdd">${ico('plus')}${t('addAdmin')}</button><div id="custList"></div>`;
+async function initCust(){
+  $('#custQ').value = custQ;
+  $('#custQ').oninput = e => { custQ = e.target.value; paintCust(); };
+  $('#admAdd').onclick = addAdminPopup;
+  $('#custList').onclick = e => { const r = e.target.closest('.arow'); if(!r) return; const u = usrData.users.find(x => x.id === r.dataset.id); if(u) custPopup(u); };
+  try{ usrData = await api('adminUsers'); }catch(e){ toast(errMsg(e), 'err'); usrData = { users: [] }; }
+  paintCust();
+}
+function paintCust(){
+  const el = $('#custList'); if(!el || !usrData) return;
+  const q = normQ(custQ), digits = custQ.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/\D/g, '');
+  const L = usrData.users.filter(u => !q || normQ(u.name).includes(q) || (digits && u.id.includes(digits)));
+  el.innerHTML = L.length ? L.map(u => `<button type="button" class="arow" data-id="${esc(u.id)}">${avatarHtml(u)}<div class="ain"><b>${esc(u.name)}${u.role === 'admin' ? `<span class="rolebadge">${t('roleAdmin')}</span>` : ''}</b><small><bdi dir="ltr">${esc(u.id)}</bdi></small></div></button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t(q || digits ? 'noRes' : 'noItems')}</p>`;
+}
+function custPopup(u){
+  const acts = [{ label: t('close'), kind: 'ghost' },
+    { label: t('custEdit'), onClick: () => { editUser(u); } },
+    { label: t('custReset'), onClick: () => { resetCodeFlow(u); } }];
+  if(u.role !== 'admin') acts.push({ label: t('del'), kind: 'danger', keep: true, onClick: async pop => {
+    if(!await Popup.confirm({ title: t('del'), msg: t('delUserAsk'), danger: true, okLabel: t('del') })) return false;
+    try{ await api('adminDeleteUser', { id: u.id }); usrData.users = usrData.users.filter(x => x.id !== u.id); paintCust(); pop.close(); toast(t('deleted'), 'ok'); }
+    catch(e){ toast(errMsg(e), 'err'); return false; } } });
+  Popup.open({ icon: 'user', title: esc(u.name), actions: acts, html: `<div class="cinfo">
+    <div><span>${t('custPh')}</span><b><bdi dir="ltr">${esc(u.id)}</bdi></b></div>
+    <div><span>${t('custAddr')}</span><b>${esc(u.address || '—')}</b></div>
+    <div><span>${t('custJoined')}</span><b>${fmtDate(u.createdAt)}</b></div></div>` });
+}
+function editUser(u){
+  const me = session(), own = me && me.id === u.id;
+  formPopup(t('custEdit'), [{ k: 'name', label: t('nameLabel'), req: 1, max: 40 }, { k: 'phone', label: t('custPh'), req: 1, max: CONFIG.PHONE_LEN }, { k: 'address', label: t('custAddr'), max: 200 }],
+    { name: u.name, phone: u.id, address: u.address },
+    async o => {
+      const ph = Fields.normPhone(o.phone);
+      if(!Fields.phoneOk(ph)) throw { code: 'phone_invalid' };
+      const d = await api('adminSaveUser', { id: u.id, name: o.name, phone: ph, address: o.address });
+      const i = usrData.users.findIndex(x => x.id === u.id); if(i >= 0) usrData.users[i] = d.user; paintCust();
+      if(own){ me.name = d.user.name; store.set('session', me); renderChrome(); }
+    }, null, '',
+    () => { const ph = $('#fm_phone'); ph.setAttribute('data-phone', ''); ph.setAttribute('inputmode', 'numeric'); ph.setAttribute('dir', 'ltr'); if(own) ph.disabled = true; });
+}
+async function resetCodeFlow(u){
+  let d; try{ d = await api('adminResetCode', { phone: u.id }); }catch(e){ toast(errMsg(e), 'err'); return; }
+  Popup.open({ icon: 'key', title: t('resetTitle'), dismissible: false,
+    html: `<b>${esc(u.name)}</b><div class="codebox">${esc(d.code)}</div><p class="hintp">${t('resetNote')}</p>`,
+    actions: [
+      { label: t('copy'), keep: true, onClick: async () => { toast(t((await copyText(d.code)) ? 'copied' : 'e_server_error'), 'ok'); return false; } },
+      { label: t('sendWa'), keep: true, onClick: () => { window.open(waLink(u.id, t('waResetMsg').replace('{c}', d.code)), '_blank'); return false; } },
+      { label: t('close'), kind: 'ghost' }] });
+}
+function addAdminPopup(){
+  Popup.open({ icon: 'user', title: t('addAdmin'),
+    html: Fields.text('aaName', t('nameLabel'), '', 'maxlength="40" autocomplete="off"') + Fields.phone('aaPh') + Fields.pw('aaPw', t('pwLabel'), 'new-password') + `<p class="hintp">${t('addAdminHint')}</p>`,
+    actions: [{ label: t('cancel'), kind: 'ghost' }, { label: t('save'), keep: true, onClick: async pop => {
+      const name = $('#aaName').value.trim(), ph = $('#aaPh').value, pw = Fields.normPw($('#aaPw').value); let bad = false;
+      if(name.length < 2){ Fields.err('aaName', t('errName')); bad = true; }
+      if(!Fields.phoneOk(ph)){ Fields.err('aaPh', t('errPhone')); bad = true; }
+      if(!Fields.pwOk(pw)){ Fields.err('aaPw', t('errPw')); bad = true; }
+      if(bad) return false;
+      try{ const d = await api('adminAddAdmin', { name, phone: ph, password: pw }); if(usrData){ usrData.users.unshift(d.user); paintCust(); } pop.close(); toast(t('adminAdded'), 'ok'); }
+      catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+}
+
+/* ----- Store settings ----- */
+const setPage = () => `<section class="card">${Fields.phone('stWa', t('waNum'))}${Fields.text('stFee', t('shipFeeL'), '', 'inputmode="decimal" maxlength="8"')}
+  <p class="hintp">${t('stHint')}</p><button class="btn" id="stSave" type="button">${t('save')}</button></section>`;
+async function initSettings(){
+  try{ const s = await api('settings'); $('#stWa').value = Fields.normPhone(s.whatsapp || ''); $('#stFee').value = s.shippingFee || 0; }catch(e){ toast(errMsg(e), 'err'); }
+  $('#stSave').onclick = async () => {
+    const wa = $('#stWa').value, fee = Number($('#stFee').value.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.')); let bad = false;
+    if(wa && !Fields.phoneOk(wa)){ Fields.err('stWa', t('errPhone')); bad = true; }
+    if(!(fee >= 0) || $('#stFee').value.trim() === ''){ Fields.err('stFee', t('errNum')); bad = true; }
+    if(bad) return;
+    try{ const d = await api('adminSaveSettings', { whatsapp: wa, shippingFee: fee }); shipFee = Number(d.shippingFee) || 0; store.set('shipFee', shipFee); toast(t('saved'), 'ok'); }
+    catch(e){ toast(errMsg(e), 'err'); }
+  };
+}
+
+/* =====================================================
+   Phase 13: Admin Hub — slider · ads (+ announcement to all customers) · inquiries (reply -> customer notification)
+   Content changes bump the catalog version on the server; reloadCat() refreshes the admin's own cache.
+   ===================================================== */
+const listPage = (id, addId, addLbl, extra = '') => `${extra}<button type="button" class="addb" id="${addId}">${ico('plus')}${addLbl}</button><div id="${id}"></div>`;
+
+/* ----- Slider ----- */
+let slData = [];
+const slPage = () => listPage('slList', 'slAdd', t('addNew'));
+async function initSlider(){
+  $('#slAdd').onclick = () => editSlide('');
+  $('#slList').onclick = e => { const r = e.target.closest('.arow'); if(r) editSlide(r.dataset.id); };
+  try{ slData = (await api('adminSlider')).items; }catch(e){ toast(errMsg(e), 'err'); slData = []; }
+  paintSlider();
+}
+function paintSlider(){
+  const el = $('#slList'); if(!el) return;
+  el.innerHTML = slData.length ? slData.map(x => `<button type="button" class="arow" data-id="${esc(x.id)}"><img class="slth" src="${esc(x.imageUrl)}" alt="" referrerpolicy="no-referrer"><div class="ain"><b>#${Number(x.order) || 0}</b><small>${esc(x.link || '—')}</small></div></button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
+}
+function editSlide(id){
+  const cur = slData.find(x => x.id === id) || {}; let img = cur.imageUrl || '';
+  const draw = () => { const b = $('#slEd'); if(b) b.innerHTML = img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ico('plus'); };
+  formPopup(t('hubSlider'), [{ k: 'link', label: t('slLink'), max: 300 }, { k: 'order', label: t('slOrder'), type: 'num' }], { link: cur.link, order: cur.order || '' },
+    async o => {
+      if(!img) throw { code: 'no_img' };
+      const d = await api('saveSlider', { id, imageUrl: img, link: o.link, order: Number(o.order) || 0 });
+      const i = slData.findIndex(x => x.id === d.item.id); if(i >= 0) slData[i] = d.item; else slData.push(d.item);
+      slData.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); paintSlider(); reloadCat().catch(() => {});
+    },
+    id ? async () => { await api('deleteSlider', { id }); slData = slData.filter(x => x.id !== id); paintSlider(); reloadCat().catch(() => {}); } : null,
+    `<div class="field"><label>${t('slImg')}</label><button type="button" class="slEd" id="slEd"></button></div>`,
+    () => { draw(); $('#slEd').onclick = async () => { const r = await ImageTool.pickAndUpload({ kind: 'slider', title: t('slImg') }); if(r){ img = r.url; draw(); } }; });
+}
+
+/* ----- Ads ----- */
+let adData = [];
+const adPage = () => listPage('adList', 'adAdd', t('addNew'), `<button type="button" class="addb" id="annBtn" style="border-style:solid">${ico('mega')}${t('annSend')}</button>`);
+async function initAds(){
+  $('#adAdd').onclick = () => editAd('');
+  $('#annBtn').onclick = sendAnn;
+  $('#adList').onclick = e => { const r = e.target.closest('.arow'); if(r) editAd(r.dataset.id); };
+  try{ adData = (await api('adminAds')).items; }catch(e){ toast(errMsg(e), 'err'); adData = []; }
+  paintAds();
+}
+function paintAds(){
+  const el = $('#adList'); if(!el) return;
+  el.innerHTML = adData.length ? adData.map(a => `<button type="button" class="arow${a.active ? '' : ' off'}" data-id="${esc(a.id)}"><span class="eic" style="color:var(--g)">${ico('mega')}</span><div class="ain"><b>${esc(pickL(a, 'text') || '—')}</b></div></button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
+}
+function editAd(id){
+  const cur = adData.find(x => x.id === id) || { active: true };
+  formPopup(t('hubAds'), [{ k: 'textAr', label: t('adAr'), req: 1, max: 120 }, { k: 'textEn', label: t('adEn'), max: 120 }], { textAr: cur.textAr, textEn: cur.textEn },
+    async o => {
+      const d = await api('saveAd', { id, textAr: o.textAr, textEn: o.textEn, active: $('#adOn').checked });
+      const i = adData.findIndex(x => x.id === d.item.id); if(i >= 0) adData[i] = d.item; else adData.unshift(d.item);
+      paintAds(); reloadCat().catch(() => {});
+    },
+    id ? async () => { await api('deleteAd', { id }); adData = adData.filter(x => x.id !== id); paintAds(); reloadCat().catch(() => {}); } : null,
+    `<label class="chk"><input type="checkbox" id="adOn"${cur.active ? ' checked' : ''}> ${t('adOn')}</label>`);
+}
+function sendAnn(){
+  formPopup(t('annSend'), [{ k: 'title', label: t('annTitle'), req: 1, max: 60 }, { k: 'body', label: t('annBody'), req: 1, max: 300 }], {},
+    o => api('sendAnnouncement', { title: o.title, body: o.body }), null);
+}
+
+/* ----- Inquiries ----- */
+let inqData = [];
+const inqPage = () => `<div id="inqList"></div>`;
+async function initInq(){
+  $('#inqList').onclick = e => { const r = e.target.closest('.arow'); if(r){ const q = inqData.find(x => x.id === r.dataset.id); if(q) inqPopup(q); } };
+  try{ inqData = (await api('adminInquiries')).items; }catch(e){ toast(errMsg(e), 'err'); inqData = []; }
+  paintInq();
+}
+function paintInq(){
+  const el = $('#inqList'); if(!el) return;
+  el.innerHTML = inqData.length ? inqData.map(q => `<button type="button" class="arow" data-id="${esc(q.id)}"><span class="eic" style="color:var(--g)">${ico('chat')}</span><div class="ain"><b>${esc(q.name)}${q.reply ? '' : `<span class="rolebadge">${t('inqNew')}</span>`}</b><small>${esc(q.msg)}</small></div></button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
+}
+function inqPopup(q){
+  Popup.open({ icon: 'chat', title: esc(q.name),
+    html: `<small style="color:var(--mut)"><bdi dir="ltr">${esc(q.userId)}</bdi> · ${fmtDate(q.createdAt)}</small>
+      <div class="inqmsg">${esc(q.msg)}</div>
+      <div class="field"><label for="inqRep">${t('inqRep')}</label><textarea id="inqRep" maxlength="1000"></textarea><small class="ferr" data-for="inqRep"></small></div><p class="hintp">${t('inqHint')}</p>`,
+    actions: [{ label: t('close'), kind: 'ghost' }, { label: t('inqSend'), keep: true, onClick: async pop => {
+      const v = $('#inqRep').value.trim();
+      if(!v){ Fields.err('inqRep', t('errReq')); return false; }
+      try{ const d = await api('replyInquiry', { id: q.id, reply: v }); const i = inqData.findIndex(x => x.id === q.id); if(i >= 0) inqData[i] = Object.assign(inqData[i], { reply: d.item.reply }); paintInq(); pop.close(); toast(t('inqSent'), 'ok'); }
+      catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+  $('#inqRep').value = q.reply || '';
+}
+
+/* =====================================================
+   Phase 14: Admin Hub — accounts (revenue + net profit per month / week, details, chart vs previous & next)
+   Source = Orders via api('adminAccounts'). Revenue = product sales (no shipping); cancelled orders are skipped.
+   Week starts on Saturday. The selected period sits in the middle of a 7-period chart; tap a group or use the arrows to move.
+   ===================================================== */
+let acData = [], acMode = 'month', acCur = null;
+const acLoc = () => lang === 'ar' ? 'ar-EG' : 'en-GB';
+const acStart = (d, m) => { const x = new Date(d); x.setHours(0, 0, 0, 0); if(m === 'month') x.setDate(1); else x.setDate(x.getDate() - ((x.getDay() + 1) % 7)); return x; };
+const acShift = (d, m, n) => { const x = new Date(d); if(m === 'month') x.setMonth(x.getMonth() + n); else x.setDate(x.getDate() + 7 * n); return x; };
+const acSum = s => {
+  const e = acShift(s, acMode, 1), r = { rev: 0, profit: 0, ship: 0, cost: 0, n: 0, est: 0 };
+  acData.forEach(o => { if(o.st === 'cancelled' || o.d < s || o.d >= e) return; r.rev += o.sub; r.profit += o.profit; r.ship += o.ship; r.cost += o.cost; r.n++; if(o.est) r.est++; });
+  return r;
+};
+const acLabel = s => {
+  if(acMode === 'month') return s.toLocaleDateString(acLoc(), { month: 'long', year: 'numeric' });
+  const e = acShift(s, 'week', 1); e.setDate(e.getDate() - 1);
+  const f = d => d.toLocaleDateString(acLoc(), { day: 'numeric', month: 'short' });
+  return f(s) + ' – ' + f(e);
+};
+const acShort = s => s.toLocaleDateString(acLoc(), acMode === 'month' ? { month: 'short' } : { day: 'numeric', month: 'numeric' });
+const acPct = (v, base) => {
+  if(!base) return '<bdi>—</bdi>';
+  const p = Math.round((v - base) / Math.abs(base) * 100);
+  return `<bdi dir="ltr" class="${p >= 0 ? 'up' : 'dn'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p).toLocaleString(acLoc())}%</bdi>`;
+};
+const acPage = () => `<div class="tabs" id="acTabs"><button type="button" data-m="month">${t('accMonth')}</button><button type="button" data-m="week">${t('accWeek')}</button></div><div id="acBody"></div>`;
+async function initAccounts(){
+  acCur = acStart(new Date(), acMode);
+  $('#acTabs').onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.m !== acMode){ acMode = b.dataset.m; acCur = acStart(new Date(), acMode); paintAcc(); } };
+  $('#acBody').onclick = e => {
+    const n = e.target.closest('[data-nav]'), g = e.target.closest('.acg');
+    const now = acStart(new Date(), acMode);
+    if(n){ const nx = acShift(acCur, acMode, Number(n.dataset.nav)); if(nx <= now){ acCur = nx; paintAcc(); } }
+    else if(g){ const nx = acShift(acCur, acMode, Number(g.dataset.i) - 3); if(nx <= now){ acCur = nx; paintAcc(); } }
+  };
+  try{ acData = (await api('adminAccounts')).orders.map(o => Object.assign(o, { d: new Date(o.t) })).filter(o => !isNaN(o.d)); }catch(e){ toast(errMsg(e), 'err'); acData = []; }
+  paintAcc();
+}
+function paintAcc(){
+  const host = $('#acBody'); if(!host) return;
+  document.querySelectorAll('#acTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === acMode));
+  const now = acStart(new Date(), acMode), cur = acSum(acCur), prev = acSum(acShift(acCur, acMode, -1));
+  const nxS = acShift(acCur, acMode, 1), hasNext = nxS <= now, nx = hasNext ? acSum(nxS) : null;
+  const win = [-3, -2, -1, 0, 1, 2, 3].map(i => acShift(acCur, acMode, i)), sums = win.map(acSum);
+  const max = Math.max(1, ...sums.map(x => x.rev)), h = v => v > 0 ? Math.max(3, v / max * 100) : 0;
+  const bars = win.map((s, i) => `<button type="button" class="acg${i === 3 ? ' on' : ''}${s > now ? ' fut' : ''}" data-i="${i}"><div class="acb"><i class="r" style="height:${h(sums[i].rev)}%"></i><i class="p" style="height:${h(sums[i].profit)}%"></i></div><small>${esc(acShort(s))}</small></button>`).join('');
+  const row = (k, v) => `<div><span>${t(k)}</span><b>${v}</b></div>`;
+  const cmp = (k, a, b) => `<div><span>${t(k)}</span><b>${t('accRevS')} ${acPct(a.rev, b.rev)} · ${t('accProS')} ${acPct(a.profit, b.profit)}</b></div>`;
+  host.innerHTML = `<div class="acnav"><button type="button" data-nav="-1" aria-label="prev">${ico('chevl')}</button><b>${esc(acLabel(acCur))}</b><button type="button" data-nav="1" aria-label="next"${hasNext ? '' : ' disabled'}>${ico('chevr')}</button></div>
+    <div class="acbig"><div class="card"><small>${t('accRev')}</small><b>${fmtPrice(Math.round(cur.rev))}</b></div><div class="card pr"><small>${t('accProfit')}</small><b>${fmtPrice(Math.round(cur.profit))}</b></div></div>
+    <div class="card acchart"><div class="acbars">${bars}</div><div class="aclg"><span><i style="background:var(--g)"></i>${t('accRevS')}</span><span><i style="background:var(--g2)"></i>${t('accProS')}</span></div></div>
+    <div class="acdl">${cmp('accVsPrev', cur, prev)}${nx ? cmp('accVsNext', nx, cur) : ''}
+      ${row('accOrders', cur.n.toLocaleString(acLoc()))}${row('accAvg', fmtPrice(cur.n ? Math.round(cur.rev / cur.n) : 0))}${row('accShip', fmtPrice(Math.round(cur.ship)))}${row('accCost', fmtPrice(Math.round(cur.cost)))}${row('accMargin', cur.rev ? Math.round(cur.profit / cur.rev * 100).toLocaleString(acLoc()) + '%' : '—')}</div>
+    ${cur.n ? '' : `<p class="lochint" style="text-align:center">${t('accNoData')}</p>`}
+    ${cur.est ? `<p class="hintp">${t('accEst')}</p>` : ''}<p class="hintp">${t('accNote')}</p>`;
+}
+
+/* =====================================================
+   Phase 15: notifications (🔔) · my account (details, password, orders, delete) · privacy policy (from the Sheet) · send inquiry
+   Announcements (toUser='*') are read per device (store 'annRead'); private notifications (inquiry replies) are read in the Sheet.
+   ===================================================== */
+const notif = { items: [], unread: 0 };
+function paintBell(){
+  const b = $('#bell'), n = $('#bellN'); if(!b) return;
+  b.hidden = !session(); n.hidden = !notif.unread; n.textContent = notif.unread > 9 ? '9+' : notif.unread;
+}
+async function loadNotifs(silent = true){
+  if(!session() || !CONFIG.API_URL){ notif.items = []; notif.unread = 0; paintBell(); return; }
+  try{ notif.items = (await api('myNotifications', {}, { silent })).items; }catch(e){ paintBell(); return; }
+  const ar = store.get('annRead', []);
+  notif.unread = notif.items.filter(n => n.toUser === '*' ? !ar.includes(n.id) : !n.read).length;
+  paintBell();
+}
+async function initNotifs(){
+  const host = $('#ntList');
+  await loadNotifs(false);
+  if(!$('#ntList')) return;
+  const ar = store.get('annRead', []);
+  const snap = notif.items.map(n => ({ n, isNew: n.toUser === '*' ? !ar.includes(n.id) : !n.read }));
+  host.innerHTML = snap.length ? snap.map(x => `<div class="ntc${x.isNew ? ' new' : ''}"><b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small></div>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
+  const priv = snap.filter(x => x.isNew && x.n.toUser !== '*').map(x => x.n.id), pub = snap.filter(x => x.n.toUser === '*').map(x => x.n.id);
+  store.set('annRead', Array.from(new Set(ar.concat(pub))).slice(-200));
+  notif.unread = 0; paintBell();
+  if(priv.length) api('readNotifications', { ids: priv }, { silent: true }).catch(() => {});
+}
+
+/* ----- My account ----- */
+const acctPage = () => `<section class="card auth pfbox"><h2>${t('pfTitle')}</h2>
+  ${Fields.text('pfName', t('pfName'), '', 'maxlength="40"')}${Fields.text('pfAddr', t('pfAddr'), '', 'maxlength="300"')}
+  <button class="btn" id="pfSave" type="button">${t('pfSave')}</button>
+  <button class="btn ghost" id="pfPw" type="button">${t('pfPw')}</button>
+  ${role() === 'admin' ? '' : `<button class="btn danger" id="pfDel" type="button">${t('pfDel')}</button>`}</section>
+  <p class="plbl">${t('pfOrders')}</p><div id="pfOrd"></div>`;
+function changePwPopup(){
+  Popup.open({ icon: 'key', title: t('pfPw'), html: Fields.pw('cpOld', t('oldPw')) + Fields.pw('cpNew', t('newPw'), 'new-password'),
+    actions: [{ label: t('cancel'), kind: 'ghost', onClick: () => {} }, { label: t('confirm'), keep: true, onClick: async pop => {
+      const o = $('#cpOld').value, n = $('#cpNew').value; let bad = false;
+      if(!o){ Fields.err('cpOld', t('errPw')); bad = true; }
+      if(!Fields.pwOk(n)){ Fields.err('cpNew', t('errPw')); bad = true; }
+      if(bad) return false;
+      try{ await api('changePassword', { oldPassword: Fields.normPw(o), newPassword: Fields.normPw(n) }); pop.close(); toast(t('pwChanged'), 'ok'); }
+      catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+}
+function initAcct(){
+  const s = session(); $('#pfName').value = s.name;
+  api('me', {}, { silent: true }).then(d => { const el = $('#pfAddr'); if(el) el.value = d.user.address || ''; }).catch(() => {});
+  $('#pfSave').onclick = async () => {
+    const name = $('#pfName').value.trim();
+    if(name.length < 2){ Fields.err('pfName', t('errReq')); return; }
+    try{
+      const d = await api('updateProfile', { name, address: $('#pfAddr').value.trim() });
+      const ss = session(); ss.name = d.user.name; store.set('session', ss); buildDrawer(); toast(t('saved'), 'ok');
+    }catch(e){ toast(errMsg(e), 'err'); }
+  };
+  $('#pfPw').onclick = changePwPopup;
+  const del = $('#pfDel');
+  if(del) del.onclick = () => Popup.open({ icon: 'trash', title: t('pfDel'), html: `<p style="color:var(--mut);font-size:.9rem">${t('pfDelAsk')}</p>` + Fields.pw('dlPw', t('pwLabel')),
+    actions: [{ label: t('cancel'), kind: 'ghost', onClick: () => {} }, { label: t('pfDel'), kind: 'danger', keep: true, onClick: async pop => {
+      const v = $('#dlPw').value; if(!v){ Fields.err('dlPw', t('errPw')); return false; }
+      try{ await api('deleteMyAccount', { password: Fields.normPw(v) }); pop.close(); logout(); }
+      catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+  api('myOrders').then(d => {
+    const host = $('#pfOrd'); if(!host) return;
+    host.innerHTML = d.items.length ? d.items.map(o => `<button type="button" class="arow" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)} · ${t('st_' + o.status) === 'st_' + o.status ? esc(o.status) : t('st_' + o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span></button>`).join('')
+      : `<p class="lochint" style="text-align:center">${t('pfNoOrders')}</p>`;
+    host.onclick = e => {
+      const r = e.target.closest('.arow'); if(!r) return; const o = d.items.find(x => x.id === r.dataset.id); if(!o) return;
+      Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div>`, actions: [{ label: t('close'), kind: 'ghost' }] });
+    };
+  }).catch(e => toast(errMsg(e), 'err'));
+}
+
+/* ----- Privacy policy (text from the Sheet; cached, refreshed in the background) ----- */
+const privPage = () => `<section class="card pfbox"><h2>${t('dPrivacy')}</h2><div id="prTxt" style="white-space:pre-line;line-height:1.8;margin-top:10px"></div></section>`;
+async function initPriv(){
+  const paint = d => { const el = $('#prTxt'); if(el) el.textContent = (lang === 'ar' ? d.ar || d.en : d.en || d.ar) || t('prNone'); };
+  const c = store.get('privacy', null); if(c) paint(c);
+  try{ const d = await api('privacy', {}, { silent: !!c }); store.set('privacy', d); paint(d); }catch(e){ if(!c) toast(errMsg(e), 'err'); }
+}
+
+/* ----- Send inquiry (reply comes back as a private notification) ----- */
+const inqCPage = () => session()
+  ? `<section class="card auth pfbox"><h2>${t('dInquiry')}</h2><div class="field"><label for="iqMsg">${t('iqLbl')}</label><textarea id="iqMsg" maxlength="1000"></textarea><small class="ferr" data-for="iqMsg"></small></div><button class="btn" id="iqGo" type="button">${t('iqGo')}</button></section>`
+  : `<section class="card empty"><div class="eic">${ico('chat')}</div><h2>${t('dInquiry')}</h2><p>${t('iqLogin')}</p><button class="btn" id="iqLg" type="button">${t('dLogin')}</button></section>`;
+function initInqC(){
+  const lg = $('#iqLg'); if(lg){ lg.onclick = () => { location.hash = '#/login'; }; return; }
+  $('#iqGo').onclick = async () => {
+    const v = $('#iqMsg').value.trim(); if(v.length < 3){ Fields.err('iqMsg', t('errReq')); return; }
+    try{ await api('sendInquiry', { msg: v }); $('#iqMsg').value = ''; toast(t('iqOk'), 'ok'); }catch(e){ toast(errMsg(e), 'err'); }
+  };
+}
+
+const ROUTES = {
+  '/':        { html: homePage, init: initHome },
+  '/cart':    { html: cartPage, init: initCart },
+  '/favs':    { html: favsPage, init: initFavs },
+  '/hub':     { html: hubPage, admin: true },
+  '/hub-accounts':   { html: acPage, init: initAccounts, admin: true, inner: true },
+  '/hub-materials':  { html: matPage, init: initMaterials, admin: true, inner: true },
+  '/hub-cat':        { html: prodAdmPage, init: initProdAdm, admin: true, inner: true },   // /hub-cat/<catId>
+  '/hub-categories': { html: catsPage, init: initCatsAdmin, admin: true, inner: true },
+  '/hub-customers':  { html: custPage, init: initCust, admin: true, inner: true },
+  '/hub-settings':   { html: setPage, init: initSettings, admin: true, inner: true },
+  '/hub-slider':     { html: slPage, init: initSlider, admin: true, inner: true },
+  '/hub-ads':        { html: adPage, init: initAds, admin: true, inner: true },
+  '/hub-inquiries':  { html: inqPage, init: initInq, admin: true, inner: true },
+  '/orders':  { html: emptyPage('orders','navOrders','emptyOrders'), admin: true },
+  '/product': { html: productPage, init: initProduct, inner: true },   // /product/<id>
+  '/account': { html: acctPage, init: initAcct, inner: true, user: true },
+  '/privacy': { html: privPage, init: initPriv, inner: true },
+  '/inquiry': { html: inqCPage, init: initInqC, inner: true },
+  '/notifications': { html: () => '<div id="ntList"></div>', init: initNotifs, inner: true, user: true },
+  '/login':    { html: loginPage, inner: true, guest: true, init: initLogin },
+  '/register': { html: registerPage, inner: true, guest: true, init: initRegister },
+  '/forgot':   { html: forgotPage, inner: true, guest: true, init: initForgot }
+};
+const curPath = () => (location.hash.slice(1) || '/');
+
+/* ---------- bottom nav (Home always in the middle) ---------- */
+const tabs = () => role() === 'admin'
+  ? [{r:'/hub',i:'hub',k:'navHub'},{r:'/',i:'home',k:'navHome'},{r:'/orders',i:'orders',k:'navOrders'}]
+  : [{r:'/cart',i:'cart',k:'navCart'},{r:'/',i:'home',k:'navHome'},{r:'/favs',i:'heart',k:'navFavs'}];
+function buildNav(){
+  $('#bnav').innerHTML = '<i class="bpill"></i>' +
+    tabs().map(x => `<a href="#${x.r}">${ico(x.i)}<span>${t(x.k)}</span></a>`).join('');
+}
+function updateNav(p){
+  const k = tabs().findIndex(x => x.r === p), n = $('#bnav');
+  n.style.setProperty('--k', Math.max(k, 0)); n.dataset.k = k;
+  n.querySelectorAll('a').forEach((a, i) => {
+    const on = i === k;
+    if(on && !a.classList.contains('on')){ a.classList.add('bump'); setTimeout(() => a.classList.remove('bump'), 700); }
+    a.classList.toggle('on', on);
+  });
+}
+
+/* =====================================================
+   Phase 16.5: PWA — dynamic manifest (Blob) · service worker (sw.js) · install button/banner (+ iOS how-to)
+   ===================================================== */
+const PWA = (() => {
+  let deferred = null, banner = null;
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const secure = () => /^https?:$/.test(location.protocol);
+  const canShow = () => secure() && !standalone() && (!!deferred || isIOS());
+
+  // app icon drawn on a canvas (dark plum + gold "M"), maskable-safe (glyph stays inside the 80% centre)
+  function icon(size){
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, size, size); bg.addColorStop(0, '#2a1b36'); bg.addColorStop(1, '#150d1c');
+    g.fillStyle = bg; g.fillRect(0, 0, size, size);
+    const gold = g.createLinearGradient(0, size * .2, size, size * .8); gold.addColorStop(0, '#c9a063'); gold.addColorStop(.5, '#f3e1b5'); gold.addColorStop(1, '#c9a063');
+    g.fillStyle = gold; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `500 ${Math.round(size * .5)}px Fredoka, system-ui, sans-serif`; g.fillText('M', size / 2, size * .54);
+    return c.toDataURL('image/png');
+  }
+  function manifest(){
+    const lang = document.documentElement.lang || 'ar';
+    const m = {
+      name: 'Moonz', short_name: 'Moonz', description: 'Moonz crochet store', lang, dir: lang === 'ar' ? 'rtl' : 'ltr',
+      start_url: location.pathname + location.search, scope: location.pathname.replace(/[^/]*$/, ''),
+      display: 'standalone', orientation: 'any', theme_color: THEME_COLOR.light, background_color: THEME_COLOR.dark,
+      icons: [192, 512].flatMap(n => [{ src: icon(n), sizes: n + 'x' + n, type: 'image/png', purpose: 'any' }, { src: icon(n), sizes: n + 'x' + n, type: 'image/png', purpose: 'maskable' }])
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
+    let l = document.querySelector('link[rel=manifest]');
+    if(!l){ l = document.createElement('link'); l.rel = 'manifest'; document.head.appendChild(l); }
+    l.href = url;
+    // iOS
+    const add = (rel, href, extra) => { const e = document.createElement('link'); e.rel = rel; e.href = href; if(extra) e.sizes = extra; document.head.appendChild(e); };
+    add('apple-touch-icon', icon(180), '180x180'); add('icon', icon(192), '192x192');
+    [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-title', 'Moonz'], ['apple-mobile-web-app-status-bar-style', 'default']]
+      .forEach(([n, v]) => { const e = document.createElement('meta'); e.name = n; e.content = v; document.head.appendChild(e); });
+  }
+  function register(){
+    if(!secure() || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('sw.js').catch(() => {});   // sw.js must sit beside index.html on the host; silent if missing
+  }
+  function hideBanner(){ if(banner){ banner.classList.add('out'); const b = banner; banner = null; setTimeout(() => b.remove(), 300); } }
+  function showBanner(){
+    if(banner || !canShow() || store.get('pwaDismiss', 0) > Date.now()) return;
+    banner = document.createElement('div'); banner.className = 'pwab';
+    banner.innerHTML = `<span class="pwai">${ico('install')}</span><div><b>${t('inTitle')}</b><small>${t('inBody')}</small></div>
+      <button class="btn sm" data-p="yes">${t('inYes')}</button><button class="rx" data-p="no" aria-label="${t('inLater')}">${ico('x')}</button>`;
+    banner.addEventListener('click', e => {
+      const b = e.target.closest('[data-p]'); if(!b) return;
+      if(b.dataset.p === 'yes') install();
+      else { store.set('pwaDismiss', Date.now() + 7 * 864e5); hideBanner(); }
+    });
+    document.body.appendChild(banner);
+  }
+  async function install(){
+    if(deferred){
+      const d = deferred; deferred = null; d.prompt();
+      try{ const r = await d.userChoice; if(r.outcome === 'accepted') toast(t('inOk'), 'ok'); }catch(e){}
+      hideBanner(); return;
+    }
+    if(isIOS()){
+      hideBanner();
+      Popup.open({ icon: 'install', title: t('inIosT'), html: `<ol class="ios">${[1, 2, 3].map(n => `<li>${t('inIos' + n)}</li>`).join('')}</ol>`, actions: [{ label: 'OK' }] });
+      return;
+    }
+    toast(t('inNo'), 'info');
+  }
+  function init(){
+    manifest(); register();
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; setTimeout(showBanner, 4000); });
+    addEventListener('appinstalled', () => { deferred = null; hideBanner(); toast(t('inOk'), 'ok'); });
+    if(isIOS()) setTimeout(showBanner, 6000);
+  }
+  return { init, install, canShow };
+})();
+
+/* ---------- drawer ---------- */
+function buildDrawer(){
+  const s = session(), r = role(), p = curPath();
+  const items = [['home','dHome','/'], ['heart','dFavs','/favs']];
+  if(r === 'admin') items.push(['hub','dHub','/hub']);
+  if(s) items.push(['user','dAccount','/account']);
+  items.push(['shield','dPrivacy','/privacy'], ['chat','dInquiry','/inquiry']);
+  if(!s) items.push(['login','dLogin','/login']);
+  const inst = PWA.canShow();
+  const name = s ? s.name : t('guest');
+  const roleTxt = r === 'admin' ? t('roleAdmin') : s ? t('roleCustomer') : t('roleGuest');
+  const avatar = s ? (s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(name.trim().charAt(0).toUpperCase())) : ico('user');
+  const avHtml = s ? `<button type="button" class="avatar lg" data-act="avatar" aria-label="${t('avChange')}">${avatar}<i class="avb">${ico('camera')}</i></button>` : `<div class="avatar lg">${avatar}</div>`;
+  $('#drawer').innerHTML =
+    `<div class="dh">${avHtml}<b>${esc(name)}</b><span class="role">${roleTxt}</span></div>` +
+    items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span></a>`).join('') +
+    (inst ? `<button class="tile" style="--i:${items.length}" data-act="install">${ico('install')}<span>${t('dInstall')}</span></button>` : '') +
+    (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '');
+}
+function openDrawer(){
+  buildDrawer();
+  const d = $('#drawer'); d.classList.remove('out'); $('#overlay').classList.remove('out');
+  $('#overlay').hidden = false; d.hidden = false;
+  $('#menuBtn').classList.add('on'); $('#menuBtn').setAttribute('aria-expanded', 'true'); document.body.classList.add('dopen');
+}
+function closeDrawer(instant){
+  const d = $('#drawer'); if(d.hidden) return;
+  if(!instant && d.classList.contains('out')) return;   // already closing
+  $('#menuBtn').classList.remove('on'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+  const ov = $('#overlay');
+  // keep body.dopen (overlay stays BELOW the header) until the exit animation ends, otherwise the blurred overlay jumps over the header
+  const hide = () => { d.hidden = true; ov.hidden = true; ov.classList.remove('out'); d.classList.remove('out'); document.body.classList.remove('dopen'); };
+  if(instant){ hide(); } else { d.classList.add('out'); ov.classList.add('out'); setTimeout(hide, 280); }
+}
+function logout(){ clearSession(); closeDrawer(true); renderChrome(); location.hash = '#/'; render(); }
+
+/* ---------- render ---------- */
+function renderChrome(){ buildNav(); updateNav(curPath()); loadNotifs(); }
+function render(){
+  clearInterval(slideTimer);
+  let p = curPath(), R = ROUTES[p];
+  if(!R && p.indexOf('/product/') === 0) R = ROUTES['/product'];
+  if(!R && p.indexOf('/hub-cat/') === 0) R = ROUTES['/hub-cat'];
+  if(!R){ p = '/'; R = ROUTES['/']; }
+  if(R.admin && role() !== 'admin'){ location.replace('#/'); return; }
+  if(R.guest && session()){ location.replace('#/'); return; }
+  if(R.user && !session()){ location.replace('#/login'); return; }
+  closeDrawer(true);
+  $('#view').innerHTML = `<div class="page">${R.html()}</div>`;
+  R.init && R.init();
+  document.body.classList.toggle('inner', !!R.inner);
+  updateNav(p);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  applyLang(); renderChrome(); render();
+  window.addEventListener('hashchange', render);
+  $('#lang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
+  $('#theme').addEventListener('click', () => {
+    root.classList.add('th-anim');
+    setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    setTimeout(() => root.classList.remove('th-anim'), 700);
+  });
+  $('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
+  $('#menuBtn').addEventListener('click', () => $('#drawer').hidden ? openDrawer() : closeDrawer());
+  $('#overlay').addEventListener('click', () => closeDrawer());
+  $('#drawer').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if(a && a.dataset.act === 'logout') logout();
+    if(a && a.dataset.act === 'avatar') changeAvatar();
+    if(a && a.dataset.act === 'install'){ closeDrawer(); PWA.install(); }
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+  // hide the bottom bar while the keyboard is open
+  document.addEventListener('focusin', e => { if(matchMedia('(pointer:coarse)').matches && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) document.body.classList.add('kb'); });
+  document.addEventListener('focusout', () => document.body.classList.remove('kb'));
+
+  const intro = !(CONFIG.INTRO_ONCE && store.get('introDone', false));
+  setTheme(intro ? 'light' : store.get('theme', 'light'), false);
+  // splash removes itself after SPLASH_MS (CSS fades it out at 1.7s)
+  setTimeout(() => { $('#splash').remove(); if(intro) themeIntro(); }, CONFIG.SPLASH_MS);
+  refreshSession();
+  PWA.init();
+  setInterval(() => loadNotifs(), 60000);
+  // Phase 16: cheap version check (no loader) when the app returns to the foreground or the network is back
+  const recheck = () => { if(!document.hidden && navigator.onLine !== false && catData && Date.now() - catChecked > 120000) refreshCatalog(); };
+  document.addEventListener('visibilitychange', recheck);
+  addEventListener('online', recheck);
+}
+boot();
+</script>
+</body>
+</html>

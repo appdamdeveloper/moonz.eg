@@ -1,0 +1,12 @@
+{
+  "name": "moonz",
+  "private": true,
+  "scripts": {
+    "gs:login": "clasp login",
+    "gs:push": "cd apps-script && clasp push -f",
+    "gs:deploy": "cd apps-script && clasp push -f && clasp deploy -i $DEPLOYMENT_ID -d \"manual deploy\"",
+    "gs:open": "cd apps-script && clasp open",
+    "web:serve": "npx http-server web -p 8080 -c-1"
+  },
+  "devDependencies": { "@google/clasp": "2.4.2" }
+}

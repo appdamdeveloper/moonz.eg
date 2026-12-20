@@ -1,0 +1,23 @@
+name: Deploy Apps Script (clasp)
+on:
+  push:
+    branches: [main]
+    paths: ['apps-script/**', '.github/workflows/clasp.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i -g @google/clasp@2.4.2
+      - name: Credentials
+        run: |
+          echo '${{ secrets.CLASPRC_JSON }}' > ~/.clasprc.json
+          echo '{"scriptId":"${{ secrets.SCRIPT_ID }}","rootDir":"."}' > apps-script/.clasp.json
+      - name: Push + update the SAME web-app deployment (URL stays the same)
+        working-directory: apps-script
+        run: |
+          clasp push -f
+          clasp deploy -i "${{ secrets.DEPLOYMENT_ID }}" -d "${{ github.sha }}"
