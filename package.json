@@ -8,5 +8,5 @@
     "gs:open": "cd apps-script && clasp open",
     "web:serve": "npx http-server web -p 8080 -c-1"
   },
-  "devDependencies": { "@google/clasp": "2.4.2" }
+  "devDependencies": { "@google/clasp": "3" }
 }
