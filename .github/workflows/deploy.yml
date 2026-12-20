@@ -24,7 +24,16 @@ jobs:
         run: npm install -g @google/clasp
 
       - name: Authenticate clasp
-        run: printf '%s' "${{ secrets.CLASPRC_JSON }}" > ~/.clasprc.json
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          python3 -c 'import json, os; data = json.loads(os.environ["CLASPRC_JSON"]); open(os.path.expanduser("~/.clasprc.json"), "w").write(json.dumps(data, indent=2))'
+
+      - name: Create .clasp.json
+        env:
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          python3 -c 'import json, os; open(".clasp.json", "w").write(json.dumps({"scriptId": os.environ["SCRIPT_ID"], "rootDir": "."}))'
 
       - name: Push code to Apps Script
         run: clasp push --force
