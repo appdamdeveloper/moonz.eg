@@ -186,7 +186,10 @@ body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 [hidden]{display:none!important}
 #loader{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
   background:color-mix(in srgb,var(--bg1) 22%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fade .2s}
-/* cute bouncing balls — THE loading indicator for everything (page-level, buttons, uploads, chips) */
+#loader svg{width:min(52vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gold) 40%,transparent))}
+#loader .ghost{opacity:.2}
+@media(prefers-reduced-motion:reduce){#loader .trace{display:none}#loader .ghost{opacity:1}}
+/* cute bouncing balls — loading indicator for small tasks (buttons, uploads, chips); the Moonz logo loader stays for page-level loads */
 .balls{--s:15px;--h:-26px;display:inline-flex;align-items:flex-end;justify-content:center;gap:calc(var(--s) * .6);height:calc(var(--s) * 3);pointer-events:none}
 .balls i{display:block;width:var(--s);height:var(--s);border-radius:50%;
   background:radial-gradient(circle at 32% 28%,#fffa 0 16%,transparent 42%),var(--bc,var(--g));
@@ -495,6 +498,11 @@ button.avatar{padding:0;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.acb i{animation:none}}
 .slEd{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px dashed var(--bd);display:grid;place-items:center;color:var(--g);background:var(--bg);margin-top:6px}
 .slEd img{width:100%;height:100%;object-fit:cover}
+.slsel{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin-top:6px}
+.slthumbs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;margin-top:2px}
+.slth2{flex:none;width:92px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;opacity:.7;transition:.2s}
+.slth2 img{width:100%;height:100%;object-fit:cover;display:block}
+.slth2.on{border-color:var(--g);opacity:1;transform:scale(1.04)}
 .inqmsg{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);text-align:start;white-space:pre-wrap;word-break:break-word;margin-top:6px}
 
 /* ---------- 4g. Admin products (Phase 11b) ---------- */
@@ -588,7 +596,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .pg{--cols:4}.pg.m3{--cols:6}.pg.m1{--cols:2}
   .pdp{grid-template-columns:1.1fr 1fr;align-items:start}.pdp .pgal{grid-column:1}.pdp .pright{grid-column:2;grid-row:1/span 2}.pdp .prel{grid-column:1/-1}
   .cart{grid-template-columns:1.4fr 1fr;align-items:start}
-  .balls.lg{--s:16px;--h:-28px}
+  #loader svg{width:min(30vw,200px)}
   .toast{max-width:min(420px,70vw)}
 }
 @media print{#bar,#bnav,#drawer,#overlay,#splash,#toasts{display:none!important}main{padding:0}}
@@ -712,7 +720,20 @@ a{color:inherit;text-decoration:none}
 <div id="overlay" hidden></div>
 <aside id="drawer" hidden></aside>
 
-<div id="loader" hidden aria-live="polite" aria-busy="true"><div class="balls lg"><i></i><i></i><i></i></div></div>
+<div id="loader" hidden aria-live="polite" aria-busy="true">
+  <svg viewBox="0 0 250 70.96">
+    <defs>
+      <linearGradient id="loadG" gradientUnits="userSpaceOnUse" x1="-110" y1="0" x2="0" y2="0">
+        <stop offset="0" stop-color="#d9b06a" stop-opacity="0"/>
+        <stop offset=".6" stop-color="#d1a257" stop-opacity="1"/>
+        <stop offset="1" stop-color="#d9b06a" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="370 0" dur="1.9s" repeatCount="indefinite"/>
+      </linearGradient>
+    </defs>
+    <g class="ghost" fill="url(#gold)"><use href="#wordmark"/></g>
+    <g class="trace" fill="url(#loadG)"><use href="#wordmark"/></g>
+  </svg>
+</div>
 <div id="modalHost"></div>
 <div id="toasts" aria-live="polite"></div>
 
@@ -782,7 +803,7 @@ const I18N = {
     thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
     pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
-    hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
+    hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slCat:'القسم', slProd:'المنتج', slPickProd:'اختاري منتج', slPickImg:'اختاري الصورة', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
     annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
     hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
     hubAcc:'الحسابات', accMonth:'شهري', accWeek:'أسبوعي', accRev:'الإيراد', accProfit:'صافي الربح', accOrders:'عدد الطلبات', accAvg:'متوسط الطلب', accShip:'الشحن المحصّل', accCost:'تكلفة الخامات', accMargin:'هامش الربح', accVsPrev:'الحالية عن السابقة', accVsNext:'التالية عن الحالية', accNoData:'مفيش طلبات في الفترة دي', accRevS:'الإيراد', accProS:'الربح', accEst:'تكلفة بعض الأوردرات القديمة تقديرية (محسوبة من أسعار الخامات الحالية).', accNote:'الإيراد = مبيعات المنتجات من غير الشحن، والطلبات الملغية مش بتتحسب.',
@@ -834,7 +855,7 @@ const I18N = {
     thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
     pThreads:'Threads used', addThread:'Add thread', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
-    hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
+    hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slCat:'Category', slProd:'Product', slPickProd:'Pick a product', slPickImg:'Pick the photo', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
     annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
     hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
     hubAcc:'Accounts', accMonth:'Monthly', accWeek:'Weekly', accRev:'Revenue', accProfit:'Net profit', accOrders:'Orders', accAvg:'Average order', accShip:'Shipping collected', accCost:'Material cost', accMargin:'Profit margin', accVsPrev:'Current vs previous', accVsNext:'Next vs current', accNoData:'No orders in this period', accRevS:'Revenue', accProS:'Profit', accEst:'Cost of some older orders is an estimate (from current material prices).', accNote:'Revenue = product sales excluding shipping; cancelled orders are not counted.',
@@ -2160,22 +2181,44 @@ async function initSlider(){
 }
 function paintSliderAdm(){
   const el = $('#slList'); if(!el) return;
-  el.innerHTML = slData.length ? slData.map(x => `<button type="button" class="arow" data-id="${esc(x.id)}"><img class="slth" src="${esc(x.imageUrl)}" alt="" referrerpolicy="no-referrer"><div class="ain"><b>#${Number(x.order) || 0}</b><small>${esc(x.link || '—')}</small></div></button>`).join('')
+  el.innerHTML = slData.length ? slData.map(x => `<button type="button" class="arow" data-id="${esc(x.id)}"><img class="slth" src="${esc(x.imageUrl)}" alt="" referrerpolicy="no-referrer"><div class="ain"><b>#${Number(x.order) || 0}</b><small>${esc((findProduct(x.link) ? pickL(findProduct(x.link), 'name') : x.link) || '—')}</small></div></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
 }
-function editSlide(id){
-  const cur = slData.find(x => x.id === id) || {}; let img = cur.imageUrl || '';
-  const draw = () => { const b = $('#slEd'); if(b) b.innerHTML = img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ico('plus'); };
-  formPopup(t('hubSlider'), [{ k: 'link', label: t('slLink'), max: 300 }, { k: 'order', label: t('slOrder'), type: 'num' }], { link: cur.link, order: cur.order || '' },
+/* slide = a product photo chosen by the admin: category -> product -> which of its photos (link = product id, so a tap opens the product) */
+async function editSlide(id){
+  if(!catData){ try{ await reloadCat(); }catch(e){ toast(errMsg(e), 'err'); return; } }
+  const cur = slData.find(x => x.id === id) || {}, cats = catData.categories || [], prods = catData.products || [];
+  const pImgs = p => (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+  const curP = prods.find(p => String(p.id) === String(cur.link));
+  let catId = curP ? String(curP.catId) : (cats[0] ? String(cats[0].id) : ''), prodId = curP ? String(curP.id) : '', img = cur.imageUrl || '';
+  const inCat = () => prods.filter(p => String(p.catId) === catId && pImgs(p).length);
+  const draw = () => {
+    const pc = $('#slCat'), pp = $('#slProd'), th = $('#slThumbs'); if(!pc || !pp || !th) return;
+    pc.innerHTML = cats.map(c => `<option value="${esc(c.id)}"${String(c.id) === catId ? ' selected' : ''}>${esc(pickL(c, 'name'))}</option>`).join('');
+    const list = inCat();
+    pp.innerHTML = `<option value="">${t('slPickProd')}</option>` + list.map(p => `<option value="${esc(p.id)}"${String(p.id) === prodId ? ' selected' : ''}>${esc(pickL(p, 'name'))}</option>`).join('');
+    const p = list.find(x => String(x.id) === prodId);
+    th.innerHTML = p ? pImgs(p).map(u => `<button type="button" class="slth2${u === img ? ' on' : ''}" data-u="${esc(u)}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></button>`).join('') : '';
+    const pv = $('#slEd'); if(pv) pv.innerHTML = img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ico('camera');
+  };
+  formPopup(t('hubSlider'), [{ k: 'order', label: t('slOrder'), type: 'num' }], { order: cur.order || '' },
     async o => {
-      if(!img) throw { code: 'no_img' };
-      const d = await api('saveSlider', { id, imageUrl: img, link: o.link, order: Number(o.order) || 0 });
+      if(!prodId || !img) throw { code: 'missing_fields' };
+      const d = await api('saveSlider', { id, imageUrl: img, link: prodId, order: Number(o.order) || 0 });
       const i = slData.findIndex(x => x.id === d.item.id); if(i >= 0) slData[i] = d.item; else slData.push(d.item);
       slData.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); paintSliderAdm(); reloadCat().catch(() => {});
     },
     id ? async () => { await api('deleteSlider', { id }); slData = slData.filter(x => x.id !== id); paintSliderAdm(); reloadCat().catch(() => {}); } : null,
-    `<div class="field"><label>${t('slImg')}</label><button type="button" class="slEd" id="slEd"></button></div>`,
-    () => { draw(); $('#slEd').onclick = async () => { const r = await ImageTool.pickAndUpload({ kind: 'slider', title: t('slImg'), host: $('#slEd') }); if(r){ img = r.url; draw(); } }; });
+    `<div class="field"><label>${t('slCat')}</label><select id="slCat" class="slsel"></select></div>
+     <div class="field"><label>${t('slProd')}</label><select id="slProd" class="slsel"></select></div>
+     <div class="field"><label>${t('slPickImg')}</label><div class="slthumbs" id="slThumbs"></div></div>
+     <div class="slEd" id="slEd"></div>`,
+    () => {
+      draw();
+      $('#slCat').onchange = e => { catId = e.target.value; prodId = ''; img = ''; draw(); };
+      $('#slProd').onchange = e => { prodId = e.target.value; const p = prods.find(x => String(x.id) === prodId); img = p ? pImgs(p)[0] : ''; draw(); };
+      $('#slThumbs').onclick = e => { const b = e.target.closest('.slth2'); if(b){ img = b.dataset.u; draw(); } };
+    });
 }
 
 /* ----- Ads ----- */
