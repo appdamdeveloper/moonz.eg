@@ -29,7 +29,7 @@ const SCHEMA = {
   Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt'],
   Materials_Threads: ['id', 'type', 'spoolPrice', 'color', 'weight'],
   Materials_Accessories: ['id', 'name', 'price'],
-  Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt'],
+  Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
   Slider: ['id', 'imageUrl', 'link', 'order', 'updatedAt'],
   Ads: ['id', 'textAr', 'textEn', 'active', 'createdAt'],
   Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt'],
@@ -45,6 +45,9 @@ const SCHEMA = {
 const ORDER_STATUSES = ['new', 'processing', 'shipped', 'delivered', 'cancelled'];
 const STATUS_TXT = { new: ['تم استلام طلبك', 'Order received'], processing: ['طلبك قيد التجهيز', 'Your order is being prepared'], shipped: ['طلبك اتشحن', 'Your order has been shipped'],
   delivered: ['تم تسليم طلبك', 'Your order was delivered'], cancelled: ['تم إلغاء طلبك', 'Your order was cancelled'] };
+// Shipping regions: price per region lives in Settings as ship_<zone>
+const SHIP_ZONES = ['alex', 'cairo', 'upper', 'canal'];
+function shipPrices_() { const o = {}; SHIP_ZONES.forEach(z => { o[z] = Number(getSetting_('ship_' + z)) || 0; }); return o; }
 const SETTINGS_SEED = [['whatsapp', ''], ['shippingFee', '0'], ['version', '1']];
 
 /**
@@ -148,7 +151,7 @@ const ACTIONS = {
   settings() {
     const m = {};
     readAll_('Settings').forEach(r => m[r.key] = String(r.value));
-    return { whatsapp: m.whatsapp || '', shippingFee: Number(m.shippingFee || 0) };
+    return { whatsapp: m.whatsapp || '', shippingFee: Number(m.shippingFee || 0), shipZones: shipPrices_() };
   },
 
   // Admin only: generates a one-time reset code for a customer (valid 24h, shown once).
@@ -223,12 +226,12 @@ const ACTIONS = {
   adminSaveSettings(r) {
     auth_(r, 'admin');
     const wa = String(r.whatsapp || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
-    const fee = Number(r.shippingFee);
     if (wa && (wa.length < 10 || wa.length > 15)) throw E_('whatsapp_invalid');
-    if (!(fee >= 0)) throw E_('missing_fields');
+    const z = r.shipZones || {}, prices = {};
+    SHIP_ZONES.forEach(k => { const v = Number(z[k]); if (z[k] === '' || z[k] === null || z[k] === undefined || !(v >= 0)) throw E_('missing_fields'); prices[k] = v; });
     setSetting_('whatsapp', wa);
-    setSetting_('shippingFee', String(fee));
-    return { whatsapp: wa, shippingFee: fee };
+    SHIP_ZONES.forEach(k => setSetting_('ship_' + k, String(prices[k])));
+    return { whatsapp: wa, shipZones: prices };
   },
 
   // Phase 13 (admin). Slider · Ads (+ announcement to all customers) · Inquiries (+ reply that lands as a notification).
@@ -399,14 +402,16 @@ const ACTIONS = {
     }
     const lat = isFinite(Number(r.lat)) && r.lat !== null && r.lat !== '' ? Number(r.lat) : '', lng = isFinite(Number(r.lng)) && r.lng !== null && r.lng !== '' ? Number(r.lng) : '';
     updateRow_('Users', u._row, { address: address, lat: lat, lng: lng });
-    const ship = Number(getSetting_('shippingFee')) || 0;
+    const zone = String(r.zone || '');
+    if (SHIP_ZONES.indexOf(zone) < 0) throw E_('zone_required');   // shipping region is mandatory; the price is always read from Settings
+    const ship = shipPrices_()[zone];
     const id = 'M' + Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000);
     cost = Math.round(cost * 100) / 100;   // material cost at order time (frozen, so later price changes do not rewrite history)
     addRow_('Orders', { id: id, userId: u.id, items: JSON.stringify(lines), subtotal: sub, shipping: ship, total: sub + ship,
-      cost: cost, profit: Math.round((sub - cost) * 100) / 100, status: 'new', createdAt: new Date().toISOString() });
-    out.order = { id: id, items: lines, subtotal: sub, shipping: ship, total: sub + ship };
+      cost: cost, profit: Math.round((sub - cost) * 100) / 100, status: 'new', createdAt: new Date().toISOString(), zone: zone });
+    out.order = { id: id, items: lines, subtotal: sub, shipping: ship, total: sub + ship, zone: zone };
     // C1: the order lands in a chat with the admin (first message = frozen order + customer snapshot). C2: no WhatsApp for orders any more.
-    openOrderChat_({ id: id, userId: u.id, items: JSON.stringify(lines), subtotal: sub, shipping: ship, total: sub + ship, status: 'new' }, u,
+    openOrderChat_({ id: id, userId: u.id, items: JSON.stringify(lines), subtotal: sub, shipping: ship, total: sub + ship, status: 'new', zone: zone }, u,
       { name: String(u.name), phone: String(u.id), address: address, lat: lat, lng: lng });
     out.chat = { orderId: id };
     return out;
@@ -508,7 +513,7 @@ const ACTIONS = {
       let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
       const u = U[String(o.userId)] || {};
       return { id: String(o.id), userId: String(o.userId), name: String(u.name || o.userId), address: String(u.address || ''), lat: u.lat === '' || u.lat === undefined ? '' : Number(u.lat) || '', lng: u.lng === '' || u.lng === undefined ? '' : Number(u.lng) || '',
-        items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, cost: Number(o.cost) || 0, profit: Number(o.profit) || 0,
+        items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, cost: Number(o.cost) || 0, profit: Number(o.profit) || 0, zone: String(o.zone || ''),
         status: String(o.status || 'new'), createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : String(o.createdAt || '') };
     }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 300);
     return { items: items };
@@ -583,7 +588,7 @@ const ACTIONS = {
     const u = auth_(r);
     const items = readAll_('Orders').filter(o => String(o.userId) === String(u.id)).map(o => {
       let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
-      return { id: String(o.id), items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, status: String(o.status || 'new'),
+      return { id: String(o.id), items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, zone: String(o.zone || ''), status: String(o.status || 'new'),
         createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : String(o.createdAt || '') };
     });
     items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -863,7 +868,7 @@ function orderFor_(u, orderId) {
 function orderBrief_(o, viewer) {
   let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
   const cu = findUser_(String(o.userId)) || {};
-  const b = { id: String(o.id), status: String(o.status || 'new'), items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0,
+  const b = { id: String(o.id), status: String(o.status || 'new'), items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, zone: String(o.zone || ''),
     createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : String(o.createdAt || ''), userId: String(o.userId), name: String(cu.name || o.userId) };
   if (viewer.role === 'admin') { b.address = String(cu.address || ''); b.lat = cu.lat === '' || cu.lat === undefined ? '' : Number(cu.lat) || ''; b.lng = cu.lng === '' || cu.lng === undefined ? '' : Number(cu.lng) || ''; }
   return b;                                            // cost / profit are never sent to a chat
@@ -879,7 +884,7 @@ function openOrderChat_(o, u, snap) {
   addRow_('Chats', { orderId: String(o.id), userId: String(o.userId), lastMsg: '', lastKind: '', lastAt: now, custUnread: 0, adminUnread: 0, createdAt: now });
   let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
   const cu = snap || { name: String(u.name), phone: String(u.id), address: String(u.address || ''), lat: u.lat, lng: u.lng };
-  const card = { items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0,
+  const card = { items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, zone: String(o.zone || ''),
     name: cu.name, phone: cu.phone, address: cu.address, lat: cu.lat === '' || cu.lat === undefined ? '' : cu.lat, lng: cu.lng === '' || cu.lng === undefined ? '' : cu.lng };
   addMessage_(String(o.id), String(o.userId), 'customer', 'order', JSON.stringify(card), '', 0, false);   // counts as 1 unread for the admin
 }
