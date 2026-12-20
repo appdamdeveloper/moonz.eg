@@ -1,13 +1,16 @@
 /* Moonz service worker — instant open: the app shell and photos are served from the device, then refreshed in the background.
    Bump VERSION to force every device to drop its old copies. The Apps Script API (POST) is never touched. */
-const VERSION = 'moonz-v3';
+const VERSION = 'moonz-v4';
 const SHELL = 'shell-' + VERSION, RUNTIME = 'rt-' + VERSION, IMG = 'img-v1';
 const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 const IMG_HOSTS = ['drive.google.com', 'lh3.googleusercontent.com', 'drive.usercontent.google.com'];
 const LIB_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.add(new Request(SHELL_KEY, { cache: 'reload' }))).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(async c => {
+    await c.add(new Request(SHELL_KEY, { cache: 'reload' })).catch(() => {});
+    await Promise.all(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(f => c.add(new Request(new URL(f, self.registration.scope).href, { cache: 'reload' })).catch(() => {})));
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== RUNTIME && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -24,8 +27,8 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const c = await caches.open(SHELL), hit = await c.match(SHELL_KEY);
       const net = fetch(SHELL_KEY, { cache: 'no-cache' }).then(r => { if(r && r.ok) c.put(SHELL_KEY, r.clone()); return r; }).catch(() => null);
-      if(hit){ e.waitUntil(net); return hit; }
-      return (await net) || new Response('Offline', { status: 503 });
+      if(hit && !hit.redirected){ e.waitUntil(net); return hit; }
+      return (await net) || fetch(req).catch(() => new Response('Offline', { status: 503 }));
     })());
     return;
   }

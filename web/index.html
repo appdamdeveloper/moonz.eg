@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moonz</title>
 <meta name="theme-color" content="#fff4f6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,11 +38,12 @@
 
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html{font-size:16px}
+html{font-size:16px;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed,var(--bg1);color-scheme:light;min-height:100%}
+html[data-theme=dark]{color-scheme:dark}
 body{
   min-height:100dvh;color:var(--tx);transition:background .3s,color .3s;
   font-family:'Baloo Bhaijaan 2','Fredoka',system-ui,sans-serif;
-  background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;
+  background:transparent;
 }
 [lang=en] body{font-family:'Fredoka','Baloo Bhaijaan 2',system-ui,sans-serif}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -2597,21 +2600,10 @@ const PWA = (() => {
     g.save(); g.translate(size * .14, (size - vh * k) / 2); g.scale(k, k); g.fillStyle = gold; g.fill(new Path2D(wm.getAttribute('d')), 'evenodd'); g.restore();
     return c.toDataURL('image/png');
   }
+  /* real manifest.webmanifest + PNG icons beside index.html (a blob: manifest can't be installed reliably as a standalone app) */
   function manifest(){
-    const lang = document.documentElement.lang || 'ar';
-    const m = {
-      name: 'Moonz', short_name: 'Moonz', description: 'Moonz crochet store', lang, dir: lang === 'ar' ? 'rtl' : 'ltr',
-      start_url: location.pathname + location.search, scope: location.pathname.replace(/[^/]*$/, ''),
-      display: 'standalone', orientation: 'any', theme_color: THEME_COLOR.light, background_color: THEME_COLOR.dark,
-      icons: [192, 512].flatMap(n => [{ src: icon(n), sizes: n + 'x' + n, type: 'image/png', purpose: 'any' }, { src: icon(n), sizes: n + 'x' + n, type: 'image/png', purpose: 'maskable' }])
-    };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
-    let l = document.querySelector('link[rel=manifest]');
-    if(!l){ l = document.createElement('link'); l.rel = 'manifest'; document.head.appendChild(l); }
-    l.href = url;
-    // iOS
-    const add = (rel, href, extra) => { const e = document.createElement('link'); e.rel = rel; e.href = href; if(extra) e.sizes = extra; document.head.appendChild(e); };
-    add('apple-touch-icon', icon(180), '180x180'); add('icon', icon(192), '192x192');
+    const add = (rel, href, extra) => { if(document.querySelector('link[rel="' + rel + '"]')) return; const e = document.createElement('link'); e.rel = rel; e.href = href; if(extra) e.sizes = extra; document.head.appendChild(e); };
+    add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'apple-touch-icon.png', '180x180'); add('icon', 'icon-192.png', '192x192');
     [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-title', 'Moonz'], ['apple-mobile-web-app-status-bar-style', 'default']]
       .forEach(([n, v]) => { const e = document.createElement('meta'); e.name = n; e.content = v; document.head.appendChild(e); });
   }
