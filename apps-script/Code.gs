@@ -304,6 +304,7 @@ const ACTIONS = {
     const phone = normPhone_(r.phone);
     const pw = normPw_(r.password);
     if (name.length < 2) throw E_('name_invalid');
+    if (!nameOk_(name)) throw E_('name_two');
     if (!phoneOk_(phone)) throw E_('phone_invalid');
     if (pw.length < CFG.PW_MIN) throw E_('password_short');
     if (findUser_(phone)) throw E_('phone_taken');
@@ -511,6 +512,7 @@ const ACTIONS = {
     const u = auth_(r);
     const name = String(r.name || '').trim();
     if (name.length < 2) throw E_('name_invalid');
+    if (name !== String(u.name) && !nameOk_(name)) throw E_('name_two');     // old single-word names may stay as they are
     const byName = findUserByName_(name);
     if (byName && String(byName.id) !== String(u.id)) throw E_('name_taken');
     const address = String(r.address || '').trim().slice(0, 300);
@@ -738,3 +740,6 @@ function seedDemoHome() {
 /* ---------- misc ---------- */
 function E_(code) { const e = new Error(code); e.code = code; return e; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// two words at least (first + last name), each 2+ characters
+function nameOk_(n) { var w = String(n || '').trim().split(/\s+/).filter(Boolean); return w.length >= 2 && w.every(function (x) { return x.length >= 2; }); }
