@@ -103,6 +103,11 @@ body.inner #back{opacity:1;pointer-events:auto}
   body.inner #lang{width:0;min-width:0;padding:0;margin-inline-end:-4px;opacity:0;pointer-events:none;transition:opacity .1s}
 }
 
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:0;z-index:50;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;
+  background:var(--card);border:1px solid var(--bd);box-shadow:0 8px 20px -6px #0006;transform:translate(-50%,-60px)}
+#ptr.ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 35%,transparent),0 8px 20px -6px #0006}
+#ptr.spin svg{animation:ptrSpin .8s linear infinite}@keyframes ptrSpin{to{transform:rotate(360deg)}}
 /* ---------- 3b. Overlay + drawer (always slides in from the right, under the app bar) ---------- */
 #overlay{position:fixed;inset:0;background:#0007;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;animation:fade .25s}
 body.dopen #overlay{top:calc(var(--h) + env(safe-area-inset-top))}
@@ -126,6 +131,10 @@ body.dopen #overlay{top:calc(var(--h) + env(safe-area-inset-top))}
 .avatar{position:relative;border-radius:50%;background:var(--acc);color:#fff;display:inline-grid;place-items:center;font-weight:700;flex:none}
 .avatar.lg{width:96px;height:96px;font-size:1.8rem;border:3px solid var(--card);box-shadow:0 0 0 2px var(--g)}
 .avatar svg.i{width:40px;height:40px;stroke-width:1.6}
+.devby{display:flex;align-items:center;justify-content:center;gap:6px;margin:auto auto 0;padding:6px 16px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.06em;
+  color:var(--mut);background:color-mix(in srgb,var(--g) 9%,transparent);border:1px dashed color-mix(in srgb,var(--g) 35%,transparent);transition:transform .15s,color .2s,background .2s}
+.devby svg.i{width:13px;height:13px;color:var(--g)}.devby:hover{color:var(--g)}.devby:active{transform:scale(.92)}
+#drawer:not([hidden]){display:flex;flex-direction:column}#drawer>.devby{flex:none;margin-top:auto}#drawer .tile:last-of-type{margin-bottom:22px}
 .role{display:inline-block;padding:3px 12px;border-radius:20px;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);font-size:.8rem;font-weight:600}
 .tile{
   display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border-radius:14px;
@@ -868,7 +877,7 @@ const I18N = {
     ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',dSwitch:'تبديل الحساب',swTitle:'حساباتك على الجهاز',swAdd:'إضافة حساب',swCur:'الحالي',swRemove:'إزالة من الجهاز',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
     delUserAsk:'هيتم حذف الحساب ده نهائيًا (الطلبات القديمة هتفضل محفوظة). متأكدة؟', resetTitle:'كود إعادة تعيين الباسورد', resetNote:'الكود صالح 24 ساعة ويُستخدم مرة واحدة، وبيظهر دلوقتي بس. أي كود قديم للعميل اتلغى.', copy:'نسخ', copied:'تم النسخ',
     sendWa:'إرسال على واتساب', waResetMsg:'كود إعادة تعيين الباسورد في Moonz 🌙: {c}\nصالح 24 ساعة ويُستخدم مرة واحدة.', addAdmin:'إضافة أدمن', addAdminHint:'الأدمن الجديد هيتطلب منه تغيير الباسورد أول ما يدخل.', adminAdded:'تمت إضافة الأدمن',
-    waNum:'رقم واتساب المتجر', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بتتبعتله كل الرسائل الأوتوماتيك (الطلبات ونسيت الباسورد). مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
+    waNum:'رقم واتساب المتجر', devNum:'رقم المبرمج (واتساب)', devHint:'الرقم ده بيظهر في زرار by APP|DAM اللي تحت القايمة الجانبية.', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بتتبعتله كل الرسائل الأوتوماتيك (الطلبات ونسيت الباسورد). مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
     pNotFound:'المنتج مش موجود', pColor:'اللون', pDims:'الأبعاد', pWeight:'الوزن', gram:'جم', addCart:'أضيفي للسلة', buyNow:'اشتري الآن', addedCart:'اتضاف للسلة',
     favAdd:'أضيفي للمفضلة', favRemove:'شيلي من المفضلة', favAdded:'اتضاف للمفضلة', favRemoved:'اتشال من المفضلة', related:'منتجات ذات صلة',
     prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
@@ -920,7 +929,7 @@ const I18N = {
     ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',dSwitch:'Switch account',swTitle:'Accounts on this device',swAdd:'Add account',swCur:'Current',swRemove:'Remove from this device',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
     delUserAsk:'This account will be deleted permanently (past orders are kept). Sure?', resetTitle:'Password reset code', resetNote:'Valid for 24 hours, single use, and shown only now. Any older code for this customer is cancelled.', copy:'Copy', copied:'Copied',
     sendWa:'Send via WhatsApp', waResetMsg:'Your Moonz 🌙 password reset code: {c}\nValid for 24 hours, single use.', addAdmin:'Add admin', addAdminHint:'The new admin will be asked to change the password on first login.', adminAdded:'Admin added',
-    waNum:'Store WhatsApp number', shipFeeL:'Shipping fee', stHint:'All automatic WhatsApp messages (orders, forgot password) go to this number. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
+    waNum:'Store WhatsApp number', devNum:'Developer number (WhatsApp)', devHint:'This number is used by the by APP|DAM button at the bottom of the menu.', shipFeeL:'Shipping fee', stHint:'All automatic WhatsApp messages (orders, forgot password) go to this number. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
     pNotFound:'Product not found', pColor:'Colour', pDims:'Dimensions', pWeight:'Weight', gram:'g', addCart:'Add to cart', buyNow:'Buy now', addedCart:'Added to cart',
     favAdd:'Add to favorites', favRemove:'Remove from favorites', favAdded:'Added to favorites', favRemoved:'Removed from favorites', related:'Related products',
     prodTitle:'Products', noProd:'No matching products', viewLabel:'Change layout', searchChip:'Search', removeFilter:'Remove filter'
@@ -2238,16 +2247,17 @@ function addAdminPopup(){
 }
 
 /* ----- Store settings ----- */
-const setPage = () => `<section class="card">${Fields.phone('stWa', t('waNum'))}${Fields.text('stFee', t('shipFeeL'), '', 'inputmode="decimal" maxlength="8"')}
-  <p class="hintp">${t('stHint')}</p><button class="btn" id="stSave" type="button">${t('save')}</button></section>`;
+const setPage = () => `<section class="card">${Fields.phone('stWa', t('waNum'))}${Fields.phone('stDev', t('devNum'))}${Fields.text('stFee', t('shipFeeL'), '', 'inputmode="decimal" maxlength="8"')}
+  <p class="hintp">${t('stHint')}</p><p class="hintp">${t('devHint')}</p><button class="btn" id="stSave" type="button">${t('save')}</button></section>`;
 async function initSettings(){
-  try{ const s = await api('settings'); $('#stWa').value = Fields.normPhone(s.whatsapp || ''); $('#stFee').value = s.shippingFee || 0; }catch(e){ toast(errMsg(e), 'err'); }
+  try{ const s = await api('settings'); $('#stWa').value = Fields.normPhone(s.whatsapp || ''); $('#stDev').value = Fields.normPhone(s.devWhatsapp || store.get('devWa', '')); $('#stFee').value = s.shippingFee || 0; }catch(e){ toast(errMsg(e), 'err'); }
   $('#stSave').onclick = async () => {
-    const wa = $('#stWa').value, fee = Number($('#stFee').value.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.')); let bad = false;
+    const wa = $('#stWa').value, dev = $('#stDev').value, fee = Number($('#stFee').value.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.')); let bad = false;
     if(wa && !Fields.phoneOk(wa)){ Fields.err('stWa', t('errPhone')); bad = true; }
+    if(dev && !Fields.phoneOk(dev)){ Fields.err('stDev', t('errPhone')); bad = true; }
     if(!(fee >= 0) || $('#stFee').value.trim() === ''){ Fields.err('stFee', t('errNum')); bad = true; }
     if(bad) return;
-    try{ const d = await api('adminSaveSettings', { whatsapp: wa, shippingFee: fee }); shipFee = Number(d.shippingFee) || 0; store.set('shipFee', shipFee); toast(t('saved'), 'ok'); }
+    try{ const d = await api('adminSaveSettings', { whatsapp: wa, devWhatsapp: dev, shippingFee: fee }); store.set('devWa', dev); shipFee = Number(d.shippingFee) || 0; store.set('shipFee', shipFee); toast(t('saved'), 'ok'); }
     catch(e){ toast(errMsg(e), 'err'); }
   };
 }
@@ -2689,17 +2699,25 @@ function buildDrawer(){
   if(!s) items.push(['login','dLogin','/login']);
   const inst = PWA.canShow();
   const name = s ? s.name : t('guest');
-  const roleTxt = r === 'admin' ? t('roleAdmin') : s ? t('roleCustomer') : t('roleGuest');
   const avatar = s ? (s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(name.trim().charAt(0).toUpperCase())) : ico('user');
   const avHtml = s ? `<button type="button" class="avatar lg" data-act="avatar" aria-label="${t('avChange')}">${avatar}<i class="avb">${ico('camera')}</i></button>` : `<div class="avatar lg">${avatar}</div>`;
   $('#drawer').innerHTML =
-    `<div class="dh">${avHtml}<b>${esc(name)}</b><span class="role">${roleTxt}</span>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div>` +
+    `<div class="dh">${avHtml}<b>${esc(name)}</b>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div>` +
     items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span></a>`).join('') +
     (inst ? `<button class="tile" style="--i:${items.length}" data-act="install">${ico('install')}<span>${t('dInstall')}</span></button>` : '') +
-    (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '');
+    (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '') +
+    `<button type="button" class="devby" data-act="dev" aria-label="WhatsApp">${ico('chat')}<span>by APP|DAM</span></button>`;
+}
+/* developer number: kept from the store settings (Settings.devWhatsapp), cached so the button works at once */
+function refreshDevWa(){ api('settings', {}, { silent: true }).then(x => { if(x && x.devWhatsapp !== undefined) store.set('devWa', String(x.devWhatsapp || '')); }).catch(() => {}); }
+async function openDevWa(){
+  let n = store.get('devWa', '');
+  if(!n){ try{ const x = await api('settings', {}, { silent: true }); n = String((x && x.devWhatsapp) || ''); if(n) store.set('devWa', n); }catch(e){} }
+  if(!n){ toast(t('fgNoWa'), 'err'); return; }
+  window.open(waLink(n, 'Hi 👋'), '_blank');
 }
 function openDrawer(){
-  buildDrawer();
+  buildDrawer(); refreshDevWa();
   const d = $('#drawer'); d.classList.remove('out'); $('#overlay').classList.remove('out');
   $('#overlay').hidden = false; d.hidden = false;
   $('#menuBtn').classList.add('on'); $('#menuBtn').setAttribute('aria-expanded', 'true'); document.body.classList.add('dopen');
@@ -2762,6 +2780,33 @@ function restoreScroll(y, tries = 0){
 { let st = 0; addEventListener('scroll', () => { const n = Date.now(); if(n - st < 400) return; st = n; store.set('lastScroll', { p: curPath(), y: Math.round(scrollY) }); }, { passive: true });
   addEventListener('pagehide', () => store.set('lastScroll', { p: curPath(), y: Math.round(scrollY) })); }
 
+/* ---------- pull to refresh (custom yarn-ball, replaces Android's stock one) ---------- */
+{
+  const ptr = document.createElement('div'); ptr.id = 'ptr';
+  ptr.innerHTML = '<svg viewBox="0 0 48 48" width="30" height="30"><defs><linearGradient id="ptg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee8aa6"/><stop offset="1" stop-color="#e8b57c"/></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#ptg)"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round"><path d="M8 20c10 6 22 6 32 0"/><path d="M6.5 28c11 7 24 7 35 0"/><path d="M13 9c8 10 8 24 0 32"/><path d="M26 4c9 12 9 28 0 40"/></g></svg>';
+  document.body.appendChild(ptr);
+  const TH = 72; let y0 = 0, x0 = 0, d = 0, on = false, busy = false, dir = 0;
+  const top = () => 'calc(var(--h) + env(safe-area-inset-top))';
+  const paint = (v, spin) => { ptr.style.transform = 'translate(-50%,' + (v - 56) + 'px) rotate(' + (spin ? 0 : v * 5) + 'deg) scale(' + Math.min(1, .5 + v / TH * .5) + ')'; ptr.style.opacity = Math.min(1, v / 40); ptr.classList.toggle('ready', v >= TH); };
+  const blocked = () => busy || scrollY > 0 || $('#modalHost').children.length || !$('#drawer').hidden || document.body.classList.contains('dopen');
+  addEventListener('touchstart', e => { on = false; d = 0; dir = 0; if(e.touches.length !== 1 || blocked()) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; on = true; ptr.style.top = top(); ptr.style.transition = 'none'; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if(!on) return; const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if(!dir){ if(Math.abs(dy) < 6 && Math.abs(dx) < 6) return; dir = (dy > 0 && Math.abs(dy) > Math.abs(dx)) ? 1 : -1; }
+    if(dir < 0 || scrollY > 0){ on = false; paint(0); return; }
+    d = Math.min(TH * 1.5, dy * .5); if(e.cancelable) e.preventDefault(); paint(d);
+  }, { passive: false });
+  const end = async () => {
+    if(!on) return; on = false; ptr.style.transition = 'transform .3s cubic-bezier(.3,1.4,.5,1),opacity .25s';
+    if(d < TH){ paint(0); return; }
+    busy = true; ptr.classList.add('spin'); paint(TH * .8, true);
+    const t0 = Date.now();
+    try{ purgeCache(); refreshSession(); render(); }catch(e){}
+    setTimeout(() => { ptr.classList.remove('spin'); paint(0); busy = false; }, Math.max(0, 1000 - (Date.now() - t0)));
+  };
+  addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', end, { passive: true });
+}
+
 /* ---------- boot ---------- */
 function boot(){
   try{ history.scrollRestoration = 'manual'; }catch(e){}
@@ -2785,6 +2830,7 @@ function boot(){
     if(a && a.dataset.act === 'avatar') changeAvatar();
     if(a && a.dataset.act === 'switch') switchPopup();
     if(a && a.dataset.act === 'install'){ closeDrawer(); PWA.install(); }
+    if(a && a.dataset.act === 'dev'){ openDevWa(); }
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
   // hide the bottom bar while the keyboard is open
