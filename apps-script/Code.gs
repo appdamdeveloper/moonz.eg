@@ -263,10 +263,13 @@ const ACTIONS = {
     auth_(r, 'admin');
     const textAr = String(r.textAr || '').trim().slice(0, 120), textEn = String(r.textEn || '').trim().slice(0, 120);
     if (!textAr && !textEn) throw E_('missing_fields');
-    const patch = { textAr: textAr, textEn: textEn, active: r.active !== false };
-    if (!r.id) patch.createdAt = new Date().toISOString();
+    const isNew = !r.id, active = r.active !== false;
+    const patch = { textAr: textAr, textEn: textEn, active: active };
+    if (isNew) patch.createdAt = new Date().toISOString();
     const item = upsert_('Ads', r.id, patch);
     bumpVersion_();
+    // push to every device only for a NEW ad that is visible to customers (editing an old ad stays silent)
+    if (isNew && active) pushTo_('*', 'Moonz 📢', [textAr, textEn].filter(Boolean).join(' · '), { type: 'ad', url: '#/', tag: 'ad-' + String(item.id) });
     return { item: clean_(item) };
   },
   deleteAd(r) { auth_(r, 'admin'); const d = del_('Ads', r.id); bumpVersion_(); return d; },
