@@ -26,7 +26,7 @@ const SCHEMA = {
   Users: ['id', 'name', 'passHash', 'role', 'avatarUrl', 'address', 'lat', 'lng', 'mustChange', 'createdAt'],
   ResetCodes: ['phone', 'code', 'used', 'createdAt'],
   Categories: ['id', 'nameAr', 'nameEn', 'covers', 'order', 'updatedAt'],
-  Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt'],
+  Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt', 'tags'],   // tags = last column (added later): admin's search words, space separated
   Materials_Threads: ['id', 'type', 'spoolPrice', 'color', 'weight'],
   Materials_Accessories: ['id', 'name', 'price'],
   Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
@@ -143,7 +143,7 @@ const ACTIONS = {
     const products = readAll_('Products').filter(p => on(p.active) && (p.nameAr || p.nameEn))
       .map(p => ({ id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
         price: Number(p.price) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller),
-        descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight) }));
+        descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight), tags: String(p.tags || '') }));
     return { v: v, ads: ads, slider: slider, categories: categories, products: products };
   },
 
@@ -389,7 +389,7 @@ const ACTIONS = {
       if (!p || !qty) throw E_('product_missing');
       const price = Number(p.price) || 0;
       sub += price * qty; cost += costOf_(p, TM, AM) * qty;
-      return { id: String(p.id), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''), color: String(i.color || '').slice(0, 40), qty: qty, price: price };
+      return { id: String(p.id), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''), color: String(i.color || '').slice(0, 80), qty: qty, price: price };
     });
     const address = String(r.address || '').trim().slice(0, 300);
     if (address.length < 4) throw E_('missing_fields');
@@ -459,7 +459,7 @@ const ACTIONS = {
       id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''), descAr: String(p.descAr || ''), descEn: String(p.descEn || ''),
       dims: String(p.dims || ''), weight: p.weight === '' ? '' : Number(p.weight) || String(p.weight), price: Number(p.price) || 0,
       colors: list_(p.colors), images: list_(p.images), threads: list_(p.threads), accessories: list_(p.accessories).map(String),
-      bestSeller: yes(p.bestSeller), active: !(p.active === false || String(p.active).toUpperCase() === 'FALSE') }));
+      bestSeller: yes(p.bestSeller), tags: String(p.tags || ''), active: !(p.active === false || String(p.active).toUpperCase() === 'FALSE') }));
     return { items: items };
   },
   saveProduct(r) {
@@ -477,7 +477,8 @@ const ACTIONS = {
     const item = upsert_('Products', r.id, { catId: String(r.catId), nameAr: nameAr, nameEn: str(r.nameEn, 80), descAr: str(r.descAr, 600), descEn: str(r.descEn, 600),
       dims: str(r.dims, 80), weight: r.weight === '' || r.weight === null || r.weight === undefined ? '' : Number(r.weight) || 0, price: price,
       colors: JSON.stringify(colors), images: JSON.stringify(images), threads: JSON.stringify(threads), accessories: JSON.stringify(accessories),
-      bestSeller: r.bestSeller === true, active: r.active !== false, updatedAt: new Date().toISOString() });
+      bestSeller: r.bestSeller === true, active: r.active !== false, updatedAt: new Date().toISOString(),
+      tags: str(r.tags, 300).replace(/[,،|]+/g, ' ').replace(/\s+/g, ' ').trim() });
     bumpVersion_();
     return { id: item.id };
   },
@@ -616,6 +617,19 @@ const ACTIONS = {
     const items = msgsOf_(id, since);
     return { items: items, last: items.length ? items[items.length - 1].at : since };
   },
+  // Home screen "custom order" button: opens (or creates) the customer's direct chat with the admin and posts the ready message
+  // (only when the chat is new or has been idle for 6 hours, so pressing the button again just reopens the chat).
+  customChat(r) {
+    const u = auth_(r);
+    if (u.role === 'admin') throw E_('forbidden');
+    const o = orderFor_(u, 'CU-' + u.id), fresh = !findChat_(o.id), c = ensureChat_(o);
+    const msg = String(r.msg || '').trim().slice(0, 300);
+    let sent = false;
+    if (msg && (fresh || Date.now() - (Number(c.lastAt) || 0) > 6 * 3600 * 1000)) {
+      addMessage_(String(o.id), String(u.id), 'customer', 'text', msg, '', 0, false); sent = true;
+    }
+    return { orderId: String(o.id), sent: sent };
+  },
   chatRead(r) {
     const u = auth_(r), o = orderFor_(u, r.orderId), chat = findChat_(o.id);
     if (chat) markRead_(chat, u);
@@ -667,7 +681,7 @@ const ACTIONS = {
     const O = {}; readAll_('Orders').forEach(x => O[String(x.id)] = x);
     const items = readAll_('Chats').filter(c => admin || String(c.userId) === String(u.id)).map(c => {
       const o = O[String(c.orderId)] || {}, cu = U[String(c.userId)] || {};
-      return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || 'new'), total: Number(o.total) || 0 });
+      return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || (String(c.orderId).indexOf('CU-') === 0 ? 'custom' : 'new')), total: Number(o.total) || 0 });
     }).sort((a, b) => b.lastAt - a.lastAt).slice(0, 100);
     return { items: items };
   },
@@ -860,6 +874,13 @@ function seedDemoHome() {
 function findChat_(orderId) { return readAll_('Chats').find(c => String(c.orderId) === String(orderId)) || null; }
 // The order must exist; a customer may only touch their own order, any admin may touch all.
 function orderFor_(u, orderId) {
+  // Custom-order chat: id 'CU-<customer phone>' — no row in Orders (so accounts/profit are untouched); one such chat per customer.
+  if (String(orderId).indexOf('CU-') === 0) {
+    const uid = String(orderId).slice(3);
+    if (u.role !== 'admin' && uid !== String(u.id)) throw E_('forbidden');
+    if (!findUser_(uid)) throw E_('not_found');
+    return { id: 'CU-' + uid, userId: uid, items: '[]', subtotal: 0, shipping: 0, total: 0, status: 'custom', zone: '', createdAt: '' };
+  }
   const o = readAll_('Orders').find(x => String(x.id) === String(orderId));
   if (!o) throw E_('not_found');
   if (u.role !== 'admin' && String(o.userId) !== String(u.id)) throw E_('forbidden');
@@ -882,6 +903,7 @@ function chatOut_(c, viewer, _) {
 function openOrderChat_(o, u, snap) {
   const now = Date.now();
   addRow_('Chats', { orderId: String(o.id), userId: String(o.userId), lastMsg: '', lastKind: '', lastAt: now, custUnread: 0, adminUnread: 0, createdAt: now });
+  if (String(o.id).indexOf('CU-') === 0) return;      // custom-order chat: no order snapshot message
   let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
   const cu = snap || { name: String(u.name), phone: String(u.id), address: String(u.address || ''), lat: u.lat, lng: u.lng };
   const card = { items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, zone: String(o.zone || ''),
