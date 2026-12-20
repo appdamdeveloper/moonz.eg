@@ -446,6 +446,26 @@ button.avatar{padding:0;cursor:pointer}
 .ck .ro input{opacity:.7}
 .lochint{font-size:.78rem;color:var(--mut);margin:8px 0 6px}
 #ckMap{height:190px;border-radius:14px;overflow:hidden;border:1px solid var(--bd);margin-top:8px;z-index:0}
+.s-new{--c:#e5a23d}.s-processing{--c:#4a8fe0}.s-shipped{--c:#8a63d2}.s-delivered{--c:#2fa56b}.s-cancelled{--c:#e5484d}
+.schip{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:3px 11px;margin-top:5px;border-radius:99px;font-size:.76rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));border:1px solid color-mix(in srgb,var(--c) 32%,transparent)}
+.mbar{display:flex;gap:4px;margin-top:8px;width:100%}.mbar i{flex:1;height:6px;border-radius:9px;background:var(--bd);transition:background .3s}.mbar i.on{background:var(--c)}
+.trk{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 16px;--c:#e5a23d}
+.tst{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:0 2px}
+.tst .tc{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;background:var(--card);border:2px solid var(--bd);filter:grayscale(1);opacity:.55}
+.tst.done .tc{background:var(--c);border-color:var(--c);filter:none;opacity:1;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.tst.cur .tc{animation:tpulse 1.9s infinite}
+@keyframes tpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}70%,100%{box-shadow:0 0 0 11px transparent}}
+.tst small{font-size:.72rem;font-weight:700;color:var(--mut);line-height:1.25}.tst.done small{color:var(--tx)}
+.tst:not(:first-child)::before{content:'';position:absolute;top:17px;inset-inline-start:-50%;width:100%;height:4px;border-radius:9px;background:var(--bd)}
+.tst.done:not(:first-child)::before{background:var(--c)}
+.tcan{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0;padding:10px;border-radius:14px;font-weight:800;font-size:.88rem;color:#e5484d;background:color-mix(in srgb,#e5484d 12%,var(--card));border:1px solid color-mix(in srgb,#e5484d 30%,transparent)}
+.okp{display:grid;gap:10px;text-align:center}
+.okc{width:74px;height:74px;margin:2px auto 0;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#3fcf8e,#2fa56b);box-shadow:0 10px 26px rgba(47,165,107,.4);animation:bounceIn .6s cubic-bezier(.3,1.6,.5,1)}.okc svg.i{width:38px;height:38px;stroke-width:3}
+.okid{justify-self:center;padding:4px 14px;border-radius:99px;background:var(--bg);border:1px dashed var(--g);color:var(--g);font-weight:800;font-size:.85rem}
+.okm{font-weight:800;font-size:1rem;margin:2px 0 0}.oks{color:var(--mut);font-size:.84rem;margin:-4px 0 0}
+.trkbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px;padding:15px 16px;border:0;border-radius:18px;cursor:pointer;font:inherit;font-weight:800;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--g),var(--gold));box-shadow:0 10px 24px color-mix(in srgb,var(--g) 40%,transparent);animation:trkp 2.2s ease-in-out infinite;transition:transform .15s}
+.trkbtn:active{transform:scale(.96)}.trkbtn svg.i{width:22px;height:22px}
+@keyframes trkp{50%{transform:translateY(-3px);box-shadow:0 16px 30px color-mix(in srgb,var(--g) 46%,transparent)}}
 .zhd{font-weight:800;font-size:.9rem;margin:12px 2px 8px;display:flex;align-items:center;gap:6px}.zhd i{color:#e5484d;font-style:normal}
 .zn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .zbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px 10px;border-radius:16px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;text-align:center;transition:transform .18s cubic-bezier(.3,1.5,.5,1),border-color .2s,background .2s,box-shadow .2s}
@@ -955,7 +975,7 @@ const root = document.documentElement;
 /* ---------- i18n ---------- */
 const I18N = {
   ar: {
-    dMessages:'الرسايل', ordChat:'فتح الشات', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل',
+    dMessages:'الرسايل', ordChat:'فتح الشات', trkNew:'تم الاستلام', trkBtn:'تابع الطلب من هنا', okMsg:'هنتواصل معاكي في أقرب وقت 💕', okSub:'تقدري تتابعي طلبك وتكلمينا من الشات', trkCan:'تم إلغاء الطلب', ordNo:'رقم الطلب', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل',
     langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
@@ -1007,7 +1027,7 @@ const I18N = {
     prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
   },
   en: {
-    dMessages:'Messages', ordChat:'Open chat', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer',
+    dMessages:'Messages', ordChat:'Open chat', trkNew:'Received', trkBtn:'Track your order here', okMsg:'We will contact you as soon as possible 💕', okSub:'Follow your order and chat with us anytime', trkCan:'Order cancelled', ordNo:'Order no.', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer',
     langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
@@ -1980,6 +2000,27 @@ function initSearch(){
 let buyNowFlag = false, shipZ = store.get('shipZones', {}) || {};
 const ZONES = ['alex', 'cairo', 'upper', 'canal'], ZKEY = { alex: 'zoneAlex', cairo: 'zoneCairo', upper: 'zoneUpper', canal: 'zoneCanal' };
 const zoneName = z => ZKEY[z] ? t(ZKEY[z]) : '', shipOf = z => Number(shipZ[z]) || 0;
+const TRK = [['new', '📝', 'trkNew'], ['processing', '✨', 'st_processing'], ['shipped', '🚚', 'st_shipped'], ['delivered', '🎁', 'st_delivered']], ST_EMO = { new: '📝', processing: '✨', shipped: '🚚', delivered: '🎁', cancelled: '✖️' };
+const stIdx = st => TRK.findIndex(x => x[0] === st);
+function ordTrack(st){
+  if(st === 'cancelled') return `<div class="tcan s-cancelled">${ST_EMO.cancelled} ${t('trkCan')}</div>`;
+  const cur = Math.max(0, stIdx(st));
+  return `<div class="trk s-${esc(st)}" role="list">${TRK.map((x, i) => `<div class="tst s-${x[0]}${i <= cur ? ' done' : ''}${i === cur ? ' cur' : ''}" role="listitem"><span class="tc">${x[1]}</span><small>${t(x[2])}</small></div>`).join('')}</div>`;
+}
+const stChip = st => `<span class="schip s-${esc(st)}">${ST_EMO[st] || ''} ${t('st_' + st) === 'st_' + st ? esc(st) : t('st_' + st)}</span>`;
+const stBar = st => { const n = st === 'cancelled' ? 4 : stIdx(st) + 1; return `<span class="mbar s-${esc(st)}">${[0, 1, 2, 3].map(i => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`; };
+function orderDone(o){
+  if(curPath() === '/cart') location.hash = '#/';
+  const rows = (o.items || []).map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('');
+  const pop = Popup.open({ title: t('ckDone'), html: `<div class="okp"><div class="okc">${ico('check')}</div>
+    <span class="okid">${t('ordNo')} <bdi dir="ltr">#${esc(o.id)}</bdi></span>
+    <p class="okm">${t('okMsg')}</p><p class="oks">${t('okSub')}</p>
+    ${ordTrack('new')}
+    <div class="cinfo" style="display:grid;gap:8px;text-align:start">${rows}${zoneRow(o.zone)}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div>
+    <button type="button" class="trkbtn" id="okTrack">${ico('msg')}${t('trkBtn')}${ico(lang === 'ar' ? 'chevl' : 'chevr')}</button></div>`,
+    actions: [{ label: t('close'), kind: 'ghost' }] });
+  const b = $('#okTrack'); if(b) b.onclick = () => { pop.close(); goChat(o.id); };
+}
 const zoneRow = z => z && ZKEY[z] ? `<div><span>${t('ordZone')}</span><b>${esc(zoneName(z))}</b></div>` : '';
 const cartLines = () => Cart.get().map(x => ({ x, p: findProduct(x.id) }));
 const cartSub = () => cartLines().reduce((n, l) => n + (l.p ? l.p.price * l.x.qty : 0), 0);
@@ -2076,8 +2117,7 @@ function openCheckout(){
             name, phone: ph, password: Fields.normPw(pw), address: addr, lat: loc.lat, lng: loc.lng, zone, lang });
           if(d.token){ saveSession(d.token, d.user); store.set('lastId', d.user.id); }
           store.set('ckInfo', { addr, lat: loc.lat, lng: loc.lng });
-          Cart.clear(); pop.close(); renderChrome();
-          location.hash = '#/chat/' + encodeURIComponent(d.order.id); toast(t('ckDone'), 'ok'); loadChatUnread();
+          Cart.clear(); pop.close(); renderChrome(); loadChatUnread(); orderDone(d.order);
         }catch(e){ toast(errMsg(e), 'err'); return false; }
       } }
     ], onClose: () => { if(map){ map.remove(); map = null; } } });
@@ -2658,12 +2698,12 @@ function initAcct(){
       catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
   apiSWR('myOrders', {}, d => {
     const host = $('#pfOrd'); if(!host) return;
-    host.innerHTML = d.items.length ? d.items.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)} · ${t('st_' + o.status) === 'st_' + o.status ? esc(o.status) : t('st_' + o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}</div>`).join('')
+    host.innerHTML = d.items.length ? d.items.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)}</small>${stChip(o.status)}${stBar(o.status)}</div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}</div>`).join('')
       : `<p class="lochint" style="text-align:center">${t('pfNoOrders')}</p>`;
     host.onclick = e => {
       const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; }
       const r = e.target.closest('.arow'); if(!r) return; const o = d.items.find(x => x.id === r.dataset.id); if(!o) return;
-      const pop = Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}${zoneRow(o.zone)}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div><button type="button" class="btn ochbtn" id="acChat">${ico('msg')}${t('ordChat')}<i class="bdg"${chatCnt(o.id) ? '' : ' hidden'}>${chatCnt(o.id)}</i></button>`, actions: [{ label: t('close'), kind: 'ghost' }] });
+      const pop = Popup.open({ icon: 'orders', title: esc(o.id), html: `${ordTrack(o.status)}<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}${zoneRow(o.zone)}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div><button type="button" class="btn ochbtn" id="acChat">${ico('msg')}${t('ordChat')}<i class="bdg"${chatCnt(o.id) ? '' : ' hidden'}>${chatCnt(o.id)}</i></button>`, actions: [{ label: t('close'), kind: 'ghost' }] });
       const cb = $('#acChat'); if(cb) cb.onclick = () => { pop.close(); goChat(o.id); };
     };
     host.onkeydown = e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arow,[data-chat]')){ e.preventDefault(); e.target.click(); } };
@@ -2823,7 +2863,7 @@ function chDetHtml(o){
   const items = (o.items || []).map(l => R(`${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}`, fmtPrice(l.price * l.qty))).join('');
   const map = adm && o.lat !== '' && o.lat != null && o.lng !== '' && o.lng != null ? `<a class="rw" style="--i:${i++}" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(o.lat)},${esc(o.lng)}">${t('ordMap')}</a>` : '';
   const st = adm ? `<div class="rw" style="--i:${i++}"><span>${t('ordStatus')}</span></div><div class="ostat" id="chSt">${ORD_ST.map(s => `<button type="button" data-s="${s}" class="${s === o.status ? 'on' : ''}"><i class="stdot ${s}"></i>${ordSt(s)}</button>`).join('')}</div>` : '';
-  return items + (o.zone && ZKEY[o.zone] ? R(t('ordZone'), esc(zoneName(o.zone))) : '') + R(t('cShip'), fmtPrice(o.shipping)) + R(t('cTotal'), fmtPrice(o.total)) + (adm ? '<hr>' + R(t('msgPhone'), `<bdi dir="ltr">${esc(o.userId)}</bdi>`) : '') + (adm && o.address ? R(t('ordAddr'), `<span style="white-space:normal;text-align:end">${esc(o.address)}</span>`) : '') + map + st;
+  return (!adm ? ordTrack(o.status) : '') + items + (o.zone && ZKEY[o.zone] ? R(t('ordZone'), esc(zoneName(o.zone))) : '') + R(t('cShip'), fmtPrice(o.shipping)) + R(t('cTotal'), fmtPrice(o.total)) + (adm ? '<hr>' + R(t('msgPhone'), `<bdi dir="ltr">${esc(o.userId)}</bdi>`) : '') + (adm && o.address ? R(t('ordAddr'), `<span style="white-space:normal;text-align:end">${esc(o.address)}</span>`) : '') + map + st;
 }
 function paintChatHead(force){
   const el = $('#chOrd'); if(!el || !chOrder) return;
