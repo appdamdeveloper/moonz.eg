@@ -35,6 +35,9 @@ const SCHEMA = {
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
   Settings: ['key', 'value']
 };
+const ORDER_STATUSES = ['new', 'processing', 'shipped', 'delivered', 'cancelled'];
+const STATUS_TXT = { new: ['تم استلام طلبك', 'Order received'], processing: ['طلبك قيد التجهيز', 'Your order is being prepared'], shipped: ['طلبك اتشحن', 'Your order has been shipped'],
+  delivered: ['تم تسليم طلبك', 'Your order was delivered'], cancelled: ['تم إلغاء طلبك', 'Your order was cancelled'] };
 const SETTINGS_SEED = [['whatsapp', ''], ['shippingFee', '0'], ['version', '1']];
 
 /**
@@ -472,6 +475,35 @@ const ACTIONS = {
       return { id: String(o.id), t: t, sub: sub, ship: ship, cost: cost, profit: Math.round((sub - cost) * 100) / 100, st: String(o.status || 'new'), est: est };
     }).filter(o => o.t);
     return { orders: orders };
+  },
+
+  // Orders screen (admin). Full order list with the customer's contact data; the client filters by status.
+  adminOrders(r) {
+    auth_(r, 'admin');
+    const U = {}; readAll_('Users').forEach(u => U[String(u.id)] = u);
+    const items = readAll_('Orders').map(o => {
+      let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
+      const u = U[String(o.userId)] || {};
+      return { id: String(o.id), userId: String(o.userId), name: String(u.name || o.userId), address: String(u.address || ''), lat: u.lat === '' || u.lat === undefined ? '' : Number(u.lat) || '', lng: u.lng === '' || u.lng === undefined ? '' : Number(u.lng) || '',
+        items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, cost: Number(o.cost) || 0, profit: Number(o.profit) || 0,
+        status: String(o.status || 'new'), createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : String(o.createdAt || '') };
+    }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 300);
+    return { items: items };
+  },
+  // Changes the status and drops a private notification for the customer (shown in her bell).
+  setOrderStatus(r) {
+    auth_(r, 'admin');
+    const st = String(r.status || '');
+    if (ORDER_STATUSES.indexOf(st) < 0) throw E_('missing_fields');
+    const o = readAll_('Orders').find(x => String(x.id) === String(r.id));
+    if (!o) throw E_('not_found');
+    if (String(o.status || 'new') !== st) {
+      updateRow_('Orders', o._row, { status: st });
+      const L = STATUS_TXT[st];
+      addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: String(o.userId), title: 'تحديث طلبك · Order update',
+        body: L[0] + ' · ' + L[1] + '\n#' + o.id, read: false, createdAt: new Date().toISOString() });
+    }
+    return { id: String(o.id), status: st };
   },
 
   // Phase 15 (signed-in customer / admin). Own profile, own orders, notifications, inquiries; public privacy text.
