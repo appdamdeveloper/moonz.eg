@@ -62,9 +62,9 @@ html.th-anim,html.th-anim *,html.th-anim *::before,html.th-anim *::after{
   display:flex;align-items:center;text-decoration:none;
   transition:left .55s ease-in-out,transform .55s ease-in-out;
 }
-#logo svg{height:30px;width:auto;display:block}
+#logo svg{height:25px;width:auto;display:block}
 /* light mode: pale gold vanishes on the pink-cream header, so use a deeper gold */
-[data-theme=light] #logo svg{stroke:url(#goldDeep)}
+[data-theme=light] #logo svg{fill:url(#goldDeep)}
 body.inner #logo{left:50%;transform:translate(-50%,-50%)}
 #tools{display:flex;align-items:center;gap:8px;z-index:2;margin-inline-start:auto}
 .icon-btn{position:relative;min-width:40px;height:40px;border-radius:12px;display:inline-flex;gap:3px;justify-content:center;align-items:center;padding:0 8px}
@@ -185,9 +185,7 @@ body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
   background:color-mix(in srgb,var(--bg1) 35%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fade .2s}
 #loader svg{width:min(52vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gold) 40%,transparent))}
 #loader .ghost{opacity:.2}
-#loader .trace{stroke-dasharray:1 2;animation:trace 1.9s ease-in-out infinite}
-@keyframes trace{from{stroke-dashoffset:1.05}50%{stroke-dashoffset:0}to{stroke-dashoffset:-1.05}}
-@media(prefers-reduced-motion:reduce){#loader .trace{animation:none;stroke-dasharray:none}}
+@media(prefers-reduced-motion:reduce){#loader .trace{display:none}#loader .ghost{opacity:1}}
 
 /* Popup: reference shape (22px radius, 28px padding, round tinted icon) + bounce entrance */
 .mback{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#0007;
@@ -518,7 +516,7 @@ main{padding:calc(var(--h) + env(safe-area-inset-top) + 20px) 16px calc(100px + 
 .auth h2{font-size:1.25rem}.auth .sub{color:var(--mut);font-size:.85rem;margin-top:4px}.auth+.auth{margin-top:16px}
 .alinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;font-size:.85rem}.alinks a{color:var(--g);font-weight:700}
 @media(prefers-reduced-motion:reduce){#drawer,#drawer .dh,#drawer .tile,.page,.dots i,#bnav,.bpill,#bnav a svg{animation:none!important;transition:none!important}}
-@media(min-width:768px){:root{--h:68px}#logo svg{height:34px}main{padding-inline:28px}}
+@media(min-width:768px){:root{--h:68px}#logo svg{height:29px}main{padding-inline:28px}}
 
 /* ---------- 6. Phase 16: desktop / landscape layout + polish ---------- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -553,7 +551,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* phones in landscape: short screen -> slimmer bars, compact nav */
 @media(orientation:landscape) and (max-height:500px){
   :root{--h:52px}
-  #logo svg{height:26px}
+  #logo svg{height:22px}
   main{padding-top:calc(var(--h) + env(safe-area-inset-top) + 12px);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   #bnav{height:50px;bottom:calc(6px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px))}
   #bnav a{flex-direction:row;gap:6px;font-size:.72rem}
@@ -583,6 +581,25 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.kb .pwab{display:none}
 .ios{text-align:start;padding-inline-start:22px;display:grid;gap:8px;color:var(--tx);margin-top:6px}
 @media(orientation:landscape) and (max-height:500px){.pwab{bottom:calc(64px + env(safe-area-inset-bottom))}}
+
+/* Local busy indicator (replaces the full-screen loader for small actions) */
+.busy{position:relative}
+.bz{position:absolute;inset:0;z-index:2;display:grid;place-items:center;border-radius:inherit;pointer-events:none;
+  background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .15s}
+.bz i,.bzchip i{width:22px;height:22px;border-radius:50%;border:3px solid color-mix(in srgb,var(--g) 25%,transparent);border-top-color:var(--g);animation:bzspin .7s linear infinite}
+.btn.busy{color:transparent}.btn.busy .bz{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn.busy .bz i{border-color:#fff5;border-top-color:#fff}
+.btn.busy,.btn.busy:disabled{opacity:1}
+@keyframes bzspin{to{transform:rotate(360deg)}}
+.bzchip{position:fixed;z-index:27;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;
+  padding:9px 16px;border-radius:30px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;font-size:.85rem;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
+.bzchip i{width:16px;height:16px;border-width:2.5px}
+@media(prefers-reduced-motion:reduce){.bz i,.bzchip i{animation-duration:1.8s}}
+@media(orientation:landscape) and (max-height:500px){.bzchip{bottom:calc(66px + env(safe-area-inset-bottom))}}
+
+/* links: no default blue/underline anywhere (admin hub cards are <a> tags) */
+a{color:inherit;text-decoration:none}
+.hubt{color:var(--tx);text-decoration:none}
 </style>
 </head>
 <body>
@@ -596,21 +613,15 @@ body.kb .pwab{display:none}
     <linearGradient id="goldDeep" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#a87a35"/><stop offset=".5" stop-color="#cfa257"/><stop offset="1" stop-color="#a87a35"/>
     </linearGradient>
-    <symbol id="wordmark" viewBox="0 0 250 80">
-      <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-        <path id="wm-m" pathLength="1" d="M6 72V8l28 42L62 8v64"/>
-        <circle id="wm-o1" pathLength="1" cx="88" cy="50" r="22"/>
-        <circle id="wm-o2" pathLength="1" cx="116" cy="50" r="22"/>
-        <path id="wm-n" pathLength="1" d="M152 72V46a16 16 0 0 1 32 0V72"/>
-        <path id="wm-z" pathLength="1" d="M196 32h40l-40 40h46"/>
-      </g>
+    <symbol id="wordmark" viewBox="0 0 250 70.96">
+      <path fill-rule="evenodd" stroke="none" d="M133.20 68.86L131.23 68.95 128.07 68.88 126.32 68.71 124.58 68.45 123.27 68.11 120.54 67.25 118.25 66.28 116.50 65.29 115.30 64.51 113.67 63.31 113.34 63.19 113.07 63.28 112.51 63.72 110.72 64.90 108.10 66.32 106.35 67.05 104.61 67.69 102.53 68.24 101.44 68.45 98.71 68.82 96.75 68.92 93.15 68.86 91.29 68.66 88.35 68.07 86.17 67.41 85.18 67.25 73.94 67.24 71.43 67.15 69.25 66.78 67.50 66.37 66.30 66.00 64.23 65.17 62.59 64.23 61.18 63.32 59.83 62.30 59.11 61.65 57.90 60.42 57.19 59.57 56.30 58.37 55.93 57.83 55.26 56.63 54.63 55.24 54.00 53.35 53.69 52.15 53.39 50.41 53.25 48.22 53.24 18.76 53.22 18.54 53.10 18.41 52.88 18.54 51.78 20.29 45.46 29.57 44.44 31.20 39.65 38.29 37.78 41.24 36.19 43.53 30.83 51.61 30.36 52.26 30.07 52.39 29.86 52.25 29.17 51.28 27.23 48.33 24.38 44.19 17.07 33.06 14.69 29.67 10.89 23.89 8.58 20.56 7.38 18.67 7.27 18.58 7.05 18.62 6.96 18.76 6.94 19.09 6.94 66.89 6.83 67.14 6.61 67.22 2.58 67.21 2.25 67.12 2.16 66.99 2.13 66.78 2.11 4.03 2.03 2.11 2.14 2.00 2.25 2.00 2.44 2.17 3.04 3.16 5.32 6.43 5.98 7.52 10.52 14.40 11.39 15.81 11.66 16.14 12.33 17.23 13.62 19.09 17.49 24.98 18.64 26.62 19.09 27.38 22.11 31.88 24.46 35.57 29.86 43.60 30.07 43.87 30.29 43.98 30.53 43.86 30.98 43.10 31.41 42.55 33.79 38.99 34.18 38.29 34.66 37.69 35.64 36.11 37.22 33.82 37.67 33.06 47.32 18.32 47.81 17.67 48.16 17.02 50.51 13.41 54.74 7.06 57.47 2.67 57.79 2.22 57.90 2.14 58.08 2.17 58.16 2.28 58.20 2.50 58.12 4.90 58.09 46.92 58.16 49.21 58.47 50.95 58.73 52.04 58.99 52.84 59.63 54.34 60.29 55.54 61.19 56.96 63.03 58.96 64.78 60.39 65.98 61.12 67.50 61.88 68.71 62.37 70.34 62.81 72.20 63.07 73.51 63.17 78.42 63.17 78.64 63.08 78.66 62.96 78.50 62.74 77.33 61.67 75.91 60.16 74.71 58.71 73.83 57.43 72.73 55.54 72.02 54.12 70.92 51.17 70.56 49.93 70.18 48.12 69.98 46.48 69.82 43.97 69.85 42.22 70.01 40.37 70.28 38.62 70.52 37.53 70.97 35.89 71.31 34.91 71.68 33.93 72.43 32.29 73.44 30.44 75.21 27.82 77.33 25.46 78.64 24.22 80.49 22.74 82.24 21.56 83.98 20.62 85.62 19.89 88.46 18.91 90.64 18.37 91.95 18.15 94.35 17.86 95.99 17.80 98.06 17.83 100.90 18.16 102.97 18.59 105.59 19.34 107.88 20.23 109.85 21.22 111.37 22.11 113.12 23.41 113.34 23.50 113.67 23.38 115.30 22.09 117.48 20.66 120.54 19.18 122.83 18.36 124.58 17.88 126.32 17.51 128.07 17.29 129.82 17.15 132.11 17.11 134.73 17.26 136.80 17.55 138.76 17.96 141.27 18.71 143.02 19.42 144.77 20.26 146.95 21.56 148.69 22.86 150.20 24.22 151.64 25.74 152.63 26.95 153.91 28.80 155.12 30.98 155.72 32.29 156.57 34.48 157.25 36.88 157.55 38.51 157.81 40.59 157.93 42.44 157.84 44.62 157.69 46.37 157.32 48.60 156.58 51.17 155.97 52.81 155.27 54.34 154.33 56.08 153.71 57.06 152.78 58.37 151.75 59.64 150.59 60.88 148.84 62.52 147.38 63.67 145.64 64.86 144.00 65.76 141.38 66.95 139.53 67.60 137.78 68.10 135.49 68.57ZM245.16 67.23L211.55 67.22 210.13 67.01 208.93 66.61 207.95 66.17 206.64 65.33 205.88 64.65 204.78 63.46 203.97 62.19 203.66 61.54 203.30 60.45 203.10 59.68 202.93 58.70 202.82 57.61 202.77 55.54 202.78 39.71 202.70 36.22 202.47 34.48 202.13 33.17 201.80 32.18 201.22 30.87 200.20 29.15 198.76 27.38 197.69 26.35 196.38 25.29 195.04 24.44 193.00 23.39 191.91 22.98 190.05 22.45 188.42 22.13 187.22 21.98 185.69 21.94 183.94 22.02 183.18 22.12 181.76 22.38 180.01 22.83 178.08 23.56 176.96 24.11 175.67 24.87 174.67 25.58 173.47 26.58 172.63 27.38 171.94 28.17 171.34 28.91 170.74 29.78 169.84 31.31 169.40 32.18 168.86 33.82 168.55 35.24 168.41 36.22 168.32 37.53 168.31 66.99 168.14 67.21 167.90 67.26 163.64 67.26 163.45 67.21 163.28 66.99 163.25 66.67 163.30 37.31 163.38 36.22 163.72 33.93 164.17 32.18 164.63 30.88 165.01 30.00 165.60 28.80 166.12 27.93 167.54 25.96 168.77 24.61 170.19 23.32 171.79 22.14 172.92 21.41 174.78 20.42 175.87 19.92 177.39 19.33 178.81 18.88 181.10 18.37 182.20 18.20 183.94 18.04 185.36 17.99 187.11 18.02 190.05 18.28 192.78 18.88 194.75 19.53 197.15 20.64 199.11 21.76 200.42 22.72 201.51 23.62 202.60 24.69 203.80 25.99 204.87 27.49 205.79 29.13 206.42 30.46 207.08 32.40 207.56 34.48 207.75 36.33 207.80 39.82 207.80 55.75 207.88 57.50 207.97 58.05 208.17 58.70 208.58 59.57 209.26 60.53 209.80 61.14 210.13 61.48 210.46 61.60 210.68 61.46 211.99 59.68 212.21 59.29 213.62 57.21 214.97 55.32 215.37 54.84 216.79 52.70 220.54 47.35 221.22 46.48 222.88 43.97 227.92 36.88 231.08 32.22 234.46 27.38 236.39 24.76 236.62 24.33 237.78 22.69 237.85 22.47 237.74 22.34 237.52 22.31 209.91 22.32 209.59 22.21 209.38 22.03 207.50 19.53 206.94 18.87 206.89 18.65 207.08 18.51 207.29 18.49 245.71 18.52 246.25 18.58 246.37 18.65 246.41 18.76 246.21 19.20 235.39 34.69 232.79 38.29 229.36 43.31 222.90 52.42 222.53 53.03 219.78 56.96 218.78 58.26 217.51 60.12 215.59 62.75 215.37 63.18 215.37 63.28 215.48 63.38 215.70 63.42 247.13 63.42 247.67 63.38 247.89 63.44 248.00 63.61 247.91 63.83 247.60 64.16 246.21 66.23 245.60 67.00 245.38 67.17ZM132.38 64.70L134.73 64.40 136.47 63.96 138.33 63.34 140.77 62.19 141.71 61.65 143.46 60.45 145.55 58.70 146.84 57.41 148.26 55.67 149.46 53.84 150.56 51.72 151.31 49.86 151.70 48.66 151.98 47.46 152.30 45.60 152.47 43.42 152.44 41.46 152.20 39.28 151.79 37.42 151.23 35.68 150.24 33.38 149.15 31.42 148.20 30.00 146.73 28.17 144.98 26.51 143.57 25.39 141.75 24.22 140.29 23.43 138.33 22.62 136.47 22.05 134.73 21.68 133.09 21.47 131.89 21.41 129.71 21.46 128.07 21.62 125.78 22.12 124.03 22.71 122.61 23.33 120.76 24.28 119.23 25.27 117.48 26.69 117.06 27.16 117.07 27.38 117.19 27.60 118.03 28.69 118.89 30.00 119.96 31.86 120.88 33.82 121.32 35.02 122.12 37.86 122.31 38.84 122.66 41.46 122.70 43.10 122.67 44.62 122.37 47.57 121.88 49.86 121.13 52.26 120.87 52.99 120.25 54.34 118.84 56.96 117.64 58.70 117.27 59.14 117.15 59.46 117.25 59.68 117.48 59.90 119.34 61.31 121.85 62.75 124.14 63.73 125.67 64.17 127.96 64.61 130.58 64.76ZM97.81 64.70L99.92 64.43 101.14 64.16 103.30 63.50 104.61 62.97 106.90 61.76 109.30 60.17 109.74 59.82 109.81 59.68 109.73 59.36 108.74 57.94 107.43 55.65 106.62 53.90 105.91 52.04 105.41 50.41 104.90 48.12 104.57 45.39 104.51 43.21 104.54 41.46 104.79 39.28 105.33 36.88 105.93 34.91 106.82 32.62 107.55 31.10 108.70 29.13 109.63 27.82 109.84 27.38 109.69 27.05 109.08 26.52 107.25 25.20 105.04 23.97 102.75 23.02 100.29 22.36 98.71 22.16 96.97 22.03 94.90 22.08 92.71 22.40 90.75 22.89 89.08 23.45 88.05 23.89 86.38 24.73 84.83 25.64 83.66 26.50 82.60 27.38 81.17 28.80 80.12 30.00 78.84 31.75 77.98 33.16 77.33 34.41 76.76 35.68 76.13 37.46 75.67 39.28 75.31 41.46 75.20 43.21 75.25 45.50 75.37 46.48 75.91 49.20 76.76 51.72 77.32 52.92 78.62 55.21 79.87 56.96 81.03 58.26 82.59 59.79 84.64 61.33 85.73 61.99 87.37 62.87 89.50 63.72 90.92 64.16 93.15 64.59 94.35 64.72 95.88 64.77ZM113.78 55.32L114.78 53.68 115.60 52.04 116.28 50.37 116.61 49.32 117.05 47.52 117.34 45.50 117.44 42.99 117.35 41.46 117.00 39.06 116.76 37.97 116.20 36.11 115.30 34.06 114.87 33.22 113.83 31.53 113.67 31.38 113.56 31.38 113.29 31.64 111.99 33.93 111.24 35.57 110.82 36.77 110.48 37.97 110.11 39.71 109.90 41.46 109.85 43.31 109.91 45.17 110.06 46.62 110.24 47.57 110.96 50.30 111.26 51.17 111.96 52.81 113.24 55.21 113.45 55.41Z"/>
     </symbol>
   </defs>
 </svg>
 
 <!-- Splash -->
 <div id="splash" aria-hidden="true">
-  <svg viewBox="0 0 250 80">
+  <svg viewBox="0 0 250 70.96">
     <defs>
       <linearGradient id="shineG" gradientUnits="userSpaceOnUse" x1="-90" y1="110" x2="-40" y2="60">
         <stop offset="0" stop-color="#fff" stop-opacity="0"/>
@@ -620,10 +631,10 @@ body.kb .pwab{display:none}
           from="0 0" to="420 -420" begin="0.3s" dur="1.3s" fill="freeze"/>
       </linearGradient>
     </defs>
-    <g fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="url(#gold)">
       <use href="#wordmark"/>
     </g>
-    <g class="shine" fill="none" stroke="url(#shineG)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <g class="shine" fill="url(#shineG)">
       <use href="#wordmark"/>
     </g>
   </svg>
@@ -632,7 +643,7 @@ body.kb .pwab{display:none}
 <header id="bar">
   <button id="back" class="icon-btn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <a id="logo" href="#/" aria-label="Moonz">
-    <svg viewBox="0 0 250 80" fill="none" stroke="url(#gold)"><use href="#wordmark"/></svg>
+    <svg viewBox="0 0 250 70.96" fill="url(#gold)"><use href="#wordmark"/></svg>
   </a>
   <div id="tools">
     <button id="bell" class="icon-btn" type="button" hidden aria-label="Notifications" onclick="location.hash='#/notifications'"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i class="bdg" id="bellN" hidden></i></button>
@@ -656,9 +667,17 @@ body.kb .pwab{display:none}
 <aside id="drawer" hidden></aside>
 
 <div id="loader" hidden aria-live="polite" aria-busy="true">
-  <svg viewBox="0 0 250 80" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <g class="ghost"><use href="#wordmark"/></g>
-    <g class="trace"><use href="#wordmark"/></g>
+  <svg viewBox="0 0 250 70.96">
+    <defs>
+      <linearGradient id="loadG" gradientUnits="userSpaceOnUse" x1="-110" y1="0" x2="0" y2="0">
+        <stop offset="0" stop-color="#d9b06a" stop-opacity="0"/>
+        <stop offset=".6" stop-color="#d1a257" stop-opacity="1"/>
+        <stop offset="1" stop-color="#d9b06a" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="370 0" dur="1.9s" repeatCount="indefinite"/>
+      </linearGradient>
+    </defs>
+    <g class="ghost" fill="url(#gold)"><use href="#wordmark"/></g>
+    <g class="trace" fill="url(#loadG)"><use href="#wordmark"/></g>
   </svg>
 </div>
 <div id="modalHost"></div>
@@ -695,7 +714,7 @@ const I18N = {
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
     dHome:'الرئيسية', dFavs:'المفضلة', dHub:'لوحة الأدمن', dAccount:'حسابي', dPrivacy:'سياسة الخصوصية',
-    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'تم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
+    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', busyTxt:'جاري التحميل…', upImg:'جاري رفع الصورة…', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'تم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
     guest:'زائرة', roleAdmin:'أدمن', roleCustomer:'عميلة', roleGuest:'زائر',
     emptyCart:'السلة فاضية. أضيفي منتجات تعجبك', emptyFavs:'مفيش مفضلات لسه. دوسي على القلب في أي منتج',
     emptyOrders:'مفيش طلبات لسه', soonMsg:'الصفحة دي هتتجهز في مرحلة قادمة',
@@ -747,7 +766,7 @@ const I18N = {
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
     dHome:'Home', dFavs:'Favorites', dHub:'Admin Hub', dAccount:'My account', dPrivacy:'Privacy policy',
-    dInquiry:'Send an inquiry', dInstall:'Install the app', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'App installed 🎉', dLogin:'Log in', dLogout:'Log out',
+    dInquiry:'Send an inquiry', dInstall:'Install the app', busyTxt:'Loading…', upImg:'Uploading image…', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'App installed 🎉', dLogin:'Log in', dLogout:'Log out',
     guest:'Guest', roleAdmin:'Admin', roleCustomer:'Customer', roleGuest:'Visitor',
     emptyCart:'Your cart is empty. Add something you love', emptyFavs:'No favorites yet. Tap the heart on any product',
     emptyOrders:'No orders yet', soonMsg:'This page is coming in a later phase',
@@ -886,6 +905,48 @@ const Loader = (() => {
   };
 })();
 
+
+/* Busy: LOCAL loading indicator. Small things (saving, uploading an image, locating…) spin on the element itself,
+   or in a small floating chip when that element is gone. The full-screen Loader stays for page-level loads only. */
+const Busy = (() => {
+  let chip = null, n = 0, timer = null;
+  const chipOn = label => {
+    n++;
+    if(n === 1){
+      timer = setTimeout(() => {
+        chip = document.createElement('div'); chip.className = 'bzchip'; chip.setAttribute('role', 'status');
+        chip.innerHTML = `<i></i><span></span>`; chip.lastChild.textContent = label || t('busyTxt'); document.body.appendChild(chip);
+      }, 150);
+    }
+    return () => { n = Math.max(0, n - 1); if(n === 0){ clearTimeout(timer); if(chip){ chip.remove(); chip = null; } } };
+  };
+  const elOn = el => {
+    el._bz = (el._bz || 0) + 1;
+    if(el._bz === 1){
+      el.classList.add('busy');
+      if(el.matches('button,.btn')){ el._dis = el.disabled; el.disabled = true; }
+      const sp = document.createElement('span'); sp.className = 'bz'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = '<i></i>';
+      el.appendChild(sp);
+    }
+    return () => {
+      el._bz = Math.max(0, (el._bz || 1) - 1);
+      if(el._bz === 0){
+        el.classList.remove('busy'); if(el.matches('button,.btn')) el.disabled = !!el._dis;
+        const sp = el.querySelector(':scope > .bz'); if(sp) sp.remove();
+      }
+    };
+  };
+  const on = (el, o = {}) => (el && el.isConnected ? elOn(el) : chipOn(o.label));
+  return { on, async wrap(el, fn, o){ const off = on(el, o); try{ return await (typeof fn === 'function' ? fn() : fn); } finally{ off(); } } };
+})();
+/* the last tapped button decides where a non-silent api() call spins (no full-screen overlay for small actions) */
+let lastTap = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button,.btn,[data-busy]');
+  lastTap = b && !b.closest('#bar,#bnav,#drawer') ? { el: b, t: Date.now() } : null;
+}, true);
+const tapTarget = () => (lastTap && Date.now() - lastTap.t < 4000 ? lastTap : null);
+
 /* Popup: Popup.open({icon,title,html,actions:[{label,kind,onClick,keep}],dismissible}) -> {el,close}
    Every dialog in the app must go through this (bounce animation lives here). */
 const Popup = (() => {
@@ -1023,7 +1084,7 @@ const ImageTool = (() => {
             { label: t('cancel'), kind: 'ghost', onClick: () => { URL.revokeObjectURL(url); resolve(null); } },
             { label: t('cropApply'), keep: true, onClick: async api => {
                 try{
-                  const r = await Loader.wrap(() => compress((c, m) => paint(c, 1, m * outW / W), outW, Math.round(outW / aspect)));
+                  const r = await Busy.wrap(api.el.querySelector('.mact .btn:not(.ghost)'), () => compress((c, m) => paint(c, 1, m * outW / W), outW, Math.round(outW / aspect)));
                   r.dataUrl = await new Promise(rs => { const fr = new FileReader(); fr.onload = () => rs(fr.result); fr.readAsDataURL(r.blob); });
                   URL.revokeObjectURL(url); api.close(); resolve(r);
                 }catch(e){ toast(errMsg(e), 'err'); }
@@ -1075,13 +1136,13 @@ const ImageTool = (() => {
   }
 
   const b64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
-  async function upload(blob, kind){
+  async function upload(blob, kind, host){
     if(blob.size > CONFIG.IMG_MAX_BYTES + 20 * 1024) throw { code: 'image_too_big' };
-    return api('uploadImage', { kind, mime: 'image/jpeg', data: await b64(blob) });
+    return Busy.wrap(host, async () => api('uploadImage', { kind, mime: 'image/jpeg', data: await b64(blob) }, { silent: true }), { label: t('upImg') });
   }
   async function pickAndUpload(o = {}){
     const r = await pick(o); if(!r) return null;
-    try{ return await upload(r.blob, o.kind || 'product'); }
+    try{ return await upload(r.blob, o.kind || 'product', o.host); }
     catch(e){ toast(errMsg(e.code && e.code !== 'server_error' ? e : { code: 'upload_failed' }), 'err'); return null; }
   }
   return { pick, upload, pickAndUpload, compress };
@@ -1089,7 +1150,7 @@ const ImageTool = (() => {
 
 /* avatar: pick -> crop (round) -> upload -> server saves avatarUrl on the user -> session + drawer refresh */
 async function changeAvatar(){
-  const r = await ImageTool.pickAndUpload({ kind: 'avatar', title: t('avChange') });
+  const r = await ImageTool.pickAndUpload({ kind: 'avatar', title: t('avChange'), host: document.querySelector('#drawer [data-act=avatar]') });
   if(!r) return;
   const s = session(); if(s){ s.avatarUrl = r.url; store.set('session', s); }
   buildDrawer(); toast(t('avatarChanged'), 'ok');
@@ -1124,7 +1185,13 @@ async function api(action, data = {}, opts = {}){
     if(!res.ok) throw { code: res.error || 'server_error' };
     return res.data;
   };
-  try{ return await (opts.silent ? call() : Loader.wrap(call)); }
+  // loader policy: silent = none · opts.local (element | true=chip) or a recent button tap = local spinner · otherwise full-screen (page-level loads)
+  const tap = opts.local === undefined ? tapTarget() : null;
+  const run = opts.silent || opts.local === false ? call()
+    : opts.local ? Busy.wrap(opts.local === true ? null : opts.local, call)
+    : tap ? Busy.wrap(tap.el, call)
+    : Loader.wrap(call);
+  try{ return await run; }
   catch(e){
     if(e.code === 'unauthorized' || e.code === 'token_expired'){ clearSession(); renderChrome(); }
     throw e;
@@ -1697,10 +1764,10 @@ function openCheckout(){
     $('#ckLocState').innerHTML = `<div class="locok">${ico('check')}${t('ckLocOk')}</div>`;
   }
   $('#ckLoc').onclick = async () => {
-    Loader.show();                                       // spinner until the position is resolved
+    const off = Busy.on($('#ckLoc'));                    // spinner on the button until the position is resolved
     try{ const p = await getPosition(); loc.lat = p.lat; loc.lng = p.lng; await showMap(); }
     catch(e){ toast(t('ckLocErr'), 'err'); }
-    finally{ Loader.hide(); }
+    finally{ off(); }
   };
   if(loc.lat) showMap().catch(() => {});
 }
@@ -1809,7 +1876,7 @@ function editCat(id){
     () => { draw(); $('#cvEd').onclick = async e => {
       const rm = e.target.closest('[data-rm]'), ad = e.target.closest('[data-add]');
       if(rm){ covers.splice(Number(rm.dataset.rm), 1); draw(); }
-      else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'category', title: t('catCovers') }); if(r){ covers.push(r.url); draw(); } }
+      else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'category', title: t('catCovers'), host: ad }); if(r){ covers.push(r.url); draw(); } }
     }; });
 }
 
@@ -1892,7 +1959,7 @@ function editProduct(id){
       el.addEventListener('click', async e => {
         const rm = e.target.closest('#pmImgs [data-rm]'), ad = e.target.closest('#pmImgs [data-add]'), row = e.target.closest('.rw');
         if(rm){ imgs.splice(Number(rm.dataset.rm), 1); drawImgs(); }
-        else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'product', title: t('pImgs') }); if(r){ imgs.push(r.url); drawImgs(); } }
+        else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'product', title: t('pImgs'), host: ad }); if(r){ imgs.push(r.url); drawImgs(); } }
         else if(e.target.closest('[data-addc]')){ cols.push({ name: '', hex: '#f4a6b8' }); drawCols(); }
         else if(e.target.closest('[data-addt]')){ thr.push({ id: M.threads[0].id, g: '' }); drawThr(); drawCost(); }
         else if(e.target.closest('[data-rmc]') && row){ cols.splice(Number(row.dataset.i), 1); drawCols(); }
@@ -2025,7 +2092,7 @@ function editSlide(id){
     },
     id ? async () => { await api('deleteSlider', { id }); slData = slData.filter(x => x.id !== id); paintSlider(); reloadCat().catch(() => {}); } : null,
     `<div class="field"><label>${t('slImg')}</label><button type="button" class="slEd" id="slEd"></button></div>`,
-    () => { draw(); $('#slEd').onclick = async () => { const r = await ImageTool.pickAndUpload({ kind: 'slider', title: t('slImg') }); if(r){ img = r.url; draw(); } }; });
+    () => { draw(); $('#slEd').onclick = async () => { const r = await ImageTool.pickAndUpload({ kind: 'slider', title: t('slImg'), host: $('#slEd') }); if(r){ img = r.url; draw(); } }; });
 }
 
 /* ----- Ads ----- */
