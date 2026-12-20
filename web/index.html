@@ -2805,10 +2805,8 @@ const chatPage = () => `<div class="chat"><div class="chord" id="chOrd"></div><d
     <button class="chmic" id="chMic" type="button" aria-label="${t('vcMic')}">${ico('mic')}</button><button class="chsend" type="submit" aria-label="${t('msgSend')}">${ico('send')}</button></form></div>`;
 function chOrderCard(m, nw){
   let c = {}; try{ c = JSON.parse(m.body); }catch(e){ /* keep {} */ }
-  const rows = (c.items || []).map(l => `<div class="rw"><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('');
   const map = c.lat !== '' && c.lat != null && c.lng !== '' && c.lng != null ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(c.lat)},${esc(c.lng)}">${t('ordMap')}</a>` : '';
-  return `<div class="chcard${nw}"><h4>${t('msgDetails')}</h4>${rows}
-    ${c.zone && ZKEY[c.zone] ? `<div class="rw"><span>${t('ordZone')}</span><b>${esc(zoneName(c.zone))}</b></div>` : ''}<div class="rw"><span>${t('cShip')}</span><b>${fmtPrice(c.shipping)}</b></div><div class="rw"><span>${t('cTotal')}</span><b>${fmtPrice(c.total)}</b></div><hr>
+  return `<div class="chcard${nw}">
     <div class="rw"><span>${t('msgCust')}</span><b>${esc(c.name || '')}</b></div><div class="rw"><span>${t('msgPhone')}</span><b><bdi dir="ltr">${esc(c.phone || '')}</bdi></b></div>
     ${c.address ? `<div class="rw"><span>${t('ordAddr')}</span><b style="white-space:normal;text-align:end">${esc(c.address)}</b></div>` : ''}${map}</div>`;
 }
@@ -2865,12 +2863,16 @@ function chDetHtml(o){
   const st = adm ? `<div class="rw" style="--i:${i++}"><span>${t('ordStatus')}</span></div><div class="ostat" id="chSt">${ORD_ST.map(s => `<button type="button" data-s="${s}" class="${s === o.status ? 'on' : ''}"><i class="stdot ${s}"></i>${ordSt(s)}</button>`).join('')}</div>` : '';
   return (!adm ? ordTrack(o.status) : '') + items + (o.zone && ZKEY[o.zone] ? R(t('ordZone'), esc(zoneName(o.zone))) : '') + R(t('cShip'), fmtPrice(o.shipping)) + R(t('cTotal'), fmtPrice(o.total)) + (adm ? '<hr>' + R(t('msgPhone'), `<bdi dir="ltr">${esc(o.userId)}</bdi>`) : '') + (adm && o.address ? R(t('ordAddr'), `<span style="white-space:normal;text-align:end">${esc(o.address)}</span>`) : '') + map + st;
 }
+function chProdTitle(o){
+  const it = (o && o.items) || []; if(!it.length) return '';
+  return esc(pickL(it[0], 'name')) + (it.length > 1 ? ' +' + (it.length - 1) : '');
+}
 function paintChatHead(force){
   const el = $('#chOrd'); if(!el || !chOrder) return;
-  const key = [chOrder.id, chOrder.status, chOrder.total, lang].join('|');
+  const key = [chOrder.id, chOrder.status, chOrder.total, lang, chProdTitle(chOrder)].join('|');
   if(!force && key === chHeadKey) return; chHeadKey = key;
   el.classList.toggle('open', chOpen);
-  el.innerHTML = `<button type="button" class="chtop" id="chTop" aria-expanded="${chOpen}" aria-label="${t('chToggle')}"><span class="eic">${ico('orders')}</span><div class="ain"><b>${role() === 'admin' ? esc(chOrder.name) + ' · ' : ''}<bdi dir="ltr">#${esc(chOrder.id)}</bdi></b><small><i class="stdot ${esc(chOrder.status)}"></i>${ordSt(chOrder.status)} · ${fmtPrice(chOrder.total)}</small></div><span class="chcv">${ico('chev')}</span></button>
+  el.innerHTML = `<button type="button" class="chtop" id="chTop" aria-expanded="${chOpen}" aria-label="${t('chToggle')}"><span class="eic">${ico('orders')}</span><div class="ain"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${chProdTitle(chOrder) ? chProdTitle(chOrder) + ' · ' : ''}<bdi dir="ltr">#${esc(chOrder.id)}</bdi></b><small><i class="stdot ${esc(chOrder.status)}"></i>${ordSt(chOrder.status)} · ${fmtPrice(chOrder.total)}</small></div><span class="chcv">${ico('chev')}</span></button>
     <div class="chdet"><div><div class="chdin">${chDetHtml(chOrder)}</div></div></div>`;
 }
 // adds server messages; a pending local copy of my own message is dropped when the real one arrives. Returns how many the OTHER side wrote.
