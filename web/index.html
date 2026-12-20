@@ -222,6 +222,16 @@ body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 .modal .mic svg.i{width:28px;height:28px}
 .modal h3{font-size:1.2rem;margin-bottom:4px}.modal .mbody{color:var(--mut)}
 .modal .mact{display:flex;gap:10px}.modal .mact .btn{margin-top:14px;flex:1}
+.modal{position:relative}
+.modal .mx{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;padding:0;
+  background:var(--bg);color:var(--mut);border:1px solid var(--bd);transition:transform .15s,background .15s}
+.modal .mx:hover{background:var(--bd);color:var(--tx)}.modal .mx:active{transform:scale(.9)}
+.modal .mx svg.i{width:18px;height:18px}
+.modal .mact.tidy{flex-wrap:wrap;gap:8px;margin-top:16px}
+.modal .mact.tidy .btn{margin:0;flex:1 1 calc(50% - 4px);min-width:0;padding:10px 12px;font-size:.86rem;border-radius:14px;line-height:1.35;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.modal .mact.tidy .btn.danger{flex-basis:100%;background:color-mix(in srgb,#e5484d 12%,transparent);color:#e5484d;border:1px solid color-mix(in srgb,#e5484d 35%,transparent)}
+.modal .mact.tidy .btn.danger:hover{background:#e5484d;color:#fff;filter:none}
 
 /* Toasts */
 #toasts{position:fixed;z-index:95;inset-inline:0;top:calc(var(--h) + env(safe-area-inset-top) + 10px);
@@ -498,6 +508,20 @@ button.avatar{padding:0;cursor:pointer}
 .ntc.new{border-color:var(--g);background:color-mix(in srgb,var(--g) 8%,var(--card))}
 .ntc b{display:block}.ntc p{opacity:.85;margin:4px 0;line-height:1.6;white-space:pre-line}.ntc small{color:var(--mut)}
 .pfbox{text-align:start}.pfbox .btn.ghost,.pfbox .btn.danger{margin-top:12px}
+.pfhero{display:grid;justify-items:center;gap:6px;padding:26px 16px 22px;margin-bottom:14px;border-radius:26px;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--g) 22%,var(--card)),var(--card) 70%);border:1px solid var(--bd);box-shadow:var(--sh)}
+.pfhero::before,.pfhero::after{content:"";position:absolute;border-radius:50%;background:color-mix(in srgb,var(--g) 14%,transparent);pointer-events:none}
+.pfhero::before{width:150px;height:150px;top:-60px;inset-inline-start:-40px}.pfhero::after{width:100px;height:100px;bottom:-40px;inset-inline-end:-20px}
+.pfav2{width:132px;height:132px;font-size:3rem;border:4px solid var(--card);box-shadow:0 0 0 3px var(--g),0 12px 28px -8px #0006;z-index:1;transition:transform .2s}
+.pfav2:active{transform:scale(.95)}
+.pfav2 .avb{width:38px;height:38px;inset-inline-end:2px;bottom:2px;background:var(--acc);color:#fff;border:3px solid var(--card)}
+.pfav2 .avb svg.i{width:18px;height:18px}
+.pfn{font-size:1.45rem;margin-top:10px;z-index:1}
+.pfph{z-index:1;padding:5px 16px;border-radius:999px;background:color-mix(in srgb,var(--g) 16%,var(--card));color:var(--g);font-weight:700;letter-spacing:.04em;font-size:.95rem;border:1px solid color-mix(in srgb,var(--g) 30%,transparent)}
+.pfbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pfbtns .btn,.pfbox .pfbtns .btn.ghost,.pfbox .pfbtns .btn.danger{margin:0;padding:10px 14px;font-size:.88rem;border-radius:999px;width:auto;flex:1 1 calc(50% - 4px)}
+.pfbtns #pfSave{flex-basis:100%}
+.pfbtns .btn.danger{flex-basis:100%;background:color-mix(in srgb,#e5484d 12%,transparent);color:#e5484d;border:1px solid color-mix(in srgb,#e5484d 35%,transparent)}
 @media(prefers-reduced-motion:reduce){.acb i{animation:none}}
 .slEd{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px dashed var(--bd);display:grid;place-items:center;color:var(--g);background:var(--bg);margin-top:6px}
 .slEd img{width:100%;height:100%;object-fit:cover}
@@ -802,7 +826,7 @@ const I18N = {
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
     dHome:'الرئيسية', dFavs:'المفضلة', dHub:'لوحة الأدمن', dAccount:'حسابي', dPrivacy:'سياسة الخصوصية',
-    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', busyTxt:'جاري التحميل…', updTxt:'بنحمّل الجديد…', upImg:'جاري رفع الصورة…', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'تم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
+    dInquiry:'إرسال استفسار', dInstall:'ثبّتي التطبيق', busyTxt:'جاري التحميل…', updTxt:'بنحمّل الجديد…', upImg:'جاري رفع الصورة…', inTitle:'ثبّتي Moonz على جهازك', inBody:'هيتفتح زي أي تطبيق وبشكل أسرع.', inYes:'تثبيت', inLater:'مش دلوقتي', inIosT:'التثبيت على iPhone', inIos1:'دوسي على زرار المشاركة (Share) في Safari', inIos2:'اختاري «Add to Home Screen» (إضافة إلى الشاشة الرئيسية)', inIos3:'دوسي «Add» وهتلاقي Moonz على الشاشة', inNo:'التثبيت مش متاح في المتصفح ده. جرّبي Chrome أو Safari.', inOk:'سيتم تثبيت التطبيق 🎉', dLogin:'تسجيل الدخول', dLogout:'تسجيل الخروج',
     guest:'زائرة', roleAdmin:'أدمن', roleCustomer:'عميلة', roleGuest:'زائر',
     emptyCart:'السلة فاضية. أضيفي منتجات تعجبك', emptyFavs:'مفيش مفضلات لسه. دوسي على القلب في أي منتج',
     emptyOrders:'مفيش طلبات لسه', soonMsg:'الصفحة دي هتتجهز في مرحلة قادمة',
@@ -854,7 +878,7 @@ const I18N = {
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
     dHome:'Home', dFavs:'Favorites', dHub:'Admin Hub', dAccount:'My account', dPrivacy:'Privacy policy',
-    dInquiry:'Send an inquiry', dInstall:'Install the app', busyTxt:'Loading…', updTxt:'Loading new stuff…', upImg:'Uploading image…', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'App installed 🎉', dLogin:'Log in', dLogout:'Log out',
+    dInquiry:'Send an inquiry', dInstall:'Install the app', busyTxt:'Loading…', updTxt:'Loading new stuff…', upImg:'Uploading image…', inTitle:'Install Moonz on your device', inBody:'It opens like a regular app, only faster.', inYes:'Install', inLater:'Not now', inIosT:'Install on iPhone', inIos1:'Tap the Share button in Safari', inIos2:'Choose “Add to Home Screen”', inIos3:'Tap “Add” and Moonz appears on your home screen', inNo:'Installing isn\'t available in this browser. Try Chrome or Safari.', inOk:'The app is being installed 🎉', dLogin:'Log in', dLogout:'Log out',
     guest:'Guest', roleAdmin:'Admin', roleCustomer:'Customer', roleGuest:'Visitor',
     emptyCart:'Your cart is empty. Add something you love', emptyFavs:'No favorites yet. Tap the heart on any product',
     emptyOrders:'No orders yet', soonMsg:'This page is coming in a later phase',
@@ -1043,6 +1067,7 @@ const Popup = (() => {
   function open(o){
     const back = document.createElement('div'); back.className = 'mback';
     back.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      ${o.closeX ? `<button type="button" class="mx" aria-label="${t('close')}">${ico('x')}</button>` : ''}
       ${o.icon ? `<div class="mic${o.danger ? ' danger' : ''}">${ico(o.icon)}</div>` : ''}
       ${o.title ? `<h3>${o.title}</h3>` : ''}<div class="mbody">${o.html || ''}</div>
       <div class="mact"></div></div>`;
@@ -1054,6 +1079,8 @@ const Popup = (() => {
       back.querySelector('.mact').appendChild(b);
     });
     if(!(o.actions || []).length) back.querySelector('.mact').remove();
+    else if(o.tidy) back.querySelector('.mact').classList.add('tidy');
+    const mx = back.querySelector('.mx'); if(mx) mx.onclick = () => close();
     if(o.dismissible !== false) back.addEventListener('mousedown', e => { if(e.target === back) close(); });
     function close(){
       const i = stack.indexOf(api); if(i < 0) return; stack.splice(i, 1);
@@ -1239,10 +1266,11 @@ const ImageTool = (() => {
 
 /* avatar: pick -> crop (round) -> upload -> server saves avatarUrl on the user -> session + drawer refresh */
 async function changeAvatar(){
-  const r = await ImageTool.pickAndUpload({ kind: 'avatar', title: t('avChange'), host: document.querySelector('#drawer [data-act=avatar]') });
+  const r = await ImageTool.pickAndUpload({ kind: 'avatar', title: t('avChange'), host: document.querySelector('#pfAv') || document.querySelector('#drawer [data-act=avatar]') });
   if(!r) return;
   const s = session(); if(s){ s.avatarUrl = r.url; store.set('session', s); }
   buildDrawer(); toast(t('avatarChanged'), 'ok');
+  const pa = document.querySelector('#pfAv'); if(pa){ const im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = r.url; pa.replaceChildren(im, ...Array.from(pa.querySelectorAll('.avb'))); }
 }
 
 /* =====================================================
@@ -2162,14 +2190,14 @@ function paintCust(){
     : `<p class="lochint" style="text-align:center">${t(q || digits ? 'noRes' : 'noItems')}</p>`;
 }
 function custPopup(u){
-  const acts = [{ label: t('close'), kind: 'ghost' },
+  const acts = [
     { label: t('custEdit'), onClick: () => { editUser(u); } },
     { label: t('custReset'), onClick: () => { resetCodeFlow(u); } }];
   if(u.role !== 'admin') acts.push({ label: t('del'), kind: 'danger', keep: true, onClick: async pop => {
     if(!await Popup.confirm({ title: t('del'), msg: t('delUserAsk'), danger: true, okLabel: t('del') })) return false;
     try{ await api('adminDeleteUser', { id: u.id }); usrData.users = usrData.users.filter(x => x.id !== u.id); paintCust(); pop.close(); toast(t('deleted'), 'ok'); }
     catch(e){ toast(errMsg(e), 'err'); return false; } } });
-  Popup.open({ icon: 'user', title: esc(u.name), actions: acts, html: `<div class="cinfo">
+  Popup.open({ icon: 'user', title: esc(u.name), actions: acts, closeX: true, tidy: true, html: `<div class="cinfo">
     <div><span>${t('custPh')}</span><b><bdi dir="ltr">${esc(u.id)}</bdi></b></div>
     <div><span>${t('custAddr')}</span><b>${esc(u.address || '—')}</b></div>
     <div><span>${t('custJoined')}</span><b>${fmtDate(u.createdAt)}</b></div></div>` });
@@ -2426,12 +2454,16 @@ async function initNotifs(){
 }
 
 /* ----- My account ----- */
-const acctPage = () => `<section class="card auth pfbox"><h2>${t('pfTitle')}</h2>
+const acctPage = () => { const s = session() || {}; return `<section class="pfhero">
+  <button type="button" class="avatar pfav2" id="pfAv" aria-label="${t('avChange')}">${s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(String(s.name || '').trim().charAt(0).toUpperCase())}</span>`}<i class="avb">${ico('camera')}</i></button>
+  <h2 class="pfn" id="pfNm">${esc(s.name || '')}</h2>
+  <span class="pfph"><bdi dir="ltr">${esc(s.id || '')}</bdi></span></section>
+  <section class="card auth pfbox"><h2>${t('pfTitle')}</h2>
   ${Fields.text('pfName', t('pfName'), '', 'maxlength="40"')}${Fields.text('pfAddr', t('pfAddr'), '', 'maxlength="300"')}
-  <button class="btn" id="pfSave" type="button">${t('pfSave')}</button>
+  <div class="pfbtns"><button class="btn" id="pfSave" type="button">${t('pfSave')}</button>
   <button class="btn ghost" id="pfPw" type="button">${t('pfPw')}</button>
-  ${role() === 'admin' ? '' : `<button class="btn danger" id="pfDel" type="button">${t('pfDel')}</button>`}</section>
-  <p class="plbl">${t('pfOrders')}</p><div id="pfOrd"></div>`;
+  ${role() === 'admin' ? '' : `<button class="btn danger" id="pfDel" type="button">${t('pfDel')}</button>`}</div></section>
+  <p class="plbl">${t('pfOrders')}</p><div id="pfOrd"></div>`; };
 function changePwPopup(){
   Popup.open({ icon: 'key', title: t('pfPw'), html: Fields.pw('cpOld', t('oldPw')) + Fields.pw('cpNew', t('newPw'), 'new-password'),
     actions: [{ label: t('cancel'), kind: 'ghost', onClick: () => {} }, { label: t('confirm'), keep: true, onClick: async pop => {
@@ -2450,10 +2482,11 @@ function initAcct(){
     if(name.length < 2){ Fields.err('pfName', t('errReq')); return; }
     try{
       const d = await api('updateProfile', { name, address: $('#pfAddr').value.trim() });
-      const ss = session(); ss.name = d.user.name; store.set('session', ss); buildDrawer(); toast(t('saved'), 'ok');
+      const ss = session(); ss.name = d.user.name; store.set('session', ss); buildDrawer(); const nm = $('#pfNm'); if(nm) nm.textContent = ss.name; toast(t('saved'), 'ok');
     }catch(e){ toast(errMsg(e), 'err'); }
   };
   $('#pfPw').onclick = changePwPopup;
+  $('#pfAv').onclick = changeAvatar;
   const del = $('#pfDel');
   if(del) del.onclick = () => Popup.open({ icon: 'trash', title: t('pfDel'), html: `<p style="color:var(--mut);font-size:.9rem">${t('pfDelAsk')}</p>` + Fields.pw('dlPw', t('pwLabel')),
     actions: [{ label: t('cancel'), kind: 'ghost', onClick: () => {} }, { label: t('pfDel'), kind: 'danger', keep: true, onClick: async pop => {
@@ -2640,7 +2673,7 @@ const PWA = (() => {
   function init(){
     manifest(); register();
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; setTimeout(showBanner, 4000); });
-    addEventListener('appinstalled', () => { deferred = null; hideBanner(); toast(t('inOk'), 'ok'); });
+    addEventListener('appinstalled', () => { deferred = null; hideBanner(); });
     if(isIOS()) setTimeout(showBanner, 6000);
   }
   return { init, install, canShow };
