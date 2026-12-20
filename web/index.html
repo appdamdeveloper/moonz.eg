@@ -519,6 +519,33 @@ button.avatar{padding:0;cursor:pointer}
 .rw input.g{flex:none;width:76px}
 .rw input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);flex:none}
 .rw .cdel{width:34px;height:34px}
+.rw .cball{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);box-shadow:inset 0 0 0 3px #fff6;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.rw .cball:active{transform:scale(.88)}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 6px;margin-top:6px}
+.pal button{display:grid;justify-items:center;gap:5px;padding:0;font:inherit;color:var(--tx);-webkit-tap-highlight-color:transparent}
+.pal button i{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);box-shadow:inset 0 0 0 3px #fff6;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.pal button:active i{transform:scale(.86)}
+.pal button small{font-size:.62rem;color:var(--mut);line-height:1.2;text-align:center}
+.pal .cust i{background:conic-gradient(#f4a6b8,#f6d55c,#7bd389,#6ec6f0,#a98be8,#f4a6b8);position:relative}
+.pal .cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.xsel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-weight:600;text-align:start}
+.xsel span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+.xsel svg.i{width:18px;height:18px;flex:none;color:var(--g);transition:transform .3s}
+.xsel.open svg.i{transform:rotate(180deg)}
+.xsel.open{border-color:var(--g)}
+.xlist{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.xlist.open{grid-template-rows:1fr}
+.xlist>div{overflow:hidden;min-height:0}
+.xlist.open>div{margin-top:6px;padding:4px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.xo{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border-radius:9px;font:inherit;color:var(--tx);text-align:start}
+.xo:active{background:color-mix(in srgb,var(--g) 10%,transparent)}
+.xo small{margin-inline-start:auto;color:var(--mut);white-space:nowrap}
+.xo .xck{flex:none;width:20px;height:20px;border-radius:7px;border:1.5px solid var(--bd);display:grid;place-items:center;color:#fff;transition:.2s}
+.xo .xck svg.i{width:13px;height:13px;opacity:0;transition:.2s}
+.xo.on .xck{background:var(--acc);border-color:transparent}.xo.on .xck svg.i{opacity:1}
+.xo.cur{color:var(--g);font-weight:700}
+.rw .xsel{flex:1;width:auto;min-width:0}
+.trow{margin-top:8px}.trow .rw{margin-top:0}
 .mini{width:100%;padding:9px;border-radius:12px;border:1px dashed var(--bd);color:var(--g);font-weight:700;font-size:.85rem;margin-top:8px}
 .accdd{border:1px solid var(--bd);border-radius:12px;background:var(--bg);margin-top:4px}
 .accdd summary{padding:11px 12px;cursor:pointer;font-weight:600;color:var(--tx)}
@@ -620,9 +647,13 @@ body.kb .pwab{display:none}
 .btn.busy .bz .balls i{background:#fff;box-shadow:none}
 .btn.busy,.btn.busy:disabled{opacity:1}
 @keyframes bzspin{to{transform:rotate(360deg)}}
+/* thin pink ring (follows the theme's pink) — image uploads and the floating chip */
+.ring{display:block;width:38px;height:38px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--g) 20%,transparent);border-top-color:var(--g);animation:bzspin .8s linear infinite;box-sizing:border-box}
+.ring.sm{width:18px;height:18px;border-width:2px}
+@media(prefers-reduced-motion:reduce){.ring{animation-duration:1.8s}}
 .bzchip{position:fixed;z-index:27;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;
   padding:9px 16px;border-radius:30px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;font-size:.85rem;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
-.bzchip .balls{--s:7px;--h:-10px;height:22px}
+.bzchip .ring{margin-inline-end:2px}
 @media(orientation:landscape) and (max-height:500px){.bzchip{bottom:calc(66px + env(safe-area-inset-bottom))}}
 
 /* Phase 17+: admin orders · cart badge · grid hearts */
@@ -802,7 +833,7 @@ const I18N = {
     hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟',
     thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
-    pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
+    pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', pickColor:'اختاري اللون', customColor:'لون مخصص', pickThread:'اختاري الخيط', noneSel:'لسه مفيش اختيار', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
     hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slCat:'القسم', slProd:'المنتج', slPickProd:'اختاري منتج', slPickImg:'اختاري الصورة', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
     annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
     hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
@@ -854,7 +885,7 @@ const I18N = {
     hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?',
     thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
-    pThreads:'Threads used', addThread:'Add thread', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
+    pThreads:'Threads used', addThread:'Add thread', pickColor:'Pick a colour', customColor:'Custom', pickThread:'Pick a thread', noneSel:'Nothing selected yet', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
     hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slCat:'Category', slProd:'Product', slPickProd:'Pick a product', slPickImg:'Pick the photo', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
     annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
     hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
@@ -969,7 +1000,7 @@ const Busy = (() => {
     if(n === 1){
       timer = setTimeout(() => {
         chip = document.createElement('div'); chip.className = 'bzchip'; chip.setAttribute('role', 'status');
-        chip.innerHTML = `<b class="balls sm"><i></i><i></i><i></i></b><span></span>`; chip.lastChild.textContent = label || t('busyTxt'); document.body.appendChild(chip);
+        chip.innerHTML = `<b class="ring sm"></b><span></span>`; chip.lastChild.textContent = label || t('busyTxt'); document.body.appendChild(chip);
       }, 150);
     }
     return () => { n = Math.max(0, n - 1); if(n === 0){ clearTimeout(timer); if(chip){ chip.remove(); chip = null; } } };
@@ -979,7 +1010,7 @@ const Busy = (() => {
     if(el._bz === 1){
       el.classList.add('busy');
       if(el.matches('button,.btn')){ el._dis = el.disabled; el.disabled = true; }
-      const sp = document.createElement('span'); sp.className = 'bz'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = '<b class="balls"><i></i><i></i><i></i></b>';
+      const sp = document.createElement('span'); sp.className = 'bz'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = el.matches('.btn') ? '<b class="balls"><i></i><i></i><i></i></b>' : '<b class="ring"></b>';
       el.appendChild(sp);
     }
     return () => {
@@ -2009,6 +2040,22 @@ function paintProdAdm(){
     `<button type="button" class="ptile add" data-id="" aria-label="${t('addNew')}">${ico('plus')}</button>`;
   $('#prAdm').onclick = e => { const b = e.target.closest('.ptile'); if(b) editProduct(b.dataset.id); };
 }
+const PALETTE = [['أبيض','White','#ffffff'],['كريمي','Cream','#f5ecd9'],['بيج','Beige','#e3cfb0'],['جملي','Camel','#b98a58'],['بني','Brown','#7a5237'],
+  ['رمادي فاتح','Light grey','#cfcfd4'],['رمادي','Grey','#8e8e96'],['أسود','Black','#222222'],['وردي فاتح','Baby pink','#f8c8d8'],['وردي','Pink','#f4a6b8'],
+  ['فوشيا','Fuchsia','#d6407f'],['أحمر','Red','#d93a3a'],['بوردو','Burgundy','#7d1f3a'],['مرجاني','Coral','#f4806f'],['خوخي','Peach','#fbc3a0'],
+  ['برتقالي','Orange','#f59a3b'],['أصفر','Yellow','#f6d55c'],['خردلي','Mustard','#d4a017'],['ذهبي','Gold','#c9a063'],['موف','Mauve','#b58aa5'],
+  ['نعناعي','Mint','#b8e2c8'],['أخضر','Green','#5fb87a'],['زيتي','Olive','#7d8a3c'],['أخضر غامق','Forest','#2f6b4a'],['تركواز','Teal','#3fb5ad'],
+  ['سماوي','Sky','#a9d6f0'],['أزرق','Blue','#4a8fd6'],['كحلي','Navy','#243b6b'],['لافندر','Lavender','#cdb8ee'],['بنفسجي','Purple','#8f5fc4']];
+/* colour palette popup: tap a ball -> cb({name, hex}); the last tile opens the device colour picker for anything custom */
+function pickColor(cb){
+  const pop = Popup.open({ icon: 'sparkle', title: t('pickColor'),
+    html: `<div class="pal">${PALETTE.map((c, i) => `<button type="button" data-p="${i}"><i style="background:${c[2]}"></i><small>${c[lang === 'ar' ? 0 : 1]}</small></button>`).join('')}
+      <button type="button" class="cust"><i><input type="color" value="#f4a6b8" aria-label="${t('customColor')}"></i><small>${t('customColor')}</small></button></div>`,
+    actions: [{ label: t('close'), kind: 'ghost' }] });
+  pop.el.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b) return; const c = PALETTE[Number(b.dataset.p)]; cb({ name: c[lang === 'ar' ? 0 : 1], hex: c[2] }); pop.close(); });
+  pop.el.querySelector('.cust input').addEventListener('change', e => { cb({ name: '', hex: e.target.value }); pop.close(); });
+}
+const CHEV = '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>', CHK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function editProduct(id){
   const cur = admProds.find(p => p.id === id) || { active: true };
   let imgs = (cur.images || []).slice(0, 4);
@@ -2021,8 +2068,8 @@ function editProduct(id){
   const extra = `<div class="field"><label>${t('pImgs')}</label><div class="cvEd" id="pmImgs"></div></div>
     <div class="field"><label>${t('pColors')}</label><div id="pmCols"></div><button type="button" class="mini" data-addc>${t('addColor')}</button></div>
     <div class="field"><label>${t('pThreads')}</label><div id="pmThr"></div>${M.threads.length ? `<button type="button" class="mini" data-addt>${t('addThread')}</button>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
-    <div class="field"><label>${t('pAcc')}</label>${M.accessories.length ? `<details class="accdd"><summary id="pmAccS"></summary>${M.accessories.map(a =>
-      `<label><input type="checkbox" data-acc="${esc(a.id)}"${acc.has(a.id) ? ' checked' : ''}> ${esc(a.name)} · ${fmtPrice(a.price)}</label>`).join('')}</details>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
+    <div class="field"><label>${t('pAcc')}</label>${M.accessories.length ? `<button type="button" class="xsel" id="pmAccS" data-xacc><span></span>${CHEV}</button><div class="xlist" id="pmAccL"><div>${M.accessories.map(a =>
+      `<button type="button" class="xo${acc.has(a.id) ? ' on' : ''}" data-acc="${esc(a.id)}"><i class="xck">${CHK}</i>${esc(a.name)}<small>${fmtPrice(a.price)}</small></button>`).join('')}</div></div>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
     <label class="chk"><input type="checkbox" id="pmBest"${cur.bestSeller ? ' checked' : ''}> ${t('pBest')}</label>
     <label class="chk"><input type="checkbox" id="pmAct"${cur.active ? ' checked' : ''}> ${t('pActive')}</label>
     <div class="cbox" id="pmCost"></div>`;
@@ -2035,11 +2082,14 @@ function editProduct(id){
   const drawCost = () => {
     const price = Number(String($('#fm_price').value).replace(',', '.')) || 0, c = cost(), pr = Math.round((price - c) * 100) / 100;
     $('#pmCost').innerHTML = `<div class="sum"><div><span>${t('pCost')}</span><b>${fmtPrice(c)}</b></div><div><span>${t('pProfit')}</span><b class="${pr >= 0 ? 'pos' : 'neg'}">${fmtPrice(pr)}</b></div></div>`;
-    const s = $('#pmAccS'); if(s) s.textContent = t('pAccSel') + ': ' + acc.size;
+    const s = $('#pmAccS'); if(s) s.firstElementChild.textContent = acc.size ? M.accessories.filter(a => acc.has(a.id)).map(a => a.name).join('، ') : t('noneSel');
   };
   const drawImgs = () => { $('#pmImgs').innerHTML = imgs.map((u, i) => `<button type="button" data-rm="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><b>${ico('x')}</b></button>`).join('') + (imgs.length < 4 ? `<button type="button" data-add>${ico('plus')}</button>` : ''); };
-  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => `<div class="rw" data-i="${i}"><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')}" maxlength="30"><input type="color" value="${esc(c.hex)}"><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
-  const drawThr = () => { if(!$('#pmThr')) return; $('#pmThr').innerHTML = thr.map((x, i) => `<div class="rw" data-i="${i}"><select>${M.threads.map(m => `<option value="${esc(m.id)}"${m.id === x.id ? ' selected' : ''}>${esc(m.type)}${m.color ? ' · ' + esc(m.color) : ''}</option>`).join('')}</select><input type="text" class="g" inputmode="decimal" value="${esc(x.g)}" placeholder="${t('gramsL')}"><button type="button" class="cdel" data-rmt>${ico('x')}</button></div>`).join(''); };
+  const drawCols = () => { $('#pmCols').innerHTML = cols.map((c, i) => `<div class="rw" data-i="${i}"><button type="button" class="cball" data-pc style="background:${esc(c.hex)}" aria-label="${t('pickColor')}"></button><input type="text" value="${esc(c.name)}" placeholder="${t('colorName')}" maxlength="30"><button type="button" class="cdel" data-rmc>${ico('x')}</button></div>`).join(''); };
+  const thrLbl = m => m ? esc(m.type) + (m.color ? ' · ' + esc(m.color) : '') : t('pickThread');
+  const drawThr = () => { if(!$('#pmThr')) return; $('#pmThr').innerHTML = thr.map((x, i) => { const cm = M.threads.find(y => y.id === x.id);
+    return `<div class="trow" data-i="${i}"><div class="rw" data-i="${i}"><button type="button" class="xsel" data-xthr><span>${thrLbl(cm)}</span>${CHEV}</button><input type="text" class="g" inputmode="decimal" value="${esc(x.g)}" placeholder="${t('gramsL')}"><button type="button" class="cdel" data-rmt>${ico('x')}</button></div>
+      <div class="xlist"><div>${M.threads.map(m => `<button type="button" class="xo${m.id === x.id ? ' cur' : ''}" data-xo="${esc(m.id)}">${thrLbl(m)}<small>${fmtPrice(m.spoolPrice)}</small></button>`).join('')}</div></div></div>`; }).join(''); };
   formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price },
     async o => {
       const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price),
@@ -2058,14 +2108,19 @@ function editProduct(id){
       });
       el.addEventListener('change', e => {
         const row = e.target.closest('.rw');
-        if(row && row.closest('#pmThr') && e.target.tagName === 'SELECT'){ thr[Number(row.dataset.i)].id = e.target.value; drawCost(); }
-        if(e.target.dataset && e.target.dataset.acc){ e.target.checked ? acc.add(e.target.dataset.acc) : acc.delete(e.target.dataset.acc); drawCost(); }
       });
       el.addEventListener('click', async e => {
+        const xt = e.target.closest('[data-xthr]'), xo = e.target.closest('[data-xo]'), xa = e.target.closest('[data-xacc]'), ao = e.target.closest('[data-acc]');
+        if(xt){ xt.classList.toggle('open'); xt.closest('.trow').querySelector('.xlist').classList.toggle('open'); return; }
+        if(xa){ xa.classList.toggle('open'); $('#pmAccL').classList.toggle('open'); return; }
+        if(xo){ const tr = xo.closest('.trow'), k = Number(tr.dataset.i); thr[k].id = xo.dataset.xo; tr.querySelector('.xsel span').innerHTML = thrLbl(M.threads.find(y => y.id === thr[k].id));
+          tr.querySelectorAll('.xo').forEach(b => b.classList.toggle('cur', b === xo)); tr.querySelector('.xsel').classList.remove('open'); tr.querySelector('.xlist').classList.remove('open'); drawCost(); return; }
+        if(ao){ const k = ao.dataset.acc; acc.has(k) ? acc.delete(k) : acc.add(k); ao.classList.toggle('on', acc.has(k)); drawCost(); return; }
         const rm = e.target.closest('#pmImgs [data-rm]'), ad = e.target.closest('#pmImgs [data-add]'), row = e.target.closest('.rw');
         if(rm){ imgs.splice(Number(rm.dataset.rm), 1); drawImgs(); }
         else if(ad){ const r = await ImageTool.pickAndUpload({ kind: 'product', title: t('pImgs'), host: ad }); if(r){ imgs.push(r.url); drawImgs(); } }
-        else if(e.target.closest('[data-addc]')){ cols.push({ name: '', hex: '#f4a6b8' }); drawCols(); }
+        else if(e.target.closest('[data-addc]')) pickColor(c => { cols.push(c); drawCols(); });
+        else if(e.target.closest('[data-pc]') && row){ const k = Number(row.dataset.i); pickColor(c => { cols[k].hex = c.hex; if(!cols[k].name) cols[k].name = c.name; drawCols(); }); }
         else if(e.target.closest('[data-addt]')){ thr.push({ id: M.threads[0].id, g: '' }); drawThr(); drawCost(); }
         else if(e.target.closest('[data-rmc]') && row){ cols.splice(Number(row.dataset.i), 1); drawCols(); }
         else if(e.target.closest('[data-rmt]') && row){ thr.splice(Number(row.dataset.i), 1); drawThr(); drawCost(); }
