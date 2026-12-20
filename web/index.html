@@ -597,6 +597,18 @@ body.kb .pwab{display:none}
 @media(prefers-reduced-motion:reduce){.bz i,.bzchip i{animation-duration:1.8s}}
 @media(orientation:landscape) and (max-height:500px){.bzchip{bottom:calc(66px + env(safe-area-inset-bottom))}}
 
+/* Phase 17+: admin orders · cart badge · grid hearts */
+.ostat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ostat button{padding:6px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.82rem;font-weight:600;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ostat button:active{transform:scale(.92)}
+.ostat button.on{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border-color:transparent}
+.ostat button small{opacity:.75;margin-inline-start:4px}
+.stdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:var(--mut)}
+.stdot.new{background:#e5a23d}.stdot.processing{background:#4a8fe0}.stdot.shipped{background:#8a63d2}.stdot.delivered{background:#2fa56b}.stdot.cancelled{background:#e5484d}
+#bnav .bdg{top:3px;inset-inline-end:calc(50% - 24px)}
+.pc .pfav{width:32px;height:32px;top:6px;inset-inline-end:6px;z-index:3}
+.pc .pfav svg.i{width:17px;height:17px}
+
 /* links: no default blue/underline anywhere (admin hub cards are <a> tags) */
 a{color:inherit;text-decoration:none}
 .hubt{color:var(--tx);text-decoration:none}
@@ -753,7 +765,7 @@ const I18N = {
     annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
     hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
     hubAcc:'الحسابات', accMonth:'شهري', accWeek:'أسبوعي', accRev:'الإيراد', accProfit:'صافي الربح', accOrders:'عدد الطلبات', accAvg:'متوسط الطلب', accShip:'الشحن المحصّل', accCost:'تكلفة الخامات', accMargin:'هامش الربح', accVsPrev:'الحالية عن السابقة', accVsNext:'التالية عن الحالية', accNoData:'مفيش طلبات في الفترة دي', accRevS:'الإيراد', accProS:'الربح', accEst:'تكلفة بعض الأوردرات القديمة تقديرية (محسوبة من أسعار الخامات الحالية).', accNote:'الإيراد = مبيعات المنتجات من غير الشحن، والطلبات الملغية مش بتتحسب.',
-    ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
+    ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
     delUserAsk:'هيتم حذف الحساب ده نهائيًا (الطلبات القديمة هتفضل محفوظة). متأكدة؟', resetTitle:'كود إعادة تعيين الباسورد', resetNote:'الكود صالح 24 ساعة ويُستخدم مرة واحدة، وبيظهر دلوقتي بس. أي كود قديم للعميل اتلغى.', copy:'نسخ', copied:'تم النسخ',
     sendWa:'إرسال على واتساب', waResetMsg:'كود إعادة تعيين الباسورد في Moonz 🌙: {c}\nصالح 24 ساعة ويُستخدم مرة واحدة.', addAdmin:'إضافة أدمن', addAdminHint:'الأدمن الجديد هيتطلب منه تغيير الباسورد أول ما يدخل.', adminAdded:'تمت إضافة الأدمن',
     waNum:'رقم واتساب المتجر', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بتتبعتله كل الرسائل الأوتوماتيك (الطلبات ونسيت الباسورد). مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
@@ -805,7 +817,7 @@ const I18N = {
     annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
     hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
     hubAcc:'Accounts', accMonth:'Monthly', accWeek:'Weekly', accRev:'Revenue', accProfit:'Net profit', accOrders:'Orders', accAvg:'Average order', accShip:'Shipping collected', accCost:'Material cost', accMargin:'Profit margin', accVsPrev:'Current vs previous', accVsNext:'Next vs current', accNoData:'No orders in this period', accRevS:'Revenue', accProS:'Profit', accEst:'Cost of some older orders is an estimate (from current material prices).', accNote:'Revenue = product sales excluding shipping; cancelled orders are not counted.',
-    ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
+    ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
     delUserAsk:'This account will be deleted permanently (past orders are kept). Sure?', resetTitle:'Password reset code', resetNote:'Valid for 24 hours, single use, and shown only now. Any older code for this customer is cancelled.', copy:'Copy', copied:'Copied',
     sendWa:'Send via WhatsApp', waResetMsg:'Your Moonz 🌙 password reset code: {c}\nValid for 24 hours, single use.', addAdmin:'Add admin', addAdminHint:'The new admin will be asked to change the password on first login.', adminAdded:'Admin added',
     waNum:'Store WhatsApp number', shipFeeL:'Shipping fee', stHint:'All automatic WhatsApp messages (orders, forgot password) go to this number. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
@@ -1449,6 +1461,7 @@ function filteredProducts(){
 const prodCard = (p, i) => `<button type="button" class="pc" data-pid="${esc(p.id)}" style="--i:${Math.min(i, 12)}">
   <div class="pi">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">` : ico('sparkle')}</div>
   ${p.bestSeller ? `<span class="pbs">${ico('star')}${t('bestTitle')}</span>` : ''}
+  <span class="pfav${isFav(p.id) ? ' on' : ''}" role="button" tabindex="0" data-fav="${esc(p.id)}" aria-label="${t(isFav(p.id) ? 'favRemove' : 'favAdd')}">${ico('heart')}</span>
   <div class="pb"><span class="pn">${esc(pickL(p, 'name'))}</span><span class="pp">${fmtPrice(p.price)}</span>${dotsHtml(p.colors)}</div></button>`;
 function paintProducts(){
   const host = $('#prodHost'); if(!host) return;
@@ -1479,7 +1492,7 @@ function bindProductGesture(g){
   let timer = null, sx = 0, sy = 0, held = false;
   g.addEventListener('contextmenu', e => e.preventDefault());
   g.addEventListener('pointerdown', e => {
-    const c = e.target.closest('.pc'); if(!c) return;
+    const c = e.target.closest('.pc'); if(!c || e.target.closest('[data-fav]')) return;
     held = false; sx = e.clientX; sy = e.clientY;
     clearTimeout(timer);
     timer = setTimeout(() => { held = true; previewProduct(c.dataset.pid); }, 450);
@@ -1487,6 +1500,14 @@ function bindProductGesture(g){
   g.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10){ clearTimeout(timer); timer = null; } });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => g.addEventListener(ev, () => { clearTimeout(timer); timer = null; }));
   g.addEventListener('click', e => {
+    const hb = e.target.closest('[data-fav]');
+    if(hb){
+      e.stopPropagation(); const on = toggleFav(hb.dataset.fav);
+      hb.classList.toggle('on', on); hb.setAttribute('aria-label', t(on ? 'favRemove' : 'favAdd'));
+      hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop');
+      if(!on && curPath() === '/favs'){ const c = hb.closest('.pc'); if(c) setTimeout(() => { c.remove(); if(!g.querySelector('.pc')) render(); }, 250); }
+      return;
+    }
     const c = e.target.closest('.pc'); if(!c) return;
     if(held){ held = false; return; }                     // the click that ends a long-press must not navigate
     openProduct(c.dataset.pid);
@@ -1524,10 +1545,18 @@ const Cart = {
   add(id, color){
     id = String(id); color = color || ''; const a = Cart.get(), f = a.find(x => x.id === id && x.color === color);
     if(f) f.qty++; else a.push({ id, color, qty: 1 });
-    store.set('cart', a);
+    Cart.set(a);
   },
-  set: a => store.set('cart', a),
-  clear: () => store.set('cart', [])
+  set(a){ store.set('cart', a); Cart.badge(); },
+  clear(){ store.set('cart', []); Cart.badge(); },
+  // red counter on the bottom-nav cart tab (customers / guests only)
+  badge(){
+    const a = document.querySelector('#bnav a[href="#/cart"]'); if(!a) return;
+    let b = a.querySelector('.bdg'); const n = Cart.count();
+    if(!n){ if(b) b.remove(); return; }
+    if(!b){ b = document.createElement('i'); b.className = 'bdg'; a.appendChild(b); }
+    const txt = n > 99 ? '99+' : String(n); if(b.textContent !== txt){ b.textContent = txt; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
+  }
 };
 const findProduct = id => ((catData && catData.products) || []).find(x => String(x.id) === String(id));
 const pdpId = () => decodeURIComponent(curPath().slice('/product/'.length));
@@ -2306,6 +2335,50 @@ function initInqC(){
   };
 }
 
+/* =====================================================
+   Admin orders: list + status filter + details + change status (customer gets a private notification)
+   ===================================================== */
+const ORD_ST = ['new', 'processing', 'shipped', 'delivered', 'cancelled'];
+let ordData = [], ordFilter = 'all';
+const ordSt = s => { const k = 'st_' + s, v = t(k); return v === k ? esc(s) : v; };
+const ordPage = () => `<h2 class="sech">${t('navOrders')}</h2><div class="ostat" id="ordBar"></div><div id="ordList"></div>`;
+async function initOrders(){
+  $('#ordBar').onclick = e => { const b = e.target.closest('button'); if(b){ ordFilter = b.dataset.f; paintOrders(); } };
+  $('#ordList').onclick = e => { const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
+  try{ ordData = (await api('adminOrders')).items; }catch(e){ toast(errMsg(e), 'err'); ordData = []; }
+  paintOrders();
+}
+function paintOrders(){
+  const bar = $('#ordBar'), el = $('#ordList'); if(!bar || !el) return;
+  const cnt = s => s === 'all' ? ordData.length : ordData.filter(o => o.status === s).length;
+  bar.innerHTML = ['all'].concat(ORD_ST).map(s => `<button type="button" data-f="${s}" class="${ordFilter === s ? 'on' : ''}">${s === 'all' ? t('ordAll') : ordSt(s)}<small>${cnt(s)}</small></button>`).join('');
+  const L = ordFilter === 'all' ? ordData : ordData.filter(o => o.status === ordFilter);
+  el.innerHTML = L.length ? L.map(o => `<button type="button" class="arow" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${esc(o.name)} · ${fmtDate(o.createdAt)}</small><small><i class="stdot ${esc(o.status)}"></i>${ordSt(o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span></button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('emptyOrders')}</p>`;
+}
+function ordPopup(o){
+  let sel = o.status;
+  const map = o.lat !== '' && o.lng !== '' ? `<a class="btn ghost" style="margin-top:4px" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.lat},${o.lng}">${t('ordMap')}</a>` : '';
+  const pop = Popup.open({ icon: 'orders', title: esc(o.id),
+    html: `<div class="cinfo">
+      <div><span>${esc(o.name)}</span><b><bdi dir="ltr">${esc(o.userId)}</bdi></b></div>
+      ${o.address ? `<div><span>${t('ordAddr')}</span><b style="text-align:end">${esc(o.address)}</b></div>` : ''}
+      <div><span>${fmtDate(o.createdAt)}</span><b></b></div>
+      ${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}
+      <div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div>
+      <div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div>
+      <div><span>${t('ordCost')}</span><b>${fmtPrice(o.cost)}</b></div>
+      <div><span>${t('ordProfit')}</span><b>${fmtPrice(o.profit)}</b></div>
+    </div>${map}
+    <p class="hintp" style="margin:12px 0 6px">${t('ordStatus')}</p>
+    <div class="ostat" id="ordSel">${ORD_ST.map(s => `<button type="button" data-s="${s}" class="${s === sel ? 'on' : ''}"><i class="stdot ${s}"></i>${ordSt(s)}</button>`).join('')}</div>`,
+    actions: [{ label: t('close'), kind: 'ghost' }, { label: t('ordSetBtn'), keep: true, onClick: async p => {
+      if(sel === o.status){ p.close(); return; }
+      try{ const d = await api('setOrderStatus', { id: o.id, status: sel }); o.status = d.status; paintOrders(); p.close(); toast(t('ordSaved'), 'ok'); }
+      catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+  const bx = $('#ordSel'); if(bx) bx.onclick = e => { const b = e.target.closest('button'); if(!b) return; sel = b.dataset.s; bx.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+}
+
 const ROUTES = {
   '/':        { html: homePage, init: initHome },
   '/cart':    { html: cartPage, init: initCart },
@@ -2320,7 +2393,7 @@ const ROUTES = {
   '/hub-slider':     { html: slPage, init: initSlider, admin: true, inner: true },
   '/hub-ads':        { html: adPage, init: initAds, admin: true, inner: true },
   '/hub-inquiries':  { html: inqPage, init: initInq, admin: true, inner: true },
-  '/orders':  { html: emptyPage('orders','navOrders','emptyOrders'), admin: true },
+  '/orders':  { html: ordPage, init: initOrders, admin: true },
   '/product': { html: productPage, init: initProduct, inner: true },   // /product/<id>
   '/account': { html: acctPage, init: initAcct, inner: true, user: true },
   '/privacy': { html: privPage, init: initPriv, inner: true },
@@ -2339,6 +2412,7 @@ const tabs = () => role() === 'admin'
 function buildNav(){
   $('#bnav').innerHTML = '<i class="bpill"></i>' +
     tabs().map(x => `<a href="#${x.r}">${ico(x.i)}<span>${t(x.k)}</span></a>`).join('');
+  Cart.badge();
 }
 function updateNav(p){
   const k = tabs().findIndex(x => x.r === p), n = $('#bnav');
@@ -2360,14 +2434,15 @@ const PWA = (() => {
   const secure = () => /^https?:$/.test(location.protocol);
   const canShow = () => secure() && !standalone() && (!!deferred || isIOS());
 
-  // app icon drawn on a canvas (dark plum + gold "M"), maskable-safe (glyph stays inside the 80% centre)
+  // app icon drawn on a canvas (dark plum + the gold Moonz wordmark), maskable-safe (glyph stays inside the 80% centre)
   function icon(size){
     const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
     const bg = g.createLinearGradient(0, 0, size, size); bg.addColorStop(0, '#2a1b36'); bg.addColorStop(1, '#150d1c');
     g.fillStyle = bg; g.fillRect(0, 0, size, size);
     const gold = g.createLinearGradient(0, size * .2, size, size * .8); gold.addColorStop(0, '#c9a063'); gold.addColorStop(.5, '#f3e1b5'); gold.addColorStop(1, '#c9a063');
-    g.fillStyle = gold; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `500 ${Math.round(size * .5)}px Fredoka, system-ui, sans-serif`; g.fillText('M', size / 2, size * .54);
+    // the real wordmark (same path as the header/splash), centred, 72% of the width = inside the maskable safe zone
+    const wm = document.querySelector('#wordmark path'), vh = +document.querySelector('#wordmark').viewBox.baseVal.height, k = size * .72 / 250;
+    g.save(); g.translate(size * .14, (size - vh * k) / 2); g.scale(k, k); g.fillStyle = gold; g.fill(new Path2D(wm.getAttribute('d')), 'evenodd'); g.restore();
     return c.toDataURL('image/png');
   }
   function manifest(){
