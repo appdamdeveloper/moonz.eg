@@ -1,5 +1,5 @@
 /**
- * MOONZ — Apps Script backend (Phase 4 → 15)
+ * MOONZ — Apps Script backend (Phase 4 → 15 + Chat C1)
  * Sheets = DB. Apps Script = the only gateway. Deploy as Web App:
  *   Execute as: Me  |  Who has access: Anyone
  * Client calls: fetch(URL, {method:'POST', body: JSON.stringify({action, ...})})
@@ -17,7 +17,8 @@ const CFG = {
   IMG_FOLDER_ID: '13lDvS027p92lnXDm-XJCWDmagrhLOPtD',   // public Drive folder for product/avatar/slider images
   IMG_MAX_BYTES: 520 * 1024,                            // client compresses to 500KB; small tolerance here
   PRIVACY_SHEET_ID: '1WfR0LtwUAkvDGQuI8WrKagkztQdFsklKpywrziFJMEw',   // A1 = Arabic policy, B1 = English policy
-  IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad']
+  AUDIO_MAX_BYTES: 450 * 1024,   // C5: one voice note (<= 60 s of low-bitrate opus / aac is ~250 KB)
+  IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad', 'chat']
 };
 
 /* ---------- Sheet structure ---------- */
@@ -33,6 +34,12 @@ const SCHEMA = {
   Ads: ['id', 'textAr', 'textEn', 'active', 'createdAt'],
   Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt'],
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
+  // Chat (C1). One chat per order (chat id = order id). `at` / `lastAt` / `createdAt` are epoch milliseconds (numbers).
+  // Messages.kind: text | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
+  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt'],
+  Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at'],   // audio: mediaUrl = Media id (C5)
+  // Voice notes (C5): base64 in chunks of <= 45k chars (a cell holds 50k). One note = rows with the same id, ordered by seq.
+  Media: ['id', 'orderId', 'seq', 'mime', 'data'],
   Settings: ['key', 'value']
 };
 const ORDER_STATUSES = ['new', 'processing', 'shipped', 'delivered', 'cancelled'];
@@ -58,6 +65,9 @@ function setup() {
   ss.getSheetByName('Orders').getRange('B:B').setNumberFormat('@');
   ss.getSheetByName('Notifications').getRange('B:B').setNumberFormat('@');
   ss.getSheetByName('Inquiries').getRange('B:B').setNumberFormat('@');
+  ss.getSheetByName('Chats').getRange('B:B').setNumberFormat('@');
+  ss.getSheetByName('Messages').getRange('C:C').setNumberFormat('@');
+  ss.getSheetByName('Media').getRange('A:B').setNumberFormat('@'); ss.getSheetByName('Media').getRange('D:E').setNumberFormat('@');
 
   const st = ss.getSheetByName('Settings');
   if (st.getLastRow() < 2) st.getRange(2, 1, SETTINGS_SEED.length, 2).setValues(SETTINGS_SEED);
@@ -93,9 +103,9 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
     const fn = ACTIONS[req.action];
     if (!fn) return json_({ ok: false, error: 'unknown_action' });
+    if (!NO_LOCK[req.action]) lock.waitLock(20000);     // read-only polling actions skip the global lock so they never queue behind writers
     return json_({ ok: true, data: fn(req) });
   } catch (err) {
     const code = (err && err.code) || 'server_error';
@@ -107,6 +117,7 @@ function doPost(e) {
 }
 
 /* ---------- Actions ---------- */
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
 
@@ -177,7 +188,7 @@ const ACTIONS = {
       if (String(u.id) === String(me.id)) throw E_('forbidden');
       if (findUser_(phone)) throw E_('phone_taken');
       patch.id = phone;
-      [['Orders', 'userId'], ['Notifications', 'toUser'], ['Inquiries', 'userId'], ['ResetCodes', 'phone']].forEach(x =>
+      [['Orders', 'userId'], ['Notifications', 'toUser'], ['Inquiries', 'userId'], ['ResetCodes', 'phone'], ['Chats', 'userId'], ['Messages', 'from']].forEach(x =>
         readAll_(x[0]).forEach(row => { if (String(row[x[1]]) === String(u.id)) { const pt = {}; pt[x[1]] = phone; updateRow_(x[0], row._row, pt); } }));
     }
     updateRow_('Users', u._row, patch);
@@ -330,18 +341,26 @@ const ACTIONS = {
   me(r) { return { user: publicUser_(auth_(r)) }; },
 
   // Phase 6. Any logged-in user may upload an avatar (and it is saved on their row); every other kind is admin only.
-  // req: { token, kind, mime:'image/jpeg'|'image/png'|'image/webp', data:<base64 without prefix> } -> { id, url }
+  // req: { token, kind, mime:'image/jpeg'|'image/png'|'image/webp', data:<base64 without prefix>, orderId (kind 'chat' only) } -> { id, url }
   uploadImage(r) {
     const kind = String(r.kind || '');
     if (CFG.IMG_KINDS.indexOf(kind) < 0) throw E_('image_invalid');
-    const u = kind === 'avatar' ? auth_(r) : auth_(r, 'admin');
+    // avatar: any user · chat (C4): the order's customer or any admin, only into an order they may open · everything else: admin
+    let u, ord = null;
+    if (kind === 'avatar') u = auth_(r);
+    else if (kind === 'chat') {
+      u = auth_(r); ord = orderFor_(u, r.orderId);
+      const cache = CacheService.getScriptCache(), ck = 'ci_' + u.id, n = Number(cache.get(ck) || 0);
+      if (n >= 10) throw E_('too_many_attempts');                    // 10 chat photos / minute / user
+      cache.put(ck, String(n + 1), 60);
+    } else u = auth_(r, 'admin');
     const mime = String(r.mime || 'image/jpeg');
     if (!/^image\/(jpeg|png|webp)$/.test(mime) || !r.data) throw E_('image_invalid');
     let bytes;
     try { bytes = Utilities.base64Decode(String(r.data)); } catch (e) { throw E_('image_invalid'); }
     if (bytes.length > CFG.IMG_MAX_BYTES) throw E_('image_too_big');
     const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-    const name = kind + '_' + u.id + '_' + Date.now() + '.' + ext;
+    const name = kind + '_' + (ord ? ord.id : u.id) + '_' + Date.now() + '.' + ext;
     const file = DriveApp.getFolderById(CFG.IMG_FOLDER_ID).createFile(Utilities.newBlob(bytes, mime, name));
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     const id = file.getId();
@@ -352,7 +371,7 @@ const ACTIONS = {
 
   // Phase 10. Customer or guest places an order. Prices/shipping are computed HERE from the sheet (never trusted from the client).
   // Guest (no token): also registers the account from name/phone/password (same unique rules as `register`).
-  // req: { token?, items:[{id,color,qty}], name?, phone?, password?, address, lat?, lng? } -> { order, whatsapp, token?, user? }
+  // req: { token?, items:[{id,color,qty}], name?, phone?, password?, address, lat?, lng? } -> { order, chat:{orderId}, token?, user? }
   createOrder(r) {
     const items = Array.isArray(r.items) ? r.items : [];
     if (!items.length || items.length > 60) throw E_('cart_empty');
@@ -386,7 +405,10 @@ const ACTIONS = {
     addRow_('Orders', { id: id, userId: u.id, items: JSON.stringify(lines), subtotal: sub, shipping: ship, total: sub + ship,
       cost: cost, profit: Math.round((sub - cost) * 100) / 100, status: 'new', createdAt: new Date().toISOString() });
     out.order = { id: id, items: lines, subtotal: sub, shipping: ship, total: sub + ship };
-    out.whatsapp = String(getSetting_('whatsapp') || '');
+    // C1: the order lands in a chat with the admin (first message = frozen order + customer snapshot). C2: no WhatsApp for orders any more.
+    openOrderChat_({ id: id, userId: u.id, items: JSON.stringify(lines), subtotal: sub, shipping: ship, total: sub + ship, status: 'new' }, u,
+      { name: String(u.name), phone: String(u.id), address: address, lat: lat, lng: lng });
+    out.chat = { orderId: id };
     return out;
   },
 
@@ -503,6 +525,7 @@ const ACTIONS = {
       const L = STATUS_TXT[st];
       addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: String(o.userId), title: 'تحديث طلبك · Order update',
         body: L[0] + ' · ' + L[1] + '\n#' + o.id, read: false, createdAt: new Date().toISOString() });
+      if (findChat_(o.id)) addMessage_(String(o.id), '', 'system', 'system', st, '', 0, true);   // quiet: the bell already notifies
     }
     return { id: String(o.id), status: st };
   },
@@ -525,6 +548,7 @@ const ACTIONS = {
     if (u.role === 'admin') throw E_('forbidden');
     if (!verifyPw_(normPw_(r.password), u.passHash)) throw E_('bad_credentials');
     deleteRows_('ResetCodes', 'phone', u.id); deleteRows_('Notifications', 'toUser', u.id); deleteRows_('Inquiries', 'userId', u.id);
+    deleteChatsOf_(u.id);
     sheet_('Users').deleteRow(u._row);
     return { deleted: true };
   },
@@ -564,6 +588,94 @@ const ACTIONS = {
     });
     items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return { items: items.slice(0, 50) };
+  },
+
+  /* ================= Chat (C1) — one chat per order, customer <-> admin(s) =================
+     chatOpen   (customer own order / any admin) -> creates the chat if missing (old orders), returns order brief + full history, marks my side read
+     chatMessages (read-only, no lock)           -> messages with at > since   (cheap: answered from cache when nothing is new)
+     uploadAudio / chatMedia (C5)                 -> voice note stored in tab Media (private) + its message / read it back (read-only, no lock)
+     chatRead                                    -> resets MY unread counter
+     chatSend                                    -> text or image message {kind:'image', mediaUrl, body=caption} 
+     chatList                                    -> my chats (admin: all) for the messages screen
+     chatUnread (read-only, no lock)             -> total unread + per chat, for the header badge */
+  chatOpen(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId);
+    const chat = ensureChat_(o);
+    markRead_(chat, u);
+    return { me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgsOf_(String(o.id), 0) };
+  },
+  chatMessages(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId), since = Number(r.since) || 0, id = String(o.id);
+    const hint = CacheService.getScriptCache().get('cm_' + id);
+    if (since && hint && Number(hint) <= since) return { items: [], last: since };
+    const items = msgsOf_(id, since);
+    return { items: items, last: items.length ? items[items.length - 1].at : since };
+  },
+  chatRead(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId), chat = findChat_(o.id);
+    if (chat) markRead_(chat, u);
+    return { ok: true };
+  },
+  chatSend(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId);
+    const kind = r.kind === 'image' ? 'image' : 'text';                // C4: images. Voice = C5
+    const body = String(r.body || '').trim().slice(0, 1000);        // for an image: the optional caption
+    let media = '';
+    if (kind === 'image') {
+      media = String(r.mediaUrl || '');
+      if (media.length > 300 || !/^https:\/\/drive\.google\.com\/[A-Za-z0-9_\-\/?=&.%]+$/.test(media)) throw E_('image_invalid');
+    } else if (!body) throw E_('missing_fields');
+    const cache = CacheService.getScriptCache(), key = 'cs_' + u.id, n = Number(cache.get(key) || 0);
+    if (n >= 30) throw E_('too_many_attempts');                       // 30 messages / minute / user
+    cache.put(key, String(n + 1), 60);
+    ensureChat_(o);
+    return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', kind, body, media, 0, false) };
+  },
+  // C5. Voice note: stores the audio (private, inside the sheet) AND posts the message in one call.
+  // req: { token, orderId, mime:'audio/webm;codecs=opus'|'audio/mp4'|..., data:<base64>, dur:seconds } -> { message }  (message.mediaUrl = media id)
+  uploadAudio(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId);
+    const mime = String(r.mime || '');
+    if (mime.length > 60 || !/^audio\/(webm|mp4|ogg)(;\s?codecs=[a-z0-9.,]+)?$/i.test(mime)) throw E_('audio_invalid');
+    const data = String(r.data || '');
+    if (!data || !/^[A-Za-z0-9+\/]+={0,2}$/.test(data)) throw E_('audio_invalid');
+    if (data.length > Math.ceil(CFG.AUDIO_MAX_BYTES / 3) * 4) throw E_('audio_too_big');
+    const cache = CacheService.getScriptCache(), key = 'ca_' + u.id, n = Number(cache.get(key) || 0);
+    if (n >= 10) throw E_('too_many_attempts');                       // 10 voice notes / minute / user
+    cache.put(key, String(n + 1), 60);
+    const dur = Math.max(1, Math.min(60, Math.round(Number(r.dur) || 0)));
+    ensureChat_(o);
+    const id = 'a' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
+    mediaPut_(id, String(o.id), mime, data);
+    return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', 'audio', '', id, dur, false) };
+  },
+  // req: { token, orderId, id } -> { mime, data:<base64> }   (read-only, no lock)
+  chatMedia(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId);
+    const m = mediaGet_(String(r.id || ''), String(o.id));
+    if (!m) throw E_('not_found');
+    return m;
+  },
+  chatList(r) {
+    const u = auth_(r), admin = u.role === 'admin';
+    const U = {}; readAll_('Users').forEach(x => U[String(x.id)] = x);
+    const O = {}; readAll_('Orders').forEach(x => O[String(x.id)] = x);
+    const items = readAll_('Chats').filter(c => admin || String(c.userId) === String(u.id)).map(c => {
+      const o = O[String(c.orderId)] || {}, cu = U[String(c.userId)] || {};
+      return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || 'new'), total: Number(o.total) || 0 });
+    }).sort((a, b) => b.lastAt - a.lastAt).slice(0, 100);
+    return { items: items };
+  },
+  chatUnread(r) {
+    const u = auth_(r), admin = u.role === 'admin', by = {};
+    let n = 0, last = 0;
+    readAll_('Chats').forEach(c => {
+      if (!admin && String(c.userId) !== String(u.id)) return;
+      const k = Number(admin ? c.adminUnread : c.custUnread) || 0;
+      if (k > 0) { by[String(c.orderId)] = k; n += k; }
+      last = Math.max(last, Number(c.lastAt) || 0);
+    });
+    return { n: n, by: by, last: last };
   },
 
   changePassword(r) {
@@ -631,6 +743,7 @@ function publicUser_(u) {
 }
 
 /* ---------- Sheet helpers ---------- */
+const TEXT_COLS = { Chats: [2], Messages: [3] };
 function sheet_(name) { return SpreadsheetApp.openById(CFG.SHEET_ID).getSheetByName(name); }
 
 function readAll_(name) {
@@ -647,6 +760,7 @@ function addRow_(name, obj) {
   const sh = sheet_(name), cols = SCHEMA[name];
   const row = sh.getLastRow() + 1;
   if (name === 'Users') sh.getRange(row, 1).setNumberFormat('@');
+  if (TEXT_COLS[name]) TEXT_COLS[name].forEach(c => sh.getRange(row, c).setNumberFormat('@'));   // phone-like ids keep their leading 0
   sh.getRange(row, 1, 1, cols.length).setValues([cols.map(c => obj[c] === undefined ? '' : obj[c])]);
   return row;
 }
@@ -736,6 +850,101 @@ function seedDemoHome() {
   bumpVersion_();
   Logger.log('Demo content added.');
 }
+
+/* ---------- Chat helpers (C1) ---------- */
+function findChat_(orderId) { return readAll_('Chats').find(c => String(c.orderId) === String(orderId)) || null; }
+// The order must exist; a customer may only touch their own order, any admin may touch all.
+function orderFor_(u, orderId) {
+  const o = readAll_('Orders').find(x => String(x.id) === String(orderId));
+  if (!o) throw E_('not_found');
+  if (u.role !== 'admin' && String(o.userId) !== String(u.id)) throw E_('forbidden');
+  return o;
+}
+function orderBrief_(o, viewer) {
+  let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
+  const cu = findUser_(String(o.userId)) || {};
+  const b = { id: String(o.id), status: String(o.status || 'new'), items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0,
+    createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : String(o.createdAt || ''), userId: String(o.userId), name: String(cu.name || o.userId) };
+  if (viewer.role === 'admin') { b.address = String(cu.address || ''); b.lat = cu.lat === '' || cu.lat === undefined ? '' : Number(cu.lat) || ''; b.lng = cu.lng === '' || cu.lng === undefined ? '' : Number(cu.lng) || ''; }
+  return b;                                            // cost / profit are never sent to a chat
+}
+function chatOut_(c, viewer, _) {
+  const admin = viewer.role === 'admin';
+  return { orderId: String(c.orderId), userId: String(c.userId), lastMsg: String(c.lastMsg || ''), lastKind: String(c.lastKind || ''), lastAt: Number(c.lastAt) || 0,
+    unread: Number(admin ? c.adminUnread : c.custUnread) || 0 };
+}
+// Creates the chat row (+ the order snapshot message) if it does not exist yet. `snap` is optional: old orders rebuild it from the sheet.
+function openOrderChat_(o, u, snap) {
+  const now = Date.now();
+  addRow_('Chats', { orderId: String(o.id), userId: String(o.userId), lastMsg: '', lastKind: '', lastAt: now, custUnread: 0, adminUnread: 0, createdAt: now });
+  let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
+  const cu = snap || { name: String(u.name), phone: String(u.id), address: String(u.address || ''), lat: u.lat, lng: u.lng };
+  const card = { items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0,
+    name: cu.name, phone: cu.phone, address: cu.address, lat: cu.lat === '' || cu.lat === undefined ? '' : cu.lat, lng: cu.lng === '' || cu.lng === undefined ? '' : cu.lng };
+  addMessage_(String(o.id), String(o.userId), 'customer', 'order', JSON.stringify(card), '', 0, false);   // counts as 1 unread for the admin
+}
+function ensureChat_(o) {
+  const c = findChat_(o.id); if (c) return c;
+  openOrderChat_(o, findUser_(String(o.userId)) || { name: String(o.userId), id: String(o.userId) }, null);
+  return findChat_(o.id);
+}
+// Appends a message, keeps the chat row (preview / unread of the OTHER side) in sync, and refreshes the poll-hint cache. `at` is strictly increasing per chat.
+function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet) {
+  const c = findChat_(orderId);
+  const at = Math.max(Date.now(), (c ? Number(c.lastAt) || 0 : 0) + 1);
+  const m = { id: 'g' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), orderId: String(orderId), from: String(from), role: role, kind: kind,
+    body: kind === 'order' ? body : String(body), mediaUrl: mediaUrl || '', dur: dur || 0, at: at };
+  addRow_('Messages', m);
+  if (c) {
+    const patch = { lastKind: kind, lastAt: at, lastMsg: kind === 'text' ? String(body).slice(0, 80) : '' };
+    if (!quiet) {
+      if (role === 'admin') patch.custUnread = (Number(c.custUnread) || 0) + 1; else patch.adminUnread = (Number(c.adminUnread) || 0) + 1;
+    }
+    updateRow_('Chats', c._row, patch);
+  }
+  CacheService.getScriptCache().put('cm_' + orderId, String(at), 21600);
+  return m;
+}
+function markRead_(c, u) {
+  const admin = u.role === 'admin';
+  if ((Number(admin ? c.adminUnread : c.custUnread) || 0) > 0) updateRow_('Chats', c._row, admin ? { adminUnread: 0 } : { custUnread: 0 });
+}
+// Messages of one order with at > since, oldest first. Uses TextFinder on the orderId column, then ONE block read (not one read per message).
+function msgsOf_(orderId, since) {
+  const sh = sheet_('Messages'), last = sh.getLastRow(), cols = SCHEMA.Messages;
+  if (last < 2) return [];
+  const hits = sh.getRange(2, 2, last - 1, 1).createTextFinder(orderId).matchEntireCell(true).findAll();
+  if (!hits.length) return [];
+  const rows = hits.map(h => h.getRow()), lo = Math.min.apply(null, rows), hi = Math.max.apply(null, rows);
+  return sh.getRange(lo, 1, hi - lo + 1, cols.length).getValues().map(row => { const o = {}; cols.forEach((c, j) => o[c] = row[j]); return o; })
+    .filter(m => String(m.orderId) === String(orderId) && Number(m.at) > since)
+    .map(m => ({ id: String(m.id), from: String(m.from), role: String(m.role), kind: String(m.kind), body: String(m.body), mediaUrl: String(m.mediaUrl || ''), dur: Number(m.dur) || 0, at: Number(m.at) }))
+    .sort((a, b) => a.at - b.at);
+}
+const MEDIA_CHUNK = 45000;
+function mediaPut_(id, orderId, mime, data) {
+  const sh = sheet_('Media'), rows = [];
+  for (let i = 0, k = 0; i < data.length; i += MEDIA_CHUNK, k++) rows.push([id, orderId, k, mime, data.slice(i, i + MEDIA_CHUNK)]);
+  const at = sh.getLastRow() + 1;
+  sh.getRange(at, 1, rows.length, 5).setNumberFormat('@').setValues(rows);   // text format: base64 must never be re-read as a number / date
+  sh.getRange(at, 3, rows.length, 1).setNumberFormat('0');
+}
+function mediaGet_(id, orderId) {
+  const sh = sheet_('Media'), last = sh.getLastRow();
+  if (!id || last < 2) return null;
+  const hits = sh.getRange(2, 1, last - 1, 1).createTextFinder(id).matchEntireCell(true).findAll();
+  if (!hits.length) return null;
+  const rows = hits.map(h => h.getRow()), lo = Math.min.apply(null, rows), hi = Math.max.apply(null, rows);
+  const mine = sh.getRange(lo, 1, hi - lo + 1, 5).getValues().filter(x => String(x[0]) === id && String(x[1]) === String(orderId)).sort((a, b) => Number(a[2]) - Number(b[2]));
+  return mine.length ? { mime: String(mine[0][3]), data: mine.map(x => String(x[4])).join('') } : null;
+}
+function deleteChatsOf_(userId) {
+  const ids = {}; readAll_('Chats').forEach(c => { if (String(c.userId) === String(userId)) ids[String(c.orderId)] = 1; });
+  Object.keys(ids).forEach(id => { deleteRows_('Messages', 'orderId', id); deleteRows_('Media', 'orderId', id); });
+  deleteRows_('Chats', 'userId', userId);
+}
+/** RUN ONCE after pasting C1 (and again whenever a Chat phase adds columns): creates the Chats / Messages tabs. Safe to re-run. */
+function setupChat() { setup(); Logger.log('Chat tabs ready.'); }
 
 /* ---------- misc ---------- */
 function E_(code) { const e = new Error(code); e.code = code; return e; }
