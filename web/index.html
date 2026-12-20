@@ -721,6 +721,117 @@ body.kb .pwab{display:none}
 /* links: no default blue/underline anywhere (admin hub cards are <a> tags) */
 a{color:inherit;text-decoration:none}
 .hubt{color:var(--tx);text-decoration:none}
+
+/* ---------- Chat (C2: icon, badge, list, lite chat screen — C3 restyles the screen) ---------- */
+#msgBtn{position:relative}
+#msgBtn.wig svg.i{animation:wig .8s ease}
+@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg) scale(1.12)}40%{transform:rotate(12deg) scale(1.12)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.bdg.inl{position:static;margin-inline-start:auto;flex:none;animation:none}
+.arow[data-id]{cursor:pointer}
+.ochat{position:relative;flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--bd);color:var(--g);cursor:pointer;transition:transform .15s}
+.ochat:active{transform:scale(.92)}.ochat svg.i{width:20px;height:20px}.ochat .bdg{top:-5px;inset-inline-end:-5px}
+.choff{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 24px);z-index:45;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);color:var(--tx);font-size:.82rem;display:flex;align-items:center;gap:6px;animation:pin .25s ease-in-out}.choff::before{content:'';width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none}
+.ochbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}.ochbtn .bdg{position:static;animation:none}
+.chrow .ain .chp{color:var(--tx);opacity:.75}
+.chrow.unread .ain .chp{opacity:1;font-weight:700}
+.chrow .ctm{align-self:flex-start;color:var(--mut);font-size:.72rem;white-space:nowrap}
+body.inchat #bnav{display:none}
+body.inchat main{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - var(--h) - env(safe-area-inset-top) - 24px - env(safe-area-inset-bottom))}
+.chord{border-radius:20px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);position:sticky;top:calc(var(--h) + env(safe-area-inset-top) + 6px);z-index:5;overflow:hidden}
+.chtop{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.chord .eic{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center;flex:none}
+.chord .ain{display:grid;gap:1px;min-width:0;flex:1}.chord .ain small{color:var(--mut)}
+.chcv{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g);display:grid;place-items:center;flex:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.chcv svg.i{width:16px;height:16px}
+.chord.open .chcv{transform:rotate(180deg)}
+.chdet{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s cubic-bezier(.2,.9,.3,1),opacity .25s ease}
+.chord.open .chdet{grid-template-rows:1fr;opacity:1}
+.chdet>div{min-height:0;overflow:hidden}
+.chdin{display:grid;gap:6px;padding:2px 14px 12px;font-size:.9rem;max-height:52vh;overflow-y:auto}
+.chdin .rw{display:flex;justify-content:space-between;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .35s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--i,0) * 35ms)}
+.chord.open .chdin .rw{opacity:1;transform:none}
+.chdin .rw b{white-space:nowrap}
+.chdin hr{border:0;border-top:1px dashed var(--bd);margin:2px 0}
+.chdin a{color:var(--g);font-weight:700}
+.chdin .ostat{margin:4px 0 0}
+.chmsgs{flex:1;display:flex;flex-direction:column;gap:6px;padding:4px 0 10px;direction:ltr}   /* ltr so 'me' is always on the right, like WhatsApp; the content inside follows the language */
+[dir=rtl] .chmsgs>*{direction:rtl}
+.chb{max-width:82%;padding:8px 13px 5px;border-radius:20px;line-height:1.65;white-space:pre-wrap;word-break:break-word;background:var(--card);border:1px solid var(--bd);align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.chb.tl{border-bottom-left-radius:6px}
+.chb.gap{margin-top:6px}
+.chb.me{align-self:flex-end;background:var(--acc);color:#fff;border-color:transparent}
+.chb.me.tl{border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+.chb small{display:block;text-align:end;font-size:.66rem;opacity:.7;margin-top:1px}
+.chb small .tk{display:inline-block;margin-inline-start:3px;font-weight:800;letter-spacing:-2px}
+.chb.pending small .tk{animation:tkp 1s ease-in-out infinite}
+@keyframes tkp{50%{opacity:.25}}
+.chday{align-self:center;margin:10px 0 4px;padding:3px 14px;border-radius:99px;background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut);font-size:.74rem;font-weight:700}
+.chb.pending{opacity:.6}.chb.failed{background:#e5484d;color:#fff;border-color:transparent;cursor:pointer}
+.chb.nw,.chsys.nw,.chcard.nw{animation:bounceIn .32s ease both}
+.chsys{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g);font-size:.78rem;font-weight:700}
+.chsys svg.i{width:14px;height:14px}
+.chcard{align-self:stretch;padding:12px 14px;border-radius:20px;background:var(--card);border:1px dashed var(--g);display:grid;gap:6px;font-size:.92rem}
+.chcard h4{font-size:.95rem;color:var(--g)}
+.chcard div.rw{display:flex;justify-content:space-between;gap:10px}.chcard div.rw b{white-space:nowrap}
+.chcard hr{border:0;border-top:1px dashed var(--bd);margin:2px 0}
+.chcard a{color:var(--g);font-weight:700}
+.chbar{position:sticky;z-index:4;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--bd);box-shadow:var(--sh)}
+.chbar textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;resize:none;max-height:110px;padding:9px 10px;line-height:1.5}
+.chdown{position:absolute;bottom:calc(100% + 10px);inset-inline-end:4px;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);color:var(--g);display:grid;place-items:center;opacity:0;transform:translateY(10px) scale(.7);pointer-events:none;transition:opacity .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.chdown.on{opacity:1;transform:none;pointer-events:auto}
+.chdown svg.i{width:20px;height:20px}
+.chdown .bdg{position:absolute;top:-6px;inset-inline-end:-4px}
+.chbar{flex-wrap:wrap}
+.chatt{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g);display:grid;place-items:center;flex:none}
+.chatt svg.i{width:20px;height:20px}
+.chprev{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:4px 6px 2px;animation:bounceIn .3s ease both}
+.chprev[hidden]{display:none}
+.chprev img{width:56px;height:56px;object-fit:cover;border-radius:14px;border:1px solid var(--bd)}
+.chprev .chx{width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--mut) 20%,transparent);color:var(--tx);display:grid;place-items:center;margin-inline-start:auto}
+.chprev .chx svg.i{width:14px;height:14px}
+.chb.img{padding:4px 4px 5px}
+.chb.img small{padding:0 8px}
+.chimg{display:block;width:230px;max-width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--bd);cursor:zoom-in}
+.chcap{padding:6px 9px 0}
+.chlb{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);display:grid;place-items:center;animation:lbin .2s ease both;touch-action:none}
+.chlb img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s ease}
+.chlb.drag img{transition:none}
+.chlbx{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+@keyframes lbin{from{opacity:0}to{opacity:1}}
+.chmic{width:42px;height:42px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none;color:#fff}
+.chmic svg.i{width:20px;height:20px}
+.chbar.empty .chsend{display:none}
+.chbar:not(.empty) .chmic{display:none}
+.chrec{display:none;flex:1;min-width:0;align-items:center;gap:10px;padding:0 6px;font-weight:700}
+.chrec .rx{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#e5484d;background:color-mix(in srgb,#e5484d 12%,transparent);flex:none}
+.chrec .rx svg.i{width:19px;height:19px}
+.chrec .rdot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none;animation:tkp 1s ease-in-out infinite}
+.chrec .rt{font-variant-numeric:tabular-nums;min-width:38px;direction:ltr}
+.chrec .rbars{display:flex;align-items:center;gap:3px;height:26px;flex:1;min-width:0}
+.chrec .rbars i{width:3px;border-radius:2px;background:var(--g);height:30%;animation:rbar .9s ease-in-out infinite;animation-delay:calc(var(--k) * 70ms)}
+@keyframes rbar{50%{height:100%}}
+.chbar.rec .chrec{display:flex}
+.chbar.rec .chatt,.chbar.rec textarea,.chbar.rec .chmic,.chbar.rec .chprev{display:none}
+.chbar.rec .chsend{display:grid}
+.chb.aud{padding:8px 12px 5px;min-width:228px}
+.chau{display:flex;align-items:center;gap:10px}
+.chpl{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);display:grid;place-items:center;flex:none}
+.chb.me .chpl{background:rgba(255,255,255,.28);color:#fff}
+.chpl svg.i{width:18px;height:18px}
+.chpl.load{animation:tkp .8s ease-in-out infinite}
+.chmid{flex:1;min-width:0}
+.chwv{display:flex;align-items:center;gap:2px;height:30px;cursor:pointer;direction:ltr}
+.chwv i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.3;transition:opacity .12s}
+.chwv i.on{opacity:1}
+.chmid .adr{display:block;font-size:.7rem;opacity:.75;direction:ltr;text-align:start}
+.chau .sp{font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;flex:none;direction:ltr}
+.chsend{width:42px;height:42px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
+.chsend svg.i{color:#fff;width:20px;height:20px}
+[dir=rtl] .chsend svg.i{transform:scaleX(-1)}
+/* inner pages on phones: with the extra messages icon the centred logo would touch the tools, so it sits next to the back button instead */
+@media(max-width:600px){body.inner #logo{left:58px;transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){#msgBtn.wig svg.i,.chb.nw,.chsys.nw,.chcard.nw,.chb.pending small .tk,.chprev,.chlb,.chrec .rdot,.chrec .rbars i,.chpl.load{animation:none!important}.chdet,.chdin .rw,.chcv,.chdown{transition:none!important}}
 </style>
 </head>
 <body>
@@ -771,6 +882,7 @@ a{color:inherit;text-decoration:none}
       <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
       <span id="langTxt">EN</span>
     </button>
+    <button id="msgBtn" class="icon-btn" type="button" hidden aria-label="Messages" onclick="location.hash='#/chats'"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M12 14s-3-1.8-3-3.9A1.7 1.7 0 0 1 12 9a1.7 1.7 0 0 1 3 1.1c0 2.1-3 3.9-3 3.9z"/></svg><i class="bdg" id="msgN" hidden></i></button>
     <button id="bell" class="icon-btn" type="button" hidden aria-label="Notifications" onclick="location.hash='#/notifications'"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i class="bdg" id="bellN" hidden></i></button>
     <button id="theme" class="toggle" type="button" role="switch" aria-checked="false">
       <i>
@@ -831,6 +943,7 @@ const root = document.documentElement;
 /* ---------- i18n ---------- */
 const I18N = {
   ar: {
+    dMessages:'الرسايل', ordChat:'فتح الشات', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل',
     langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
@@ -857,16 +970,15 @@ const I18N = {
     e_bad_credentials:'البيانات غلط', e_unauthorized:'سجّلي دخولك تاني', e_token_expired:'انتهت الجلسة، سجّلي دخولك تاني',
     cropTitle:'اضبطي الصورة', cropHint:'حرّكي الصورة بصباعك وكبّري/صغّري بالسلايدر', cropApply:'تمام، استخدمي الصورة', pickImg:'اختيار صورة',
     zoomIn:'تكبير', zoomOut:'تصغير', avatarChanged:'تم تغيير الصورة', imgUploaded:'تم رفع الصورة', avChange:'تغيير الصورة',
-    e_image_invalid:'الصورة دي مش مدعومة، جرّبي صورة تانية', e_image_too_big:'الصورة كبيرة قوي حتى بعد الضغط', e_upload_failed:'فشل رفع الصورة، حاولي تاني',
+    e_image_invalid:'الصورة دي مش مدعومة، جرّبي صورة تانية', e_image_too_big:'الصورة كبيرة قوي حتى بعد الضغط', e_upload_failed:'فشل رفع الصورة، حاولي تاني', e_audio_invalid:'التسجيل ده مش مدعوم', e_audio_too_big:'التسجيل كبير قوي',
     e_forbidden:'مش مسموح', e_bad_code:'الكود غلط أو منتهي', e_too_many_attempts:'محاولات كتير، جرّبي بعد ساعة', e_user_not_found:'الحساب مش موجود',
     searchPh:'دوري على منتج…', recent:'عمليات البحث السابقة', clearAll:'مسح الكل', clear:'مسح', noRes:'مفيش نتائج',
     adsTitle:'الإعلانات', catTitle:'الأقسام', bestTitle:'الأكثر مبيعًا', cur:'ج.م', productTitle:'المنتج',
     homeSoon:'لسه مفيش محتوى هنا. المنتجات والعروض قريبًا',
     cartTitle:'السلة', cItems:'المنتجات', cSub:'المجموع', cShip:'مصاريف الشحن', cTotal:'الإجمالي', cCheckout:'إتمام الطلب', cRemove:'شيلي من السلة', cMissing:'المنتج ده مبقاش متاح',
     ckTitle:'تأكيد الطلب', ckAddr:'العنوان بالتفصيل', ckLoc:'حدّدي موقعي', ckLocing:'بنحدد موقعك…', ckLocHint:'اختياري لكن بيساعدنا نوصلك أسرع. اسحبي الدبوس لو محتاجة تظبطي المكان', ckLocOk:'تم تحديد الموقع', ckLocErr:'مقدرناش نحدد موقعك، اتأكدي إن الموقع (GPS) شغال وإنك سمحتي للمتصفح',
-    ckConfirm:'تأكيد الطلب وإنشاء حساب', ckConfirmIn:'تأكيد الطلب', ckDone:'تم تسجيل طلبك', ckWaNo:'تم تسجيل الطلب. رقم الواتساب لسه ما اتحددش، هنتواصل معاكي', errAddr:'اكتبي العنوان', e_cart_empty:'السلة فاضية', e_product_missing:'في منتج في السلة مبقاش متاح',
-    waOrder:'طلب جديد من Moonz 🌙', waName:'الاسم', waPhone:'الموبايل', waAddr:'العنوان', waMap:'الموقع', waItems:'الطلب', waSub:'المجموع', waShip:'الشحن', waShipExtra:'+ مصاريف الشحن', waTot:'الإجمالي', waId:'رقم الطلب',
-    hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟',
+    ckConfirm:'تأكيد الطلب وإنشاء حساب', ckConfirmIn:'تأكيد الطلب', ckDone:'تم تسجيل طلبك', errAddr:'اكتبي العنوان', e_cart_empty:'السلة فاضية', e_product_missing:'في منتج في السلة مبقاش متاح',
+        hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟',
     thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
     pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', pickColor:'اختاري اللون', customColor:'لون مخصص', pickThread:'اختاري الخيط', noneSel:'لسه مفيش اختيار', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
@@ -877,12 +989,13 @@ const I18N = {
     ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',dSwitch:'تبديل الحساب',swTitle:'حساباتك على الجهاز',swAdd:'إضافة حساب',swCur:'الحالي',swRemove:'إزالة من الجهاز',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
     delUserAsk:'هيتم حذف الحساب ده نهائيًا (الطلبات القديمة هتفضل محفوظة). متأكدة؟', resetTitle:'كود إعادة تعيين الباسورد', resetNote:'الكود صالح 24 ساعة ويُستخدم مرة واحدة، وبيظهر دلوقتي بس. أي كود قديم للعميل اتلغى.', copy:'نسخ', copied:'تم النسخ',
     sendWa:'إرسال على واتساب', waResetMsg:'كود إعادة تعيين الباسورد في Moonz 🌙: {c}\nصالح 24 ساعة ويُستخدم مرة واحدة.', addAdmin:'إضافة أدمن', addAdminHint:'الأدمن الجديد هيتطلب منه تغيير الباسورد أول ما يدخل.', adminAdded:'تمت إضافة الأدمن',
-    waNum:'رقم واتساب المتجر', devNum:'رقم المبرمج (واتساب)', devHint:'الرقم ده بيظهر في زرار by APP|DAM اللي تحت القايمة الجانبية.', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بتتبعتله كل الرسائل الأوتوماتيك (الطلبات ونسيت الباسورد). مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
+    waNum:'رقم واتساب المتجر', devNum:'رقم المبرمج (واتساب)', devHint:'الرقم ده بيظهر في زرار by APP|DAM اللي تحت القايمة الجانبية.', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بيتستخدم لطلب كود استعادة الباسورد بس. الأوردرات بتوصلك في الرسايل. مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
     pNotFound:'المنتج مش موجود', pColor:'اللون', pDims:'الأبعاد', pWeight:'الوزن', gram:'جم', addCart:'أضيفي للسلة', buyNow:'اشتري الآن', addedCart:'اتضاف للسلة',
     favAdd:'أضيفي للمفضلة', favRemove:'شيلي من المفضلة', favAdded:'اتضاف للمفضلة', favRemoved:'اتشال من المفضلة', related:'منتجات ذات صلة',
     prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
   },
   en: {
+    dMessages:'Messages', ordChat:'Open chat', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer',
     langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
@@ -909,16 +1022,15 @@ const I18N = {
     e_bad_credentials:'Wrong details', e_unauthorized:'Please log in again', e_token_expired:'Session expired, please log in again',
     cropTitle:'Adjust the photo', cropHint:'Drag the photo and use the slider to zoom', cropApply:'Use this photo', pickImg:'Choose a photo',
     zoomIn:'Zoom in', zoomOut:'Zoom out', avatarChanged:'Photo updated', imgUploaded:'Image uploaded', avChange:'Change photo',
-    e_image_invalid:'This image is not supported, try another one', e_image_too_big:'The image is too large even after compression', e_upload_failed:'Image upload failed, please try again',
+    e_image_invalid:'This image is not supported, try another one', e_image_too_big:'The image is too large even after compression', e_upload_failed:'Image upload failed, please try again', e_audio_invalid:'This recording is not supported', e_audio_too_big:'The recording is too large',
     e_forbidden:'Not allowed', e_bad_code:'Wrong or expired code', e_too_many_attempts:'Too many attempts, try again in an hour', e_user_not_found:'Account not found',
     searchPh:'Search products…', recent:'Recent searches', clearAll:'Clear all', clear:'Clear', noRes:'No results',
     adsTitle:'Announcements', catTitle:'Categories', bestTitle:'Best sellers', cur:'EGP', productTitle:'Product',
     homeSoon:'Nothing here yet. Products and offers are coming soon',
     cartTitle:'Cart', cItems:'Items', cSub:'Subtotal', cShip:'Shipping', cTotal:'Total', cCheckout:'Checkout', cRemove:'Remove from cart', cMissing:'This product is no longer available',
     ckTitle:'Confirm order', ckAddr:'Full address', ckLoc:'Locate me', ckLocing:'Finding your location…', ckLocHint:'Optional, but helps us deliver faster. Drag the pin to adjust', ckLocOk:'Location set', ckLocErr:'Could not get your location. Make sure GPS is on and the browser is allowed to use it',
-    ckConfirm:'Confirm order & create account', ckConfirmIn:'Confirm order', ckDone:'Your order is placed', ckWaNo:'Order placed. The WhatsApp number is not set yet, we will contact you', errAddr:'Enter your address', e_cart_empty:'Your cart is empty', e_product_missing:'A product in your cart is no longer available',
-    waOrder:'New Moonz order 🌙', waName:'Name', waPhone:'Phone', waAddr:'Address', waMap:'Location', waItems:'Order', waSub:'Subtotal', waShip:'Shipping', waShipExtra:'+ shipping fees', waTot:'Total', waId:'Order #',
-    hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?',
+    ckConfirm:'Confirm order & create account', ckConfirmIn:'Confirm order', ckDone:'Your order is placed', errAddr:'Enter your address', e_cart_empty:'Your cart is empty', e_product_missing:'A product in your cart is no longer available',
+        hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?',
     thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
     pThreads:'Threads used', addThread:'Add thread', pickColor:'Pick a colour', customColor:'Custom', pickThread:'Pick a thread', noneSel:'Nothing selected yet', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
@@ -929,7 +1041,7 @@ const I18N = {
     ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',dSwitch:'Switch account',swTitle:'Accounts on this device',swAdd:'Add account',swCur:'Current',swRemove:'Remove from this device',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
     delUserAsk:'This account will be deleted permanently (past orders are kept). Sure?', resetTitle:'Password reset code', resetNote:'Valid for 24 hours, single use, and shown only now. Any older code for this customer is cancelled.', copy:'Copy', copied:'Copied',
     sendWa:'Send via WhatsApp', waResetMsg:'Your Moonz 🌙 password reset code: {c}\nValid for 24 hours, single use.', addAdmin:'Add admin', addAdminHint:'The new admin will be asked to change the password on first login.', adminAdded:'Admin added',
-    waNum:'Store WhatsApp number', devNum:'Developer number (WhatsApp)', devHint:'This number is used by the by APP|DAM button at the bottom of the menu.', shipFeeL:'Shipping fee', stHint:'All automatic WhatsApp messages (orders, forgot password) go to this number. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
+    waNum:'Store WhatsApp number', devNum:'Developer number (WhatsApp)', devHint:'This number is used by the by APP|DAM button at the bottom of the menu.', shipFeeL:'Shipping fee', stHint:'The WhatsApp number is only used for password-reset requests. Orders arrive in Messages. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
     pNotFound:'Product not found', pColor:'Colour', pDims:'Dimensions', pWeight:'Weight', gram:'g', addCart:'Add to cart', buyNow:'Buy now', addedCart:'Added to cart',
     favAdd:'Add to favorites', favRemove:'Remove from favorites', favAdded:'Added to favorites', favRemoved:'Removed from favorites', related:'Related products',
     prodTitle:'Products', noProd:'No matching products', viewLabel:'Change layout', searchChip:'Search', removeFilter:'Remove filter'
@@ -976,6 +1088,12 @@ const ICONS = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  msg:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M12 14s-3-1.8-3-3.9A1.7 1.7 0 0 1 12 9a1.7 1.7 0 0 1 3 1.1c0 2.1-3 3.9-3 3.9z"/>',
+  send:'<path d="M4 12l16-8-5.5 16-3-6.5z"/><path d="M11.5 13.5L20 4"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  pause:'<rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>',
   login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H4"/>',
   logout:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H8"/>',
   install:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
@@ -1270,7 +1388,27 @@ const ImageTool = (() => {
     try{ return await upload(r.blob, o.kind || 'product', o.host); }
     catch(e){ toast(errMsg(e.code && e.code !== 'server_error' ? e : { code: 'upload_failed' }), 'err'); return null; }
   }
-  return { pick, upload, pickAndUpload, compress };
+  /* chat photos: no crop, just shrink (longest side <= maxSide) and compress under the byte limit -> {blob,w,h} | null */
+  function pickPlain(maxSide = 1280){
+    return new Promise(resolve => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+      document.body.appendChild(inp);
+      const cleanup = () => setTimeout(() => inp.remove(), 0);
+      inp.addEventListener('cancel', () => { cleanup(); resolve(null); });
+      inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0]; cleanup(); if(!f) return resolve(null);
+        const url = URL.createObjectURL(f);
+        try{
+          const img = await loadImg(url), k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+          resolve(await compress((c, m) => c.drawImage(img, 0, 0, w * m, h * m), w, h));
+        }catch(e){ toast(errMsg(e && e.code ? e : { code: 'image_invalid' }), 'err'); resolve(null); }
+        finally{ URL.revokeObjectURL(url); }
+      });
+      inp.click();
+    });
+  }
+  return { pick, pickPlain, upload, pickAndUpload, compress, b64 };
 })();
 
 /* avatar: pick -> crop (round) -> upload -> server saves avatarUrl on the user -> session + drawer refresh */
@@ -1919,8 +2057,7 @@ function openCheckout(){
           if(d.token){ saveSession(d.token, d.user); store.set('lastId', d.user.id); }
           store.set('ckInfo', { addr, lat: loc.lat, lng: loc.lng });
           Cart.clear(); pop.close(); renderChrome();
-          sendOrderWa(d, { name: known ? s.name : name, phone: known ? s.id : ph, addr, loc });
-          location.hash = '#/'; toast(t('ckDone'), 'ok');
+          location.hash = '#/chat/' + encodeURIComponent(d.order.id); toast(t('ckDone'), 'ok'); loadChatUnread();
         }catch(e){ toast(errMsg(e), 'err'); return false; }
       } }
     ], onClose: () => { if(map){ map.remove(); map = null; } } });
@@ -1947,16 +2084,6 @@ function openCheckout(){
     finally{ off(); }
   };
   if(loc.lat) showMap().catch(() => {});
-}
-
-/* WhatsApp message to the admin number (Settings.whatsapp): customer + order + total incl. shipping */
-function sendOrderWa(d, c){
-  const o = d.order, wa = d.whatsapp;
-  if(!wa){ toast(t('ckWaNo'), 'info'); return; }
-  const lines = o.items.map(i => `• ${lang === 'ar' ? (i.nameAr || i.nameEn) : (i.nameEn || i.nameAr)}${i.color && !/^#[0-9a-f]{3,8}$/i.test(String(i.color).trim()) ? ' (' + String(i.color).split('=')[0] + ')' : ''} × ${i.qty} = ${fmtPrice(i.price * i.qty)}`);
-  const map = c.loc && c.loc.lat ? `\n${t('waMap')}: https://www.google.com/maps?q=${c.loc.lat.toFixed(6)},${c.loc.lng.toFixed(6)}` : '';
-  const msg = `${t('waOrder')}\n${t('waId')}: ${o.id}\n${t('waName')}: ${c.name}\n${t('waPhone')}: ${c.phone}\n${t('waAddr')}: ${c.addr}${map}\n\n${t('waItems')}:\n${lines.join('\n')}\n\n${t('waSub')}: ${fmtPrice(o.subtotal)}${o.shipping > 0 ? `\n${t('waShip')}: ${fmtPrice(o.shipping)}` : ''}\n${t('waTot')}: ${fmtPrice(o.total)}${o.shipping > 0 ? '' : ' ' + t('waShipExtra')}`;
-  window.open(waLink(wa, msg), '_blank');
 }
 
 /* =====================================================
@@ -2505,12 +2632,15 @@ function initAcct(){
       catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
   apiSWR('myOrders', {}, d => {
     const host = $('#pfOrd'); if(!host) return;
-    host.innerHTML = d.items.length ? d.items.map(o => `<button type="button" class="arow" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)} · ${t('st_' + o.status) === 'st_' + o.status ? esc(o.status) : t('st_' + o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span></button>`).join('')
+    host.innerHTML = d.items.length ? d.items.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)} · ${t('st_' + o.status) === 'st_' + o.status ? esc(o.status) : t('st_' + o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}</div>`).join('')
       : `<p class="lochint" style="text-align:center">${t('pfNoOrders')}</p>`;
     host.onclick = e => {
+      const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; }
       const r = e.target.closest('.arow'); if(!r) return; const o = d.items.find(x => x.id === r.dataset.id); if(!o) return;
-      Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div>`, actions: [{ label: t('close'), kind: 'ghost' }] });
+      const pop = Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div><button type="button" class="btn ochbtn" id="acChat">${ico('msg')}${t('ordChat')}<i class="bdg"${chatCnt(o.id) ? '' : ' hidden'}>${chatCnt(o.id)}</i></button>`, actions: [{ label: t('close'), kind: 'ghost' }] });
+      const cb = $('#acChat'); if(cb) cb.onclick = () => { pop.close(); goChat(o.id); };
     };
+    host.onkeydown = e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arow,[data-chat]')){ e.preventDefault(); e.target.click(); } };
   });
 }
 
@@ -2537,13 +2667,403 @@ function initInqC(){
 /* =====================================================
    Admin orders: list + status filter + details + change status (customer gets a private notification)
    ===================================================== */
+/* =====================================================
+   Chat C2: messages icon + badge · /chats list · lite chat screen (C3 restyles it) · polling
+   Server: chatUnread / chatList / chatOpen / chatMessages / chatRead / chatSend (Code.gs C1)
+   ===================================================== */
+const chatState = { n: 0, by: {}, last: 0 };
+let chTimer = null, chatHook = null, chBusy = false;
+const wigMsg = () => { const b = $('#msgBtn'); if(!b) return; b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); };
+const chatCnt = id => Number(chatState.by[id]) || 0;
+const ordChatIc = id => `<span class="ochat" role="button" tabindex="0" data-chat="${esc(id)}" aria-label="${t('ordChat')}">${ico('msg')}<i class="bdg"${chatCnt(id) ? '' : ' hidden'}>${chatCnt(id) > 9 ? '9+' : chatCnt(id)}</i></span>`;
+const goChat = id => { location.hash = '#/chat/' + encodeURIComponent(id); };
+function paintOrdChat(){
+  document.querySelectorAll('[data-chat]').forEach(el => { const n = chatCnt(el.dataset.chat), b = el.querySelector('.bdg'); if(!b) return; b.hidden = !n; b.textContent = n > 9 ? '9+' : n; });
+}
+function paintMsgs(){
+  const b = $('#msgBtn'), n = $('#msgN'); if(!b) return;
+  const txt = chatState.n > 9 ? '9+' : String(chatState.n);
+  b.hidden = !session(); n.hidden = !chatState.n; n.textContent = txt;
+  const dn = $('#drawerMsgN'); if(dn){ dn.hidden = !chatState.n; dn.textContent = txt; }
+  paintOrdChat();
+}
+async function loadChatUnread(){
+  if(!session() || !CONFIG.API_URL){ chatState.n = 0; chatState.by = {}; chatState.last = 0; paintMsgs(); return; }
+  if(document.hidden || chBusy) return;
+  chBusy = true;
+  try{
+    const d = await api('chatUnread', {}, { silent: true });
+    const grew = d.n > chatState.n, changed = d.last !== chatState.last || d.n !== chatState.n;
+    chatState.n = d.n; chatState.by = d.by || {}; chatState.last = d.last || 0;
+    paintMsgs(); if(grew && curPath().indexOf('/chat/') !== 0) wigMsg();
+    if(changed && chatHook) chatHook();
+  }catch(e){ /* offline / old server: keep the last badge */ }
+  finally{ chBusy = false; }
+}
+const fmtHM = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); };
+const fmtChatTime = ms => { const d = new Date(Number(ms)); if(isNaN(d) || !Number(ms)) return ''; return d.toDateString() === new Date().toDateString() ? fmtHM(ms) : d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }); };
+
+/* ----- /chats : my chats (admin: all customers) ----- */
+let chatsData = [];
+const chatsPage = () => `<h2 class="sech">${t('msgTitle')}</h2><div id="chList"></div>`;
+function chPreview(c){
+  if(c.lastKind === 'text') return esc(c.lastMsg);
+  if(c.lastKind === 'image') return '📷 ' + t('msgPhoto');
+  if(c.lastKind === 'audio') return '🎤 ' + t('msgVoice');
+  if(c.lastKind === 'system') return t('msgStatus') + ': ' + ordSt(c.status);
+  return t('msgOrderSent');
+}
+function paintChats(){
+  const el = $('#chList'); if(!el) return;
+  const adm = role() === 'admin';
+  el.innerHTML = chatsData.length ? chatsData.map(c => `<button type="button" class="arow chrow${c.unread ? ' unread' : ''}" data-id="${esc(c.orderId)}">
+    ${adm ? avatarHtml(c) : `<span class="avatar">${ico('msg')}</span>`}
+    <div class="ain"><b>${adm ? esc(c.name) + ' · ' : esc(t('msgOrder')) + ' '}<bdi dir="ltr">#${esc(c.orderId)}</bdi></b><small class="chp">${chPreview(c)}</small><small><i class="stdot ${esc(c.status)}"></i>${ordSt(c.status)} · ${fmtPrice(c.total)}</small></div>
+    <span class="ctm">${fmtChatTime(c.lastAt)}</span>${c.unread ? `<i class="bdg inl">${c.unread > 9 ? '9+' : c.unread}</i>` : ''}</button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('msgNone')}</p>`;
+}
+function initChats(){
+  $('#chList').onclick = e => { const r = e.target.closest('.arow'); if(r) location.hash = '#/chat/' + encodeURIComponent(r.dataset.id); };
+  apiSWR('chatList', {}, d => { chatsData = d.items; paintChats(); }, () => { chatsData = []; paintChats(); });
+  chatHook = () => api('chatList', {}, { silent: true }).then(d => { chatsData = d.items; paintChats(); }).catch(() => {});
+}
+
+/* ----- /chat/<orderId> : chat screen (C3: collapsible order bar, day dividers, jump-down, local cache, keyboard) ----- */
+let chOid = '', chMe = '', chOrder = null, chMsgs = [], chLast = 0, chSeen = new Set(), chOpen = false, chNew = 0, chHeadKey = '';
+const chatOid = () => decodeURIComponent(curPath().slice('/chat/'.length));
+const chatPage = () => `<div class="chat"><div class="chord" id="chOrd"></div><div class="chmsgs" id="chMsgs"></div>
+  <form class="chbar empty" id="chForm" autocomplete="off"><button class="chdown" id="chDown" type="button" aria-label="${t('chDown')}">${ico('chev')}</button>
+    <div class="chprev" id="chPrev" hidden><img alt=""><button type="button" class="chx" id="chPrevX" aria-label="${t('chRemove')}">${ico('x')}</button></div>
+    <button class="chatt" id="chAtt" type="button" aria-label="${t('chAttach')}">${ico('camera')}</button><textarea id="chIn" rows="1" maxlength="1000" placeholder="${t('msgPh')}"></textarea>
+    <div class="chrec"><button type="button" class="rx" id="chRx" aria-label="${t('vcCancel')}">${ico('trash')}</button><span class="rdot"></span><span class="rt" id="chRt">0:00</span><span class="rbars">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span></div>
+    <button class="chmic" id="chMic" type="button" aria-label="${t('vcMic')}">${ico('mic')}</button><button class="chsend" type="submit" aria-label="${t('msgSend')}">${ico('send')}</button></form></div>`;
+function chOrderCard(m, nw){
+  let c = {}; try{ c = JSON.parse(m.body); }catch(e){ /* keep {} */ }
+  const rows = (c.items || []).map(l => `<div class="rw"><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('');
+  const map = c.lat !== '' && c.lat != null && c.lng !== '' && c.lng != null ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(c.lat)},${esc(c.lng)}">${t('ordMap')}</a>` : '';
+  return `<div class="chcard${nw}"><h4>${t('msgDetails')}</h4>${rows}
+    <div class="rw"><span>${t('cShip')}</span><b>${fmtPrice(c.shipping)}</b></div><div class="rw"><span>${t('cTotal')}</span><b>${fmtPrice(c.total)}</b></div><hr>
+    <div class="rw"><span>${t('msgCust')}</span><b>${esc(c.name || '')}</b></div><div class="rw"><span>${t('msgPhone')}</span><b><bdi dir="ltr">${esc(c.phone || '')}</bdi></b></div>
+    ${c.address ? `<div class="rw"><span>${t('ordAddr')}</span><b style="white-space:normal;text-align:end">${esc(c.address)}</b></div>` : ''}${map}</div>`;
+}
+const isBub = m => m && m.kind !== 'order' && m.kind !== 'system';
+const dayKey = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toDateString(); };
+function chDayLabel(ms){
+  const d = new Date(Number(ms)), n = new Date();
+  if(d.toDateString() === n.toDateString()) return t('chToday');
+  n.setDate(n.getDate() - 1); if(d.toDateString() === n.toDateString()) return t('chYest');
+  return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+}
+function chBubble(m, i){
+  const key = m.id, nw = chSeen.has(key) ? '' : ' nw'; chSeen.add(key);
+  if(m.kind === 'order') return chOrderCard(m, nw);
+  if(m.kind === 'system') return `<div class="chsys${nw}">${ico('orders')}<span>${t('msgStatus')}: ${ordSt(m.body)}</span></div>`;
+  const src = m.mediaUrl || m.localUrl || '';
+  const body = m.kind === 'audio' ? chAudioHtml(m) : m.kind === 'image' && src ? `<img class="chimg" src="${esc(src)}" alt="${t('msgPhoto')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${m.body ? `<div class="chcap">${esc(m.body)}</div>` : ''}`
+    : m.kind === 'image' ? '📷 ' + t('msgPhoto') : m.kind === 'audio' ? '🎤 ' + t('msgVoice') : esc(m.body);
+  const prev = chMsgs[i - 1], next = chMsgs[i + 1];
+  const sameP = isBub(prev) && prev.from === m.from && dayKey(prev.at) === dayKey(m.at), sameN = isBub(next) && next.from === m.from && dayKey(next.at) === dayKey(m.at);
+  const mine = m.from === chMe;
+  const tick = mine ? `<span class="tk">${m.failed ? '' : m.pending ? '🕓' : '✓'}</span>` : '';
+  return `<div class="chb${mine ? ' me' : ''}${m.kind === 'image' && src ? ' img' : ''}${m.kind === 'audio' ? ' aud' : ''}${sameN ? '' : ' tl'}${sameP ? '' : ' gap'}${m.pending ? ' pending' : ''}${m.failed ? ' failed' : ''}${nw}" data-id="${esc(m.id)}">${body}<small>${m.failed ? t('msgFailed') : fmtHM(m.at)}${tick}</small></div>`;
+}
+const chNear = () => innerHeight + scrollY >= document.body.scrollHeight - 140;
+function chUpdDown(){
+  const b = $('#chDown'); if(!b) return;
+  const near = chNear(); if(near) chNew = 0;
+  b.classList.toggle('on', !near);
+  b.innerHTML = ico('chev') + (chNew ? `<span class="bdg">${chNew > 9 ? '9+' : chNew}</span>` : '');
+}
+function paintChat(stick){
+  const host = $('#chMsgs'); if(!host) return;
+  const near = chNear();
+  let h = '', last = '';
+  chMsgs.forEach((m, i) => {
+    const k = dayKey(m.at);
+    if(k && k !== last){ last = k; h += `<div class="chday">${chDayLabel(m.at)}</div>`; }
+    h += chBubble(m, i);
+  });
+  host.innerHTML = h;
+  if(stick || near){ window.scrollTo(0, document.body.scrollHeight); chNew = 0; }
+  chUpdDown(); chAudSync();
+}
+const chCvKey = () => 'chat.' + ((session() || {}).id || '') + '.' + chOid;
+function chSave(){
+  const list = chMsgs.filter(m => !m.pending && !m.failed && String(m.id).indexOf('tmp') !== 0).slice(-60);
+  store.set(chCvKey(), { me: chMe, order: chOrder, messages: list });
+}
+function chDetHtml(o){
+  const adm = role() === 'admin'; let i = 0; const R = (a, b) => `<div class="rw" style="--i:${i++}"><span>${a}</span><b>${b}</b></div>`;
+  const items = (o.items || []).map(l => R(`${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}`, fmtPrice(l.price * l.qty))).join('');
+  const map = adm && o.lat !== '' && o.lat != null && o.lng !== '' && o.lng != null ? `<a class="rw" style="--i:${i++}" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(o.lat)},${esc(o.lng)}">${t('ordMap')}</a>` : '';
+  const st = adm ? `<div class="rw" style="--i:${i++}"><span>${t('ordStatus')}</span></div><div class="ostat" id="chSt">${ORD_ST.map(s => `<button type="button" data-s="${s}" class="${s === o.status ? 'on' : ''}"><i class="stdot ${s}"></i>${ordSt(s)}</button>`).join('')}</div>` : '';
+  return items + R(t('cShip'), fmtPrice(o.shipping)) + R(t('cTotal'), fmtPrice(o.total)) + (adm ? '<hr>' + R(t('msgPhone'), `<bdi dir="ltr">${esc(o.userId)}</bdi>`) : '') + (adm && o.address ? R(t('ordAddr'), `<span style="white-space:normal;text-align:end">${esc(o.address)}</span>`) : '') + map + st;
+}
+function paintChatHead(force){
+  const el = $('#chOrd'); if(!el || !chOrder) return;
+  const key = [chOrder.id, chOrder.status, chOrder.total, lang].join('|');
+  if(!force && key === chHeadKey) return; chHeadKey = key;
+  el.classList.toggle('open', chOpen);
+  el.innerHTML = `<button type="button" class="chtop" id="chTop" aria-expanded="${chOpen}" aria-label="${t('chToggle')}"><span class="eic">${ico('orders')}</span><div class="ain"><b>${role() === 'admin' ? esc(chOrder.name) + ' · ' : ''}<bdi dir="ltr">#${esc(chOrder.id)}</bdi></b><small><i class="stdot ${esc(chOrder.status)}"></i>${ordSt(chOrder.status)} · ${fmtPrice(chOrder.total)}</small></div><span class="chcv">${ico('chev')}</span></button>
+    <div class="chdet"><div><div class="chdin">${chDetHtml(chOrder)}</div></div></div>`;
+}
+// adds server messages; a pending local copy of my own message is dropped when the real one arrives. Returns how many the OTHER side wrote.
+function chMerge(items){
+  let other = 0;
+  items.forEach(m => {
+    if(chMsgs.some(x => x.id === m.id)) return;
+    if(m.from === chMe){ const i = chMsgs.findIndex(x => x.pending && x.kind === m.kind && x.body === m.body); if(i >= 0){ chSeen.add(m.id); chMsgs.splice(i, 1); } }
+    else if(m.kind !== 'system') other++;
+    if(m.kind === 'system' && chOrder) chOrder.status = m.body;
+    chMsgs.push(m);
+  });
+  return other;
+}
+/* ----- voice notes (C5): one shared <audio>; bubbles are re-rendered often, so their play state is re-applied by chAudSync() ----- */
+const chAu = new Audio(); chAu.preload = 'none';
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+const RATES = [1, 1.5, 2];
+let chPlay = { id: '', state: 'idle', rate: 1 }, chAuCache = new Map(), chRec = null;     // chAuCache: media id -> blob url
+const fmtDur = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const chAudKey = m => m.mediaUrl || m.id;
+function chWave(id){ let h = 7; for(let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return Array.from({ length: 30 }, () => { h = (h * 1103515245 + 12345) >>> 0; return 22 + (h >> 8) % 78; }); }
+function chAudioHtml(m){
+  const key = chAudKey(m);
+  return `<div class="chau" data-aid="${esc(key)}" data-dur="${Number(m.dur) || 0}"><button type="button" class="chpl" aria-label="${t('vcPlay')}">${ico('play')}</button><div class="chmid"><div class="chwv">${chWave(key).map(h => `<i style="height:${h}%"></i>`).join('')}</div><span class="adr">${fmtDur(m.dur)}</span></div><button type="button" class="sp" aria-label="${t('vcSpeed')}">1×</button></div>`;
+}
+function chAudSync(){
+  const real = !(chAu.currentSrc || '').startsWith('data:audio/wav');
+  document.querySelectorAll('#chMsgs .chau').forEach(b => {
+    const on = b.dataset.aid === chPlay.id, st = on ? chPlay.state : 'idle', dur = Number(b.dataset.dur) || (isFinite(chAu.duration) ? chAu.duration : 0);
+    const pl = b.querySelector('.chpl'), want = st === 'play' ? 'pause' : 'play';
+    if(pl.dataset.i !== want){ pl.dataset.i = want; pl.innerHTML = ico(want); }
+    pl.classList.toggle('load', st === 'load');
+    const p = on && real && dur ? Math.min(1, chAu.currentTime / dur) : 0, bars = b.querySelectorAll('.chwv i'), n = Math.round(p * bars.length);
+    bars.forEach((x, i) => x.classList.toggle('on', i < n));
+    b.querySelector('.adr').textContent = on && real && (st === 'play' || st === 'pause') ? fmtDur(chAu.currentTime) + ' / ' + fmtDur(dur) : fmtDur(dur);
+    b.querySelector('.sp').textContent = chPlay.rate + '×';
+  });
+}
+const chB64Blob = (b64, mime) => { const bin = atob(b64), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); };
+const chAuLive = () => !(chAu.currentSrc || '').startsWith('data:audio/wav');
+chAu.addEventListener('play', () => { if(chAuLive()){ chPlay.state = 'play'; chAudSync(); } });
+chAu.addEventListener('pause', () => { if(chAuLive() && !chAu.ended){ chPlay.state = 'pause'; chAudSync(); } });
+chAu.addEventListener('ended', () => { if(chAuLive()){ chPlay.state = 'idle'; chAu.currentTime = 0; chAudSync(); } });
+chAu.addEventListener('timeupdate', () => { if(chAuLive()) chAudSync(); });
+async function chAudToggle(key){
+  if(chPlay.id === key && chPlay.state === 'play'){ chAu.pause(); return; }
+  if(chPlay.id === key && chPlay.state === 'pause'){ chAu.play().catch(() => {}); return; }
+  if(chPlay.id === key && chPlay.state === 'load') return;
+  chAu.pause(); chAu.src = SILENT; chAu.play().catch(() => {});          // unlocks the element inside the tap (iOS blocks play() after an await)
+  chPlay = { id: key, state: 'load', rate: chPlay.rate }; chAudSync();
+  let url = chAuCache.get(key);
+  if(!url){
+    const m = chMsgs.find(x => chAudKey(x) === key); if(m && m.localUrl) url = m.localUrl;
+  }
+  if(!url){
+    try{
+      const d = await api('chatMedia', { orderId: chOid, id: key }, { silent: true });
+      url = URL.createObjectURL(chB64Blob(d.data, d.mime)); chAuCache.set(key, url);
+    }catch(e){ if(chPlay.id === key){ chPlay.state = 'idle'; chAudSync(); } toast(t('vcFail'), 'err'); return; }
+  }
+  if(chPlay.id !== key) return;                                          // another note was tapped meanwhile
+  chAu.src = url; chAu.playbackRate = chPlay.rate;
+  try{ await chAu.play(); }catch(e){ chPlay.state = 'idle'; chAudSync(); toast(t('vcFail'), 'err'); }
+}
+function chAudSeek(key, ratio, dur){
+  if(chPlay.id !== key || !chAuLive() || (chPlay.state !== 'play' && chPlay.state !== 'pause')){ chAudToggle(key); return; }
+  const d = dur || (isFinite(chAu.duration) ? chAu.duration : 0); if(d) chAu.currentTime = Math.max(0, Math.min(.999, ratio)) * d;
+  chAudSync();
+}
+function chAudStopAll(){
+  chAu.pause(); chAu.removeAttribute('src'); chPlay = { id: '', state: 'idle', rate: chPlay.rate };
+  chAuCache.forEach(u => URL.revokeObjectURL(u)); chAuCache.clear();
+}
+/* recording: tap the mic -> timer + bars -> send (or the bin to cancel); stops by itself at 60 s and sends */
+const REC_MIMES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+async function chRecStart(form, upd){
+  if(chRec) return;
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast(t('vcUnsupported'), 'err'); return; }
+  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }catch(e){ toast(t('vcDenied'), 'err'); return; }
+  const mime = REC_MIMES.find(x => MediaRecorder.isTypeSupported(x)) || '';
+  let mr; try{ mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }); }
+  catch(e){ stream.getTracks().forEach(x => x.stop()); toast(t('vcUnsupported'), 'err'); return; }
+  const rec = chRec = { mr, stream, chunks: [], t0: Date.now(), mime: (mr.mimeType || mime || 'audio/webm').split(';')[0], timer: 0 };
+  mr.ondataavailable = e => { if(e.data && e.data.size) rec.chunks.push(e.data); };
+  mr.start(250);
+  chAu.pause();
+  form.classList.add('rec'); form.classList.remove('empty'); $('#chRt').textContent = '0:00';
+  rec.timer = setInterval(() => {
+    const s = (Date.now() - rec.t0) / 1000, el = $('#chRt'); if(el) el.textContent = fmtDur(s);
+    if(s >= 60) form.requestSubmit();
+  }, 200);
+  rec.upd = upd;
+}
+function chRecEnd(){                                                      // -> Promise<{blob,dur,mime}|null>; always releases the mic and resets the composer
+  return new Promise(res => {
+    const rec = chRec; if(!rec) return res(null);
+    chRec = null; clearInterval(rec.timer);
+    const f = $('#chForm'); if(f) f.classList.remove('rec'); if(rec.upd) rec.upd();
+    const dur = (Date.now() - rec.t0) / 1000;
+    rec.mr.onstop = () => { rec.stream.getTracks().forEach(x => x.stop()); res({ blob: new Blob(rec.chunks, { type: rec.mime }), dur, mime: rec.mime }); };
+    try{ if(rec.mr.state !== 'inactive') rec.mr.stop(); else rec.mr.onstop(); }catch(e){ rec.stream.getTracks().forEach(x => x.stop()); res(null); }
+  });
+}
+function chLightbox(src){
+  const el = document.createElement('div'); el.className = 'chlb';
+  el.innerHTML = `<img alt="" referrerpolicy="no-referrer" src="${esc(src.replace(/sz=w\d+/, 'sz=w1600'))}"><button type="button" class="chlbx" aria-label="${t('close')}">${ico('x')}</button>`;
+  const im = el.querySelector('img'); let y0 = null, dy = 0;
+  const close = () => { document.removeEventListener('keydown', onKey); el.remove(); };
+  const onKey = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  im.onerror = () => { im.onerror = null; im.src = src; };
+  el.onclick = e => { if(!el.classList.contains('moved')) close(); };
+  el.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; el.classList.add('drag'); el.classList.remove('moved'); });
+  el.addEventListener('pointermove', e => { if(y0 === null) return; dy = e.clientY - y0; if(Math.abs(dy) > 6) el.classList.add('moved'); im.style.transform = `translateY(${dy}px)`; el.style.background = `rgba(0,0,0,${Math.max(.2, .92 - Math.abs(dy) / 400)})`; });
+  const end = () => { if(y0 === null) return; y0 = null; el.classList.remove('drag'); if(Math.abs(dy) > 90) close(); else { im.style.transform = ''; el.style.background = ''; setTimeout(() => el.classList.remove('moved'), 0); } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  document.body.appendChild(el);
+}
+async function chSend(m){
+  const oid = chOid; m.pending = true; m.failed = false; paintChat(true);
+  try{
+    let d;
+    if(m.kind === 'audio') d = await api('uploadAudio', { orderId: oid, mime: m.mime, data: await ImageTool.b64(m.blob), dur: m.dur }, { silent: true });   // stores the audio and posts the message
+    else{
+      if(m.kind === 'image' && !m.mediaUrl){                        // upload once; a retry after a failed send reuses the uploaded url
+        const up = await api('uploadImage', { kind: 'chat', orderId: oid, mime: 'image/jpeg', data: await ImageTool.b64(m.blob) }, { silent: true });
+        m.mediaUrl = up.url;
+      }
+      d = await api('chatSend', m.kind === 'image' ? { orderId: oid, kind: 'image', mediaUrl: m.mediaUrl, body: m.body } : { orderId: oid, body: m.body }, { silent: true });
+    }
+    if(m.localUrl){
+      if(m.kind === 'audio'){ chAuCache.set(d.message.mediaUrl, m.localUrl); if(chPlay.id === m.id) chPlay.id = d.message.mediaUrl; }   // keep the local copy: playing my own note needs no download
+      else URL.revokeObjectURL(m.localUrl);
+      m.localUrl = '';
+    }
+    if(oid !== chOid) return;
+    const i = chMsgs.indexOf(m);
+    if(chMsgs.some(x => x.id === d.message.id)){ if(i >= 0) chMsgs.splice(i, 1); }
+    else if(i >= 0) chMsgs[i] = d.message;
+    chSeen.add(d.message.id);                       // chLast is NOT moved here: the poll must still fetch anything the other side wrote meanwhile
+    chSave();
+  }catch(e){ if(oid !== chOid) return; m.pending = false; m.failed = true; toast(errMsg(e), 'err'); }
+  paintChat(true);
+}
+async function chPoll(oid){
+  if(document.hidden || oid !== chOid || !$('#chMsgs')) return;
+  try{
+    const d = await api('chatMessages', { orderId: oid, since: chLast }, { silent: true });
+    if(oid !== chOid || !d.items.length) return;
+    chLast = d.last;
+    const near = chNear(), n = chMerge(d.items);
+    if(!near) chNew += n;
+    paintChatHead(); paintChat(false); chSave();
+    if(n) api('chatRead', { orderId: oid }, { silent: true }).then(loadChatUnread).catch(() => {});
+  }catch(e){ /* next tick */ }
+}
+let chOff = null;
+function chUnbind(){ if(chOff){ chOff(); chOff = null; } document.querySelectorAll('.chlb').forEach(x => x.remove()); chRecEnd(); chAudStopAll(); }
+async function initChat(){
+  chUnbind();
+  const oid = chOid = chatOid(); chMsgs = []; chLast = 0; chOrder = null; chSeen = new Set(); chOpen = false; chNew = 0; chHeadKey = '';
+  const cached = store.get(chCvKey(), null);
+  if(cached && cached.order && cached.messages){                       // instant open from the device, refreshed below
+    chMe = cached.me; chOrder = cached.order; chMsgs = cached.messages.slice(); chMsgs.forEach(m => chSeen.add(m.id));
+    paintChatHead(true); paintChat(true);
+  }
+  try{
+    const d = await api('chatOpen', { orderId: oid }, cached ? { silent: true } : {});
+    if(oid !== chOid || !$('#chMsgs')) return;
+    const pend = chMsgs.filter(m => m.pending || m.failed);
+    chMe = d.me; chOrder = d.order; chMsgs = d.messages.concat(pend); d.messages.forEach(m => chSeen.add(m.id));
+    chLast = d.messages.length ? d.messages[d.messages.length - 1].at : 0;
+    delete chatState.by[oid]; chatState.n = Object.keys(chatState.by).reduce((n, k) => n + chatState.by[k], 0); paintMsgs(); chSave();
+  }catch(e){ if(!cached){ toast(errMsg(e), 'err'); location.replace('#/chats'); return; } }
+  if(oid !== chOid || !$('#chMsgs')) return;
+  paintChatHead(); paintChat(true);
+  const inp = $('#chIn'), form = $('#chForm');
+  const grow = () => { inp.style.height = 'auto'; inp.style.height = Math.min(110, inp.scrollHeight) + 'px'; };
+  inp.addEventListener('input', grow);
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches){ e.preventDefault(); form.requestSubmit(); } });
+  let att = null;                                                  // photo waiting in the composer: { blob, url }
+  const upd = () => { if(!chRec) form.classList.toggle('empty', !inp.value.trim() && !att); };      // empty composer -> mic, otherwise -> send
+  const prev = $('#chPrev'), clearAtt = () => { if(att){ URL.revokeObjectURL(att.url); att = null; } prev.hidden = true; inp.placeholder = t('msgPh'); upd(); };
+  inp.addEventListener('input', upd);
+  $('#chMic').onclick = () => chRecStart(form, upd);
+  $('#chRx').onclick = () => { chRecEnd(); };
+  $('#chAtt').onclick = async () => {
+    const r = await ImageTool.pickPlain(1280); if(!r || oid !== chOid) return;
+    clearAtt(); att = { blob: r.blob, url: URL.createObjectURL(r.blob) };
+    prev.querySelector('img').src = att.url; prev.hidden = false; inp.placeholder = t('chCap'); upd(); inp.focus();
+    if(chNear()) window.scrollTo(0, document.body.scrollHeight);
+  };
+  $('#chPrevX').onclick = clearAtt;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if(chRec){                                                     // finish the voice note and send it
+      const r = await chRecEnd(); if(!r || oid !== chOid) return;
+      if(r.dur < 1){ toast(t('vcShort'), 'err'); return; }
+      const m = { id: 'tmp' + Date.now() + Math.random().toString(36).slice(2, 6), from: chMe, role: role() === 'admin' ? 'admin' : 'customer', kind: 'audio', body: '', at: Date.now(), pending: true, blob: r.blob, mime: r.mime, dur: Math.min(60, Math.max(1, Math.round(r.dur))), localUrl: URL.createObjectURL(r.blob) };
+      chMsgs.push(m); chSend(m); return;
+    }
+    const v = inp.value.trim(); if(!v && !att) return;
+    inp.value = ''; grow(); inp.focus();
+    const m = { id: 'tmp' + Date.now() + Math.random().toString(36).slice(2, 6), from: chMe, role: role() === 'admin' ? 'admin' : 'customer', kind: att ? 'image' : 'text', body: v, at: Date.now(), pending: true };
+    if(att){ m.blob = att.blob; m.localUrl = att.url; att = null; prev.hidden = true; inp.placeholder = t('msgPh'); }   // the bubble now owns the blob url
+    upd(); chMsgs.push(m); chSend(m);
+  };
+  $('#chMsgs').onclick = e => {
+    const f = e.target.closest('.chb.failed'), m = f && chMsgs.find(x => x.id === f.dataset.id);
+    if(m){ chSend(m); return; }
+    const au = e.target.closest('.chau');
+    if(au){
+      const key = au.dataset.aid;
+      if(e.target.closest('.chpl')) chAudToggle(key);
+      else if(e.target.closest('.sp')){ chPlay.rate = RATES[(RATES.indexOf(chPlay.rate) + 1) % RATES.length]; chAu.playbackRate = chPlay.rate; chAudSync(); }
+      else if(e.target.closest('.chwv')){ const r = au.querySelector('.chwv').getBoundingClientRect(); chAudSeek(key, (e.clientX - r.left) / r.width, Number(au.dataset.dur)); }
+      return;
+    }
+    const im = e.target.closest('.chimg'); if(im) chLightbox(im.getAttribute('src'));
+  };
+  $('#chDown').onclick = () => { chNew = 0; window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); };
+  $('#chOrd').onclick = async e => {
+    if(e.target.closest('#chTop')){
+      chOpen = !chOpen; const el = $('#chOrd'); el.classList.toggle('open', chOpen); $('#chTop').setAttribute('aria-expanded', chOpen); return;
+    }
+    const b = e.target.closest('#chSt button'); if(!b || !chOrder || b.dataset.s === chOrder.status) return;
+    const prev = chOrder.status; chOrder.status = b.dataset.s; paintChatHead(true);
+    try{
+      const d = await api('setOrderStatus', { id: chOrder.id, status: b.dataset.s }, { silent: true });
+      if(oid !== chOid) return; chOrder.status = d.status;
+      if(typeof ordData !== 'undefined'){ const od = ordData.find(x => x.id === chOrder.id); if(od) od.status = d.status; }
+      toast(t('ordSaved'), 'ok'); paintChatHead(true); chPoll(oid);
+    }catch(er){ if(oid !== chOid) return; chOrder.status = prev; paintChatHead(true); toast(errMsg(er), 'err'); }
+  };
+  // keyboard: when it opens, keep the newest message in view
+  const vv = window.visualViewport;
+  const onVv = () => { if(document.activeElement === inp) setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 60); };
+  const onScr = () => chUpdDown();
+  inp.addEventListener('focus', onVv);
+  if(vv) vv.addEventListener('resize', onVv);
+  window.addEventListener('scroll', onScr, { passive: true });
+  // offline pill + instant catch-up when the app comes back (online / tab visible again)
+  const offB = () => { let b = $('#chOffB'); const off = navigator.onLine === false; if(off && !b){ b = document.createElement('div'); b.id = 'chOffB'; b.className = 'choff'; b.setAttribute('role', 'status'); b.textContent = t('chOffline'); document.body.appendChild(b); } else if(!off && b) b.remove(); };
+  const onNet = () => { offB(); if(navigator.onLine !== false) chPoll(oid); };
+  const onVis = () => { if(!document.hidden) chPoll(oid); };
+  window.addEventListener('online', onNet); window.addEventListener('offline', onNet); document.addEventListener('visibilitychange', onVis); offB();
+  chOff = () => { if(vv) vv.removeEventListener('resize', onVv); window.removeEventListener('scroll', onScr); window.removeEventListener('online', onNet); window.removeEventListener('offline', onNet); document.removeEventListener('visibilitychange', onVis); const b = $('#chOffB'); if(b) b.remove(); };
+  chTimer = setInterval(() => chPoll(oid), 4000);
+}
+
 const ORD_ST = ['new', 'processing', 'shipped', 'delivered', 'cancelled'];
 let ordData = [], ordFilter = 'all';
 const ordSt = s => { const k = 'st_' + s, v = t(k); return v === k ? esc(s) : v; };
 const ordPage = () => `<h2 class="sech">${t('navOrders')}</h2><div class="ostat" id="ordBar"></div><div id="ordList"></div>`;
 async function initOrders(){
   $('#ordBar').onclick = e => { const b = e.target.closest('button'); if(b){ ordFilter = b.dataset.f; paintOrders(); } };
-  $('#ordList').onclick = e => { const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
+  $('#ordList').onkeydown = e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arow,[data-chat]')){ e.preventDefault(); e.target.click(); } };
+  $('#ordList').onclick = e => { const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; } const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
   await apiSWR('adminOrders', {}, d => { ordData = d.items; paintOrders(); }, () => { ordData = []; paintOrders(); });
 }
 function paintOrders(){
@@ -2551,7 +3071,7 @@ function paintOrders(){
   const cnt = s => s === 'all' ? ordData.length : ordData.filter(o => o.status === s).length;
   bar.innerHTML = ['all'].concat(ORD_ST).map(s => `<button type="button" data-f="${s}" class="${ordFilter === s ? 'on' : ''}">${s === 'all' ? t('ordAll') : ordSt(s)}<small>${cnt(s)}</small></button>`).join('');
   const L = ordFilter === 'all' ? ordData : ordData.filter(o => o.status === ordFilter);
-  el.innerHTML = L.length ? L.map(o => `<button type="button" class="arow" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${esc(o.name)} · ${fmtDate(o.createdAt)}</small><small><i class="stdot ${esc(o.status)}"></i>${ordSt(o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span></button>`).join('')
+  el.innerHTML = L.length ? L.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${esc(o.name)} · ${fmtDate(o.createdAt)}</small><small><i class="stdot ${esc(o.status)}"></i>${ordSt(o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}</div>`).join('')
     : `<p class="lochint" style="text-align:center">${t('emptyOrders')}</p>`;
 }
 function ordPopup(o){
@@ -2568,12 +3088,14 @@ function ordPopup(o){
       <div><span>${t('ordCost')}</span><b>${fmtPrice(o.cost)}</b></div>
       <div><span>${t('ordProfit')}</span><b>${fmtPrice(o.profit)}</b></div>
     </div>${map}
+    <button type="button" class="btn ochbtn" id="ordChatBtn">${ico('msg')}${t('ordChat')}<i class="bdg"${chatCnt(o.id) ? '' : ' hidden'}>${chatCnt(o.id)}</i></button>
     <p class="hintp" style="margin:12px 0 6px">${t('ordStatus')}</p>
     <div class="ostat" id="ordSel">${ORD_ST.map(s => `<button type="button" data-s="${s}" class="${s === sel ? 'on' : ''}"><i class="stdot ${s}"></i>${ordSt(s)}</button>`).join('')}</div>`,
     actions: [{ label: t('close'), kind: 'ghost' }, { label: t('ordSetBtn'), keep: true, onClick: async p => {
       if(sel === o.status){ p.close(); return; }
       try{ const d = await api('setOrderStatus', { id: o.id, status: sel }); o.status = d.status; paintOrders(); p.close(); toast(t('ordSaved'), 'ok'); }
       catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+  const ob = $('#ordChatBtn'); if(ob) ob.onclick = () => { pop.close(); goChat(o.id); };
   const bx = $('#ordSel'); if(bx) bx.onclick = e => { const b = e.target.closest('button'); if(!b) return; sel = b.dataset.s; bx.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
 }
 
@@ -2596,6 +3118,8 @@ const ROUTES = {
   '/account': { html: acctPage, init: initAcct, inner: true, user: true },
   '/privacy': { html: privPage, init: initPriv, inner: true },
   '/inquiry': { html: inqCPage, init: initInqC, inner: true },
+  '/chats':   { html: chatsPage, init: initChats, inner: true, user: true },
+  '/chat':    { html: chatPage, init: initChat, inner: true, user: true },   // /chat/<orderId>
   '/notifications': { html: () => '<div id="ntList"></div>', init: initNotifs, inner: true, user: true },
   '/login':    { html: loginPage, inner: true, guest: true, init: initLogin },
   '/register': { html: registerPage, inner: true, guest: true, init: initRegister },
@@ -2694,7 +3218,7 @@ function buildDrawer(){
   const s = session(), r = role(), p = curPath();
   const items = [['home','dHome','/'], ['heart','dFavs','/favs']];
   if(r === 'admin') items.push(['hub','dHub','/hub']);
-  if(s) items.push(['user','dAccount','/account']);
+  if(s) items.push(['msg','dMessages','/chats'], ['user','dAccount','/account']);
   items.push(['shield','dPrivacy','/privacy'], ['chat','dInquiry','/inquiry']);
   if(!s) items.push(['login','dLogin','/login']);
   const inst = PWA.canShow();
@@ -2703,7 +3227,7 @@ function buildDrawer(){
   const avHtml = s ? `<button type="button" class="avatar lg" data-act="avatar" aria-label="${t('avChange')}">${avatar}<i class="avb">${ico('camera')}</i></button>` : `<div class="avatar lg">${avatar}</div>`;
   $('#drawer').innerHTML =
     `<div class="dh">${avHtml}<b>${esc(name)}</b>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div>` +
-    items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span></a>`).join('') +
+    items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span>${x[2] === '/chats' ? `<i class="bdg inl" id="drawerMsgN"${chatState.n ? '' : ' hidden'}>${chatState.n > 9 ? '9+' : chatState.n}</i>` : ''}</a>`).join('') +
     (inst ? `<button class="tile" style="--i:${items.length}" data-act="install">${ico('install')}<span>${t('dInstall')}</span></button>` : '') +
     (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '') +
     `<button type="button" class="devby" data-act="dev" aria-label="WhatsApp">${ico('chat')}<span>by APP|DAM</span></button>`;
@@ -2753,12 +3277,13 @@ function switchPopup(){
 }
 
 /* ---------- render ---------- */
-function renderChrome(){ buildNav(); updateNav(curPath()); loadNotifs(); }
+function renderChrome(){ buildNav(); updateNav(curPath()); loadNotifs(); loadChatUnread(); }
 function render(){
-  clearInterval(slideTimer);
+  clearInterval(slideTimer); clearInterval(chTimer); chUnbind(); chatHook = null;
   let p = curPath(), R = ROUTES[p];
   if(!R && p.indexOf('/product/') === 0) R = ROUTES['/product'];
   if(!R && p.indexOf('/hub-cat/') === 0) R = ROUTES['/hub-cat'];
+  if(!R && p.indexOf('/chat/') === 0) R = ROUTES['/chat'];
   if(!R){ p = '/'; R = ROUTES['/']; }
   if(R.admin && role() !== 'admin'){ location.replace('#/'); return; }
   if(R.guest && session()){ location.replace('#/'); return; }
@@ -2766,7 +3291,7 @@ function render(){
   closeDrawer(true);
   $('#view').innerHTML = `<div class="page">${R.html()}</div>`;
   R.init && R.init();
-  document.body.classList.toggle('inner', !!R.inner);
+  document.body.classList.toggle('inner', !!R.inner); document.body.classList.toggle('inchat', p.indexOf('/chat/') === 0);
   updateNav(p);
   if(!/^\/(login|register|forgot)/.test(p)) store.set('lastRoute', p);
   if(resume && resume.p === p){ const y = resume.y; resume = null; restoreScroll(y); } else window.scrollTo(0, 0);
@@ -2845,6 +3370,8 @@ function boot(){
   refreshSession();
   PWA.init();
   setInterval(() => loadNotifs(), 60000);
+  setInterval(loadChatUnread, 20000);                                   // chat badge (the open chat polls itself every 4s)
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) loadChatUnread(); });
   // Phase 16: cheap version check (no loader) when the app returns to the foreground or the network is back
   const recheck = () => { if(!document.hidden && navigator.onLine !== false && catData && Date.now() - catChecked > 120000) refreshCatalog(); };
   document.addEventListener('visibilitychange', recheck);
