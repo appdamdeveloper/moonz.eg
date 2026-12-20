@@ -446,6 +446,17 @@ button.avatar{padding:0;cursor:pointer}
 .ck .ro input{opacity:.7}
 .lochint{font-size:.78rem;color:var(--mut);margin:8px 0 6px}
 #ckMap{height:190px;border-radius:14px;overflow:hidden;border:1px solid var(--bd);margin-top:8px;z-index:0}
+.zhd{font-weight:800;font-size:.9rem;margin:12px 2px 8px;display:flex;align-items:center;gap:6px}.zhd i{color:#e5484d;font-style:normal}
+.zn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px 10px;border-radius:16px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;text-align:center;transition:transform .18s cubic-bezier(.3,1.5,.5,1),border-color .2s,background .2s,box-shadow .2s}
+.zbtn svg.i{width:22px;height:22px;color:var(--g);margin-bottom:2px}
+.zbtn b{font-size:.88rem;line-height:1.25}.zbtn small{font-size:.78rem;color:var(--g);font-weight:700}
+.zbtn:active{transform:scale(.95)}
+.zbtn[aria-checked=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--card));box-shadow:0 6px 18px color-mix(in srgb,var(--g) 28%,transparent);transform:translateY(-1px)}
+.zbtn[aria-checked=true]::after{content:'✓';position:absolute;top:-7px;inset-inline-end:-6px;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,var(--g),var(--gold));color:#fff;font-size:.72rem;font-weight:800;display:grid;place-items:center;animation:pop .25s}
+.zn.bad .zbtn{border-color:#e5484d;animation:shk .3s}.zerr{color:#e5484d;font-size:.8rem;font-weight:700;margin:6px 2px 0}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.stz{display:grid;grid-template-columns:1fr;gap:0}
 .locok{display:flex;align-items:center;gap:6px;color:var(--g);font-size:.8rem;font-weight:700;margin-top:6px}
 .locok svg.i{width:16px;height:16px}
 @media(min-width:900px){.cart{grid-template-columns:1.5fr 1fr;align-items:start}.cart .sumc{position:sticky;top:calc(var(--h) + 16px)}}
@@ -944,7 +955,7 @@ const root = document.documentElement;
 /* ---------- i18n ---------- */
 const I18N = {
   ar: {
-    dMessages:'الرسايل', ordChat:'فتح الشات', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل',
+    dMessages:'الرسايل', ordChat:'فتح الشات', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل',
     langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
@@ -990,13 +1001,13 @@ const I18N = {
     ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',dSwitch:'تبديل الحساب',swTitle:'حساباتك على الجهاز',swAdd:'إضافة حساب',swCur:'الحالي',swRemove:'إزالة من الجهاز',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
     delUserAsk:'هيتم حذف الحساب ده نهائيًا (الطلبات القديمة هتفضل محفوظة). متأكدة؟', resetTitle:'كود إعادة تعيين الباسورد', resetNote:'الكود صالح 24 ساعة ويُستخدم مرة واحدة، وبيظهر دلوقتي بس. أي كود قديم للعميل اتلغى.', copy:'نسخ', copied:'تم النسخ',
     sendWa:'إرسال على واتساب', waResetMsg:'كود إعادة تعيين الباسورد في Moonz 🌙: {c}\nصالح 24 ساعة ويُستخدم مرة واحدة.', addAdmin:'إضافة أدمن', addAdminHint:'الأدمن الجديد هيتطلب منه تغيير الباسورد أول ما يدخل.', adminAdded:'تمت إضافة الأدمن',
-    waNum:'رقم واتساب المتجر', devNum:'رقم المبرمج (واتساب)', devHint:'الرقم ده بيظهر في زرار by APP|DAM اللي تحت القايمة الجانبية.', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بيتستخدم لطلب كود استعادة الباسورد بس. الأوردرات بتوصلك في الرسايل. مصاريف الشحن بتتضاف على كل طلب.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
+    waNum:'رقم واتساب المتجر', devNum:'رقم المبرمج (واتساب)', devHint:'الرقم ده بيظهر في زرار by APP|DAM اللي تحت القايمة الجانبية.', shipFeeL:'مصاريف الشحن', stHint:'رقم الواتساب بيتستخدم لطلب كود استعادة الباسورد بس. الأوردرات بتوصلك في الرسايل. العميل بيختار منطقة الشحن وقت الطلب، ومصاريف الشحن بتتضاف حسب سعر المنطقة.', errNum:'اكتبي رقم صحيح', e_whatsapp_invalid:'رقم الواتساب غير صحيح',
     pNotFound:'المنتج مش موجود', pColor:'اللون', pDims:'الأبعاد', pWeight:'الوزن', gram:'جم', addCart:'أضيفي للسلة', buyNow:'اشتري الآن', addedCart:'اتضاف للسلة',
     favAdd:'أضيفي للمفضلة', favRemove:'شيلي من المفضلة', favAdded:'اتضاف للمفضلة', favRemoved:'اتشال من المفضلة', related:'منتجات ذات صلة',
     prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
   },
   en: {
-    dMessages:'Messages', ordChat:'Open chat', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer',
+    dMessages:'Messages', ordChat:'Open chat', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer',
     langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
@@ -1042,7 +1053,7 @@ const I18N = {
     ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',dSwitch:'Switch account',swTitle:'Accounts on this device',swAdd:'Add account',swCur:'Current',swRemove:'Remove from this device',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
     delUserAsk:'This account will be deleted permanently (past orders are kept). Sure?', resetTitle:'Password reset code', resetNote:'Valid for 24 hours, single use, and shown only now. Any older code for this customer is cancelled.', copy:'Copy', copied:'Copied',
     sendWa:'Send via WhatsApp', waResetMsg:'Your Moonz 🌙 password reset code: {c}\nValid for 24 hours, single use.', addAdmin:'Add admin', addAdminHint:'The new admin will be asked to change the password on first login.', adminAdded:'Admin added',
-    waNum:'Store WhatsApp number', devNum:'Developer number (WhatsApp)', devHint:'This number is used by the by APP|DAM button at the bottom of the menu.', shipFeeL:'Shipping fee', stHint:'The WhatsApp number is only used for password-reset requests. Orders arrive in Messages. The shipping fee is added to every order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
+    waNum:'Store WhatsApp number', devNum:'Developer number (WhatsApp)', devHint:'This number is used by the by APP|DAM button at the bottom of the menu.', shipFeeL:'Shipping fee', stHint:'The WhatsApp number is only used for password-reset requests. Orders arrive in Messages. The customer picks a shipping region at checkout and its price is added to the order.', errNum:'Enter a valid number', e_whatsapp_invalid:'Invalid WhatsApp number',
     pNotFound:'Product not found', pColor:'Colour', pDims:'Dimensions', pWeight:'Weight', gram:'g', addCart:'Add to cart', buyNow:'Buy now', addedCart:'Added to cart',
     favAdd:'Add to favorites', favRemove:'Remove from favorites', favAdded:'Added to favorites', favRemoved:'Removed from favorites', related:'Related products',
     prodTitle:'Products', noProd:'No matching products', viewLabel:'Change layout', searchChip:'Search', removeFilter:'Remove filter'
@@ -1124,7 +1135,8 @@ const ICONS = {
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   chevl:'<path d="M15 5l-7 7 7 7"/>',
   chevr:'<path d="M9 5l7 7-7 7"/>',
-  bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'
+  bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 
@@ -1965,7 +1977,10 @@ function initSearch(){
    Phase 10: cart page · checkout popup (account created on the fly) · map (Leaflet/OSM) · WhatsApp order message
    Prices are ALWAYS recomputed on the server (`createOrder`); the numbers here are only for display.
    ===================================================== */
-let buyNowFlag = false, shipFee = Number(store.get('shipFee', 0)) || 0;
+let buyNowFlag = false, shipZ = store.get('shipZones', {}) || {};
+const ZONES = ['alex', 'cairo', 'upper', 'canal'], ZKEY = { alex: 'zoneAlex', cairo: 'zoneCairo', upper: 'zoneUpper', canal: 'zoneCanal' };
+const zoneName = z => ZKEY[z] ? t(ZKEY[z]) : '', shipOf = z => Number(shipZ[z]) || 0;
+const zoneRow = z => z && ZKEY[z] ? `<div><span>${t('ordZone')}</span><b>${esc(zoneName(z))}</b></div>` : '';
 const cartLines = () => Cart.get().map(x => ({ x, p: findProduct(x.id) }));
 const cartSub = () => cartLines().reduce((n, l) => n + (l.p ? l.p.price * l.x.qty : 0), 0);
 
@@ -1982,14 +1997,14 @@ function cartPage(){
       <div class="qty"><button type="button" data-q="-1" aria-label="${t('zoomOut')}">${ico('minus')}</button><span>${x.qty}</span><button type="button" data-q="1" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
       <button type="button" class="cdel" data-del aria-label="${t('cRemove')}">${ico('trash')}</button></div>`;
   }).join('')}</div>
-  <section class="card sumc"><div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b>${fmtPrice(shipFee)}</b></div>
-    <div class="tot"><span>${t('cTotal')}</span><b>${fmtPrice(sub + shipFee)}</b></div></div>
+  <section class="card sumc"><div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b style="font-size:.8rem;font-weight:600">${t('shipAtCk')}</b></div>
+    <div class="tot"><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div></div>
     <button type="button" class="btn" id="cartGo">${t('cCheckout')}</button></section></div>`;
 }
 async function initCart(){
   if(!catData){ try{ await refreshCatalog(); }catch(e){} render(); return; }
   if(!catChecked || Date.now() - catChecked > 60000) refreshCatalog();
-  api('settings', {}, { silent: true }).then(s => { const f = Number(s.shippingFee) || 0; if(f !== shipFee){ shipFee = f; store.set('shipFee', f); if(curPath() === '/cart') paintCart(); } }).catch(() => {});
+  api('settings', {}, { silent: true }).then(s => { if(s.shipZones){ shipZ = s.shipZones; store.set('shipZones', shipZ); } }).catch(() => {});
   // drop lines whose product no longer exists
   const keep = Cart.get().filter(x => findProduct(x.id));
   if(keep.length !== Cart.get().length){ Cart.set(keep); toast(t('cMissing'), 'info'); paintCart(); }
@@ -2031,9 +2046,12 @@ function openCheckout(){
   const s = session(), loc = { lat: null, lng: null }; let map = null, pin = null;
   const known = !!s;                                                // logged in: name/phone/password are already known
   const last = store.get('ckInfo', {});                             // saved on the device so they are not retyped
-  const sub = cartSub();
+  const sub = cartSub(); let zone = '';
   const html = `<div class="ck">
-    <div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b>${fmtPrice(shipFee)}</b></div><div class="tot"><span>${t('cTotal')}</span><b>${fmtPrice(sub + shipFee)}</b></div></div>
+    <div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b id="ckShip">—</b></div><div class="tot"><span>${t('cTotal')}</span><b id="ckTot">${fmtPrice(sub)}</b></div></div>
+    <div class="zhd">${ico('pin')}${t('zoneT')}<i>*</i></div>
+    <div class="zn" id="ckZone" role="radiogroup" aria-label="${t('zoneT')}">${ZONES.map(z => `<button type="button" class="zbtn" role="radio" aria-checked="false" data-z="${z}">${ico('pin')}<b>${t(ZKEY[z])}</b><small data-zp="${z}">${fmtPrice(shipOf(z))}</small></button>`).join('')}</div>
+    <div class="zerr" id="ckZerr" hidden>${t('errZone')}</div>
     ${known ? '' : Fields.text('ckName', t('nameLabel'), '', 'autocomplete="name" maxlength="40"') + Fields.phone('ckPh') + Fields.pw('ckPw', t('pwLabel'), 'new-password')}
     ${Fields.text('ckAddr', t('ckAddr'), '', 'autocomplete="street-address" maxlength="200"')}
     <p class="lochint">${t('ckLocHint')}</p>
@@ -2051,10 +2069,11 @@ function openCheckout(){
           if(!Fields.pwOk(pw)){ Fields.err('ckPw', t('errPw')); bad = true; }
         }
         if(addr.length < 4){ Fields.err('ckAddr', t('errAddr')); bad = true; }
+        if(!zone){ $('#ckZone').classList.add('bad'); $('#ckZerr').hidden = false; if(!bad) $('#ckZone').scrollIntoView({ block: 'center', behavior: 'smooth' }); bad = true; }
         if(bad) return false;
         try{
           const d = await api('createOrder', { items: Cart.get().map(x => ({ id: x.id, color: x.color, qty: x.qty })),
-            name, phone: ph, password: Fields.normPw(pw), address: addr, lat: loc.lat, lng: loc.lng, lang });
+            name, phone: ph, password: Fields.normPw(pw), address: addr, lat: loc.lat, lng: loc.lng, zone, lang });
           if(d.token){ saveSession(d.token, d.user); store.set('lastId', d.user.id); }
           store.set('ckInfo', { addr, lat: loc.lat, lng: loc.lng });
           Cart.clear(); pop.close(); renderChrome();
@@ -2062,6 +2081,12 @@ function openCheckout(){
         }catch(e){ toast(errMsg(e), 'err'); return false; }
       } }
     ], onClose: () => { if(map){ map.remove(); map = null; } } });
+  const paintZ = () => {
+    $('#ckZone').querySelectorAll('.zbtn').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.z === zone)); b.querySelector('[data-zp]').textContent = fmtPrice(shipOf(b.dataset.z)); });
+    $('#ckShip').textContent = zone ? fmtPrice(shipOf(zone)) : '—'; $('#ckTot').textContent = fmtPrice(sub + (zone ? shipOf(zone) : 0));
+  };
+  $('#ckZone').onclick = e => { const b = e.target.closest('.zbtn'); if(!b) return; zone = b.dataset.z; $('#ckZone').classList.remove('bad'); $('#ckZerr').hidden = true; paintZ(); };
+  api('settings', {}, { silent: true }).then(r => { if(r.shipZones){ shipZ = r.shipZones; store.set('shipZones', shipZ); if($('#ckZone')) paintZ(); } }).catch(() => {});
   // remembered address/location from the last order (or the account itself)
   const saved = last.addr || (s && s.address) || ''; if(saved) $('#ckAddr').value = saved;
   if(last.lat){ loc.lat = last.lat; loc.lng = last.lng; }
@@ -2375,17 +2400,17 @@ function addAdminPopup(){
 }
 
 /* ----- Store settings ----- */
-const setPage = () => `<section class="card">${Fields.phone('stWa', t('waNum'))}${Fields.phone('stDev', t('devNum'))}${Fields.text('stFee', t('shipFeeL'), '', 'inputmode="decimal" maxlength="8"')}
+const setPage = () => `<section class="card">${Fields.phone('stWa', t('waNum'))}${Fields.phone('stDev', t('devNum'))}<p class="zhd" style="margin-top:4px">${ico('pin')}${t('stShipT')}</p>${ZONES.map(z => Fields.text('stZ_' + z, t(ZKEY[z]), '', 'inputmode="decimal" maxlength="8"')).join('')}
   <p class="hintp">${t('stHint')}</p><p class="hintp">${t('devHint')}</p><button class="btn" id="stSave" type="button">${t('save')}</button></section>`;
 async function initSettings(){
-  try{ const s = await api('settings'); $('#stWa').value = Fields.normPhone(s.whatsapp || ''); $('#stDev').value = Fields.normPhone(s.devWhatsapp || store.get('devWa', '')); $('#stFee').value = s.shippingFee || 0; }catch(e){ toast(errMsg(e), 'err'); }
+  try{ const s = await api('settings'); $('#stWa').value = Fields.normPhone(s.whatsapp || ''); $('#stDev').value = Fields.normPhone(s.devWhatsapp || store.get('devWa', '')); const zp = s.shipZones || {}; ZONES.forEach(z => { $('#stZ_' + z).value = zp[z] || 0; }); }catch(e){ toast(errMsg(e), 'err'); }
   $('#stSave').onclick = async () => {
-    const wa = $('#stWa').value, dev = $('#stDev').value, fee = Number($('#stFee').value.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.')); let bad = false;
+    const wa = $('#stWa').value, dev = $('#stDev').value, zp = {}; let bad = false;
     if(wa && !Fields.phoneOk(wa)){ Fields.err('stWa', t('errPhone')); bad = true; }
     if(dev && !Fields.phoneOk(dev)){ Fields.err('stDev', t('errPhone')); bad = true; }
-    if(!(fee >= 0) || $('#stFee').value.trim() === ''){ Fields.err('stFee', t('errNum')); bad = true; }
+    ZONES.forEach(z => { const raw = $('#stZ_' + z).value.trim(), v = Number(raw.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.')); if(raw === '' || !(v >= 0)){ Fields.err('stZ_' + z, t('errNum')); bad = true; } else zp[z] = v; });
     if(bad) return;
-    try{ const d = await api('adminSaveSettings', { whatsapp: wa, devWhatsapp: dev, shippingFee: fee }); store.set('devWa', dev); shipFee = Number(d.shippingFee) || 0; store.set('shipFee', shipFee); toast(t('saved'), 'ok'); }
+    try{ const d = await api('adminSaveSettings', { whatsapp: wa, devWhatsapp: dev, shipZones: zp }); store.set('devWa', dev); shipZ = d.shipZones || zp; store.set('shipZones', shipZ); toast(t('saved'), 'ok'); }
     catch(e){ toast(errMsg(e), 'err'); }
   };
 }
@@ -2638,7 +2663,7 @@ function initAcct(){
     host.onclick = e => {
       const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; }
       const r = e.target.closest('.arow'); if(!r) return; const o = d.items.find(x => x.id === r.dataset.id); if(!o) return;
-      const pop = Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div><button type="button" class="btn ochbtn" id="acChat">${ico('msg')}${t('ordChat')}<i class="bdg"${chatCnt(o.id) ? '' : ' hidden'}>${chatCnt(o.id)}</i></button>`, actions: [{ label: t('close'), kind: 'ghost' }] });
+      const pop = Popup.open({ icon: 'orders', title: esc(o.id), html: `<div class="cinfo" style="display:grid;gap:8px">${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}${zoneRow(o.zone)}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div><div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div></div><button type="button" class="btn ochbtn" id="acChat">${ico('msg')}${t('ordChat')}<i class="bdg"${chatCnt(o.id) ? '' : ' hidden'}>${chatCnt(o.id)}</i></button>`, actions: [{ label: t('close'), kind: 'ghost' }] });
       const cb = $('#acChat'); if(cb) cb.onclick = () => { pop.close(); goChat(o.id); };
     };
     host.onkeydown = e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arow,[data-chat]')){ e.preventDefault(); e.target.click(); } };
@@ -2743,7 +2768,7 @@ function chOrderCard(m, nw){
   const rows = (c.items || []).map(l => `<div class="rw"><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('');
   const map = c.lat !== '' && c.lat != null && c.lng !== '' && c.lng != null ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(c.lat)},${esc(c.lng)}">${t('ordMap')}</a>` : '';
   return `<div class="chcard${nw}"><h4>${t('msgDetails')}</h4>${rows}
-    <div class="rw"><span>${t('cShip')}</span><b>${fmtPrice(c.shipping)}</b></div><div class="rw"><span>${t('cTotal')}</span><b>${fmtPrice(c.total)}</b></div><hr>
+    ${c.zone && ZKEY[c.zone] ? `<div class="rw"><span>${t('ordZone')}</span><b>${esc(zoneName(c.zone))}</b></div>` : ''}<div class="rw"><span>${t('cShip')}</span><b>${fmtPrice(c.shipping)}</b></div><div class="rw"><span>${t('cTotal')}</span><b>${fmtPrice(c.total)}</b></div><hr>
     <div class="rw"><span>${t('msgCust')}</span><b>${esc(c.name || '')}</b></div><div class="rw"><span>${t('msgPhone')}</span><b><bdi dir="ltr">${esc(c.phone || '')}</bdi></b></div>
     ${c.address ? `<div class="rw"><span>${t('ordAddr')}</span><b style="white-space:normal;text-align:end">${esc(c.address)}</b></div>` : ''}${map}</div>`;
 }
@@ -2798,7 +2823,7 @@ function chDetHtml(o){
   const items = (o.items || []).map(l => R(`${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}`, fmtPrice(l.price * l.qty))).join('');
   const map = adm && o.lat !== '' && o.lat != null && o.lng !== '' && o.lng != null ? `<a class="rw" style="--i:${i++}" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(o.lat)},${esc(o.lng)}">${t('ordMap')}</a>` : '';
   const st = adm ? `<div class="rw" style="--i:${i++}"><span>${t('ordStatus')}</span></div><div class="ostat" id="chSt">${ORD_ST.map(s => `<button type="button" data-s="${s}" class="${s === o.status ? 'on' : ''}"><i class="stdot ${s}"></i>${ordSt(s)}</button>`).join('')}</div>` : '';
-  return items + R(t('cShip'), fmtPrice(o.shipping)) + R(t('cTotal'), fmtPrice(o.total)) + (adm ? '<hr>' + R(t('msgPhone'), `<bdi dir="ltr">${esc(o.userId)}</bdi>`) : '') + (adm && o.address ? R(t('ordAddr'), `<span style="white-space:normal;text-align:end">${esc(o.address)}</span>`) : '') + map + st;
+  return items + (o.zone && ZKEY[o.zone] ? R(t('ordZone'), esc(zoneName(o.zone))) : '') + R(t('cShip'), fmtPrice(o.shipping)) + R(t('cTotal'), fmtPrice(o.total)) + (adm ? '<hr>' + R(t('msgPhone'), `<bdi dir="ltr">${esc(o.userId)}</bdi>`) : '') + (adm && o.address ? R(t('ordAddr'), `<span style="white-space:normal;text-align:end">${esc(o.address)}</span>`) : '') + map + st;
 }
 function paintChatHead(force){
   const el = $('#chOrd'); if(!el || !chOrder) return;
@@ -3084,7 +3109,7 @@ function ordPopup(o){
       ${o.address ? `<div><span>${t('ordAddr')}</span><b style="text-align:end">${esc(o.address)}</b></div>` : ''}
       <div><span>${fmtDate(o.createdAt)}</span><b></b></div>
       ${o.items.map(l => `<div><span>${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}</span><b>${fmtPrice(l.price * l.qty)}</b></div>`).join('')}
-      <div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div>
+      ${zoneRow(o.zone)}<div><span>${t('cShip')}</span><b>${fmtPrice(o.shipping)}</b></div>
       <div><span>${t('cTotal')}</span><b>${fmtPrice(o.total)}</b></div>
       <div><span>${t('ordCost')}</span><b>${fmtPrice(o.cost)}</b></div>
       <div><span>${t('ordProfit')}</span><b>${fmtPrice(o.profit)}</b></div>
