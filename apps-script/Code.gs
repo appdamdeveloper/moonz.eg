@@ -18,6 +18,7 @@ const CFG = {
   IMG_MAX_BYTES: 520 * 1024,                            // client compresses to 500KB; small tolerance here
   PRIVACY_SHEET_ID: '1WfR0LtwUAkvDGQuI8WrKagkztQdFsklKpywrziFJMEw',   // A1 = Arabic policy, B1 = English policy
   AUDIO_MAX_BYTES: 450 * 1024,   // C5: one voice note (<= 60 s of low-bitrate opus / aac is ~250 KB)
+  FCM_PROJECT_ID: 'moonz-b57be',   // Firebase project used for push notifications (service-account key lives in Script Properties: FCM_SERVICE_ACCOUNT)
   IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad', 'chat']
 };
 
@@ -40,6 +41,8 @@ const SCHEMA = {
   Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at'],   // audio: mediaUrl = Media id (C5)
   // Voice notes (C5): base64 in chunks of <= 45k chars (a cell holds 50k). One note = rows with the same id, ordered by seq.
   Media: ['id', 'orderId', 'seq', 'mime', 'data'],
+  // Push: one row per device (FCM token). A device always belongs to the LAST account that signed in on it. role is copied from the server at sign-in.
+  Tokens: ['token', 'userId', 'role', 'platform', 'createdAt', 'lastSeen'],
   Settings: ['key', 'value']
 };
 const ORDER_STATUSES = ['new', 'processing', 'shipped', 'delivered', 'cancelled'];
@@ -67,6 +70,7 @@ function setup() {
   ss.getSheetByName('ResetCodes').getRange('A:A').setNumberFormat('@');
   ss.getSheetByName('Orders').getRange('B:B').setNumberFormat('@');
   ss.getSheetByName('Notifications').getRange('B:B').setNumberFormat('@');
+  ss.getSheetByName('Tokens').getRange('B:B').setNumberFormat('@');
   ss.getSheetByName('Inquiries').getRange('B:B').setNumberFormat('@');
   ss.getSheetByName('Chats').getRange('B:B').setNumberFormat('@');
   ss.getSheetByName('Messages').getRange('C:C').setNumberFormat('@');
@@ -191,7 +195,7 @@ const ACTIONS = {
       if (String(u.id) === String(me.id)) throw E_('forbidden');
       if (findUser_(phone)) throw E_('phone_taken');
       patch.id = phone;
-      [['Orders', 'userId'], ['Notifications', 'toUser'], ['Inquiries', 'userId'], ['ResetCodes', 'phone'], ['Chats', 'userId'], ['Messages', 'from']].forEach(x =>
+      [['Orders', 'userId'], ['Notifications', 'toUser'], ['Inquiries', 'userId'], ['ResetCodes', 'phone'], ['Chats', 'userId'], ['Messages', 'from'], ['Tokens', 'userId']].forEach(x =>
         readAll_(x[0]).forEach(row => { if (String(row[x[1]]) === String(u.id)) { const pt = {}; pt[x[1]] = phone; updateRow_(x[0], row._row, pt); } }));
     }
     updateRow_('Users', u._row, patch);
@@ -207,6 +211,7 @@ const ACTIONS = {
     if (u.role === 'admin') throw E_('forbidden');
     const codes = readAll_('ResetCodes').filter(c => String(c.phone) === String(u.id)).map(c => c._row).sort((a, b) => b - a);
     codes.forEach(row => sheet_('ResetCodes').deleteRow(row));
+    if (sheet_('Tokens')) deleteRows_('Tokens', 'userId', u.id);
     sheet_('Users').deleteRow(u._row);
     return { deleted: true };
   },
@@ -270,6 +275,7 @@ const ACTIONS = {
     const title = String(r.title || '').trim().slice(0, 60), body = String(r.body || '').trim().slice(0, 300);
     if (!title || !body) throw E_('missing_fields');
     addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: '*', title: title, body: body, read: false, createdAt: new Date().toISOString() });
+    pushTo_('*', title, body, { type: 'announce', url: '#/notifications', tag: 'announce' });
     return { sent: true };
   },
 
@@ -288,6 +294,7 @@ const ACTIONS = {
     if (!q) throw E_('not_found');
     updateRow_('Inquiries', q._row, { reply: reply });
     addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: String(q.userId), title: 'رد على استفسارك · Reply to your inquiry', body: reply, read: false, createdAt: new Date().toISOString() });
+    pushTo_(String(q.userId), 'رد على استفسارك 💬', reply.slice(0, 140), { type: 'inquiry', url: '#/notifications', tag: 'inquiry' });
     return { item: clean_(Object.assign({}, q, { reply: reply })) };
   },
 
@@ -342,6 +349,27 @@ const ACTIONS = {
   },
 
   me(r) { return { user: publicUser_(auth_(r)) }; },
+
+  // PUSH. Registers this device's FCM token for the signed-in user (upsert by token). req: { token, fcm, platform } -> { saved }
+  savePushToken(r) {
+    const u = auth_(r);
+    const fcm = String(r.fcm || '');
+    if (fcm.length < 50 || fcm.length > 600 || !/^[A-Za-z0-9_:\-]+$/.test(fcm)) throw E_('missing_fields');
+    if (!sheet_('Tokens')) setupPush();
+    const now = new Date().toISOString();
+    const patch = { userId: String(u.id), role: String(u.role), platform: String(r.platform || '').slice(0, 20), lastSeen: now };
+    const row = readAll_('Tokens').find(x => String(x.token) === fcm);
+    if (row) updateRow_('Tokens', row._row, patch);
+    else addRow_('Tokens', Object.assign({ token: fcm, createdAt: now }, patch));
+    return { saved: true };
+  },
+  // Called on logout so the next person on this device does not get the previous account's notifications. req: { token, fcm }
+  removePushToken(r) {
+    auth_(r);
+    const fcm = String(r.fcm || '');
+    if (fcm && sheet_('Tokens')) deleteRows_('Tokens', 'token', fcm);
+    return { removed: true };
+  },
 
   // Phase 6. Any logged-in user may upload an avatar (and it is saved on their row); every other kind is admin only.
   // req: { token, kind, mime:'image/jpeg'|'image/png'|'image/webp', data:<base64 without prefix>, orderId (kind 'chat' only) } -> { id, url }
@@ -531,6 +559,7 @@ const ACTIONS = {
       const L = STATUS_TXT[st];
       addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: String(o.userId), title: 'تحديث طلبك · Order update',
         body: L[0] + ' · ' + L[1] + '\n#' + o.id, read: false, createdAt: new Date().toISOString() });
+      pushTo_(String(o.userId), 'تحديث طلبك 🧶', L[0] + ' · #' + o.id, { type: 'order', orderId: String(o.id), url: '#/chat/' + encodeURIComponent(o.id), tag: 'order-' + o.id });
       if (findChat_(o.id)) addMessage_(String(o.id), '', 'system', 'system', st, '', 0, true);   // quiet: the bell already notifies
     }
     return { id: String(o.id), status: st };
@@ -554,6 +583,7 @@ const ACTIONS = {
     if (u.role === 'admin') throw E_('forbidden');
     if (!verifyPw_(normPw_(r.password), u.passHash)) throw E_('bad_credentials');
     deleteRows_('ResetCodes', 'phone', u.id); deleteRows_('Notifications', 'toUser', u.id); deleteRows_('Inquiries', 'userId', u.id);
+    if (sheet_('Tokens')) deleteRows_('Tokens', 'userId', u.id);
     deleteChatsOf_(u.id);
     sheet_('Users').deleteRow(u._row);
     return { deleted: true };
@@ -762,7 +792,7 @@ function publicUser_(u) {
 }
 
 /* ---------- Sheet helpers ---------- */
-const TEXT_COLS = { Chats: [2], Messages: [3] };
+const TEXT_COLS = { Chats: [2], Messages: [3], Tokens: [2] };
 function sheet_(name) { return SpreadsheetApp.openById(CFG.SHEET_ID).getSheetByName(name); }
 
 function readAll_(name) {
@@ -930,6 +960,7 @@ function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet) {
     updateRow_('Chats', c._row, patch);
   }
   CacheService.getScriptCache().put('cm_' + orderId, String(at), 21600);
+  if (!quiet && c && kind !== 'system') pushForMessage_(c, orderId, role, kind, body);   // push to the OTHER side
   return m;
 }
 function markRead_(c, u) {
@@ -979,3 +1010,104 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 
 // two words at least (first + last name), each 2+ characters
 function nameOk_(n) { var w = String(n || '').trim().split(/\s+/).filter(Boolean); return w.length >= 2 && w.every(function (x) { return x.length >= 2; }); }
+
+
+/* =====================================================================
+   PUSH NOTIFICATIONS — Firebase Cloud Messaging (HTTP v1)
+   Needs Script Property FCM_SERVICE_ACCOUNT (the whole service-account JSON). Never put that file in the repo.
+   ===================================================================== */
+
+/** RUN ONCE from the editor (Run > setupPush): creates the Tokens tab. Safe to run again. */
+function setupPush() {
+  const ss = SpreadsheetApp.openById(CFG.SHEET_ID);
+  let sh = ss.getSheetByName('Tokens') || ss.insertSheet('Tokens');
+  const cols = SCHEMA.Tokens;
+  sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  sh.getRange('B:B').setNumberFormat('@');
+  Logger.log('Tokens tab ready.');
+}
+
+/** Test 1 (editor): proves the service-account key works. */
+function testPushAuth() { Logger.log(fcmAccessToken_() ? 'OK: access token generated' : 'FAILED'); }
+
+/** Test 2 (editor): sends a test notification to every ADMIN device that is registered. */
+function testPushSend() { pushTo_('admins', 'Moonz 🔔', 'تجربة إشعار — لو وصلتك يبقى كله تمام ✅', { type: 'test', url: '#/', tag: 'test' }); Logger.log('sent (check the device)'); }
+
+// OAuth access token for FCM, from the service account (cached ~50 min)
+function fcmAccessToken_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('fcm_at'); if (hit) return hit;
+  const raw = PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT');
+  if (!raw) throw new Error('FCM_SERVICE_ACCOUNT is missing in Script Properties');
+  const sa = JSON.parse(raw);
+  const now = Math.floor(Date.now() / 1000);
+  const enc = o => Utilities.base64EncodeWebSafe(JSON.stringify(o)).replace(/=+$/, '');
+  const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({
+    iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
+  });
+  const sig = Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(unsigned, sa.private_key)).replace(/=+$/, '');
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post', muteHttpExceptions: true,
+    payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: unsigned + '.' + sig }
+  });
+  const tok = JSON.parse(res.getContentText()).access_token;
+  if (!tok) throw new Error('fcm auth failed: ' + res.getContentText().slice(0, 200));
+  cache.put('fcm_at', tok, 3000);
+  return tok;
+}
+
+// target: '*' = every device | 'admins' = every admin device | '<phone>' = that customer's devices.
+// Data-only message + HIGH priority (Android) + Urgency:high (web push) so it wakes the device at once; sw.js shows it.
+// Never throws: a push problem must not break the action that triggered it.
+function pushTo_(target, title, body, data) {
+  try {
+    if (!PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT')) return;   // push not set up yet
+    let rows = readAll_('Tokens');
+    if (target === 'admins') rows = rows.filter(x => String(x.role) === 'admin');
+    else if (target !== '*') rows = rows.filter(x => String(x.userId) === String(target));
+    if (!rows.length) return;
+    const at = fcmAccessToken_();
+    const url = 'https://fcm.googleapis.com/v1/projects/' + CFG.FCM_PROJECT_ID + '/messages:send';
+    const d = {};
+    Object.keys(data || {}).forEach(k => { d[k] = String(data[k]); });
+    d.title = String(title || 'Moonz'); d.body = String(body || '');
+    const dead = [];
+    for (let i = 0; i < rows.length; i += 40) {
+      const chunk = rows.slice(i, i + 40);
+      const res = UrlFetchApp.fetchAll(chunk.map(x => ({
+        url: url, method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { Authorization: 'Bearer ' + at },
+        payload: JSON.stringify({ message: {
+          token: String(x.token), data: d,
+          android: { priority: 'HIGH', ttl: '86400s' },
+          webpush: { headers: { Urgency: 'high', TTL: '86400' } }
+        } })
+      })));
+      res.forEach((rs, j) => {
+        const code = rs.getResponseCode();
+        if (code < 300) return;
+        const txt = rs.getContentText();
+        if (code === 404 || /UNREGISTERED|not a valid FCM registration token/.test(txt)) dead.push(String(chunk[j].token));   // uninstalled / expired device
+        else console.error('fcm ' + code, txt.slice(0, 300));
+      });
+    }
+    if (dead.length) dropTokens_(dead);
+  } catch (e) { console.error('pushTo_', e && e.stack || e); }
+}
+function dropTokens_(list) {
+  const set = {}; list.forEach(t => { set[t] = 1; });
+  readAll_('Tokens').filter(x => set[String(x.token)]).map(x => x._row).sort((a, b) => b - a).forEach(row => sheet_('Tokens').deleteRow(row));
+}
+// A chat message goes to the OTHER side: admin -> that customer, customer -> all admins.
+function pushForMessage_(c, orderId, role, kind, body) {
+  try {
+    const url = '#/chat/' + encodeURIComponent(orderId), tag = 'chat-' + orderId;
+    const txt = kind === 'image' ? '📷 صورة' + (body ? ' · ' + String(body).slice(0, 80) : '') : kind === 'audio' ? '🎤 رسالة صوتية' : String(body || '').slice(0, 140);
+    if (role === 'admin') { pushTo_(String(c.userId), 'Moonz 💬', txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag }); return; }
+    const u = findUser_(String(c.userId)), nm = u ? String(u.name) : 'عميلة';
+    if (kind === 'order') pushTo_('admins', '🛍️ طلب جديد', nm + ' · #' + orderId, { type: 'order', orderId: String(orderId), url: url, tag: 'order-' + orderId });
+    else pushTo_('admins', '💬 ' + nm, txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag });
+  } catch (e) { console.error('pushForMessage_', e && e.stack || e); }
+}
