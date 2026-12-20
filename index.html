@@ -63,6 +63,8 @@ html.th-anim,html.th-anim *,html.th-anim *::before,html.th-anim *::after{
   transition:left .55s ease-in-out,transform .55s ease-in-out;
 }
 #logo svg{height:30px;width:auto;display:block}
+/* light mode: pale gold vanishes on the pink-cream header, so use a deeper gold */
+[data-theme=light] #logo svg{stroke:url(#goldDeep)}
 body.inner #logo{left:50%;transform:translate(-50%,-50%)}
 #tools{display:flex;align-items:center;gap:8px;z-index:2;margin-inline-start:auto}
 .icon-btn{position:relative;min-width:40px;height:40px;border-radius:12px;display:inline-flex;gap:3px;justify-content:center;align-items:center;padding:0 8px}
@@ -252,6 +254,9 @@ main{padding:calc(var(--h) + env(safe-area-inset-top) + 20px) 16px calc(100px + 
   <defs>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#c9a063"/><stop offset=".5" stop-color="#f3e1b5"/><stop offset="1" stop-color="#c9a063"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a87a35"/><stop offset=".5" stop-color="#cfa257"/><stop offset="1" stop-color="#a87a35"/>
     </linearGradient>
     <symbol id="wordmark" viewBox="0 0 250 80">
       <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
