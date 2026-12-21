@@ -204,8 +204,7 @@ body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 /* cute bouncing balls — loading indicator for small tasks (buttons, uploads, chips); the Moonz logo loader stays for page-level loads */
 .balls{--s:15px;--h:-26px;display:inline-flex;align-items:flex-end;justify-content:center;gap:calc(var(--s) * .6);height:calc(var(--s) * 3);pointer-events:none}
 .balls i{display:block;width:var(--s);height:var(--s);border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,#fffa 0 16%,transparent 42%),var(--bc,var(--g));
-  box-shadow:0 3px 8px color-mix(in srgb,var(--g) 35%,transparent);
+  background:#fff;
   animation:ballUp .62s cubic-bezier(.3,.1,.5,1) infinite alternate;transform-origin:50% 100%}
 .balls i:nth-child(1){--bc:var(--g)}
 .balls i:nth-child(2){--bc:color-mix(in srgb,var(--g) 50%,var(--g2));animation-delay:.14s}
@@ -366,7 +365,7 @@ button.avatar{padding:0;cursor:pointer}
 .pg.m3 .pc .pi{margin:3px 3px 0;border-radius:12px}
 .pc .pb{display:grid;gap:5px;padding:10px 12px 12px;min-width:0;align-content:start}
 .pc .pn{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc .pp{color:var(--g);font-weight:700;font-size:.9rem}
+.pc .pp{color:var(--g);font-weight:700;font-size:.9rem;border:0;border-radius:0;background:none;margin:0;overflow:visible}
 .pc .pbs{position:absolute;top:11px;inset-inline-start:11px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:#0006;color:#fff;font-size:.7rem;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .pc .pbs svg.i{width:12px;height:12px;color:var(--gold2)}
 .cd{display:flex;align-items:center;gap:5px;min-height:14px}
@@ -816,7 +815,8 @@ body.kb .pwab{display:none}
   background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .15s}
 .bz .balls{--s:9px;--h:-12px}
 .btn.busy{color:transparent}.btn.busy .bz{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.btn.busy .bz .balls i{background:#fff;box-shadow:none}
+.bz .balls,.delload .balls{box-sizing:border-box;padding:0 10px 4px;border-radius:99px;background:linear-gradient(135deg,var(--g),var(--g2))}
+.btn.busy .bz .balls{padding:0;background:none}
 .btn.busy,.btn.busy:disabled{opacity:1}
 @keyframes bzspin{to{transform:rotate(360deg)}}
 /* thin pink ring (follows the theme's pink) — image uploads and the floating chip */
@@ -3806,6 +3806,7 @@ function switchPopup(){
 
 /* ---------- render ---------- */
 function renderChrome(){ buildNav(); updateNav(curPath()); loadNotifs(); loadChatUnread(); }
+let shownPath = null; const scrollMem = {};
 function render(){
   clearInterval(slideTimer); clearInterval(chTimer); chUnbind(); chatHook = null;
   let p = curPath(), R = ROUTES[p];
@@ -3816,13 +3817,16 @@ function render(){
   if(R.admin && role() !== 'admin'){ location.replace('#/'); return; }
   if(R.guest && session()){ location.replace('#/'); return; }
   if(R.user && !session()){ location.replace('#/login'); return; }
+  // remember where we were on the page being left (must run before it is replaced)
+  const from = shownPath; if(from !== null) scrollMem[from] = scrollY; shownPath = p;
+  const backY = /^\/(product|chat)\//.test(from || '') && from !== p ? scrollMem[p] : 0;
   closeDrawer(true);
   $('#view').innerHTML = `<div class="page">${R.html()}</div>`;
   R.init && R.init();
   document.body.classList.toggle('inner', !!R.inner); document.body.classList.toggle('inchat', p.indexOf('/chat/') === 0);
   updateNav(p);
   if(!/^\/(login|register|forgot)/.test(p)) store.set('lastRoute', p);
-  if(resume && resume.p === p){ const y = resume.y; resume = null; restoreScroll(y); } else window.scrollTo(0, 0);
+  if(resume && resume.p === p){ const y = resume.y; resume = null; restoreScroll(y); } else if(backY) restoreScroll(backY); else window.scrollTo(0, 0);
 }
 /* reopening the app lands on the last page at the same scroll position (data comes from the local copy, so it is instant) */
 let resume = null;
