@@ -281,7 +281,7 @@ const ACTIONS = {
     const item = upsert_('Ads', r.id, patch);
     bumpVersion_();
     // push to every device only for a NEW ad that is visible to customers (editing an old ad stays silent)
-    if (isNew && active) pushTo_('*', 'Moonz 📢', [textAr, textEn].filter(Boolean).join(' · '), { type: 'ad', url: '#/', tag: 'ad-' + String(item.id) });
+    if (isNew && active) pushTo_('customers', 'Moonz 📢', [textAr, textEn].filter(Boolean).join(' · '), { type: 'ad', url: '#/', tag: 'ad-' + String(item.id) });
     return { item: clean_(item) };
   },
   deleteAd(r) { auth_(r, 'admin'); const d = del_('Ads', r.id); bumpVersion_(); return d; },
@@ -290,7 +290,7 @@ const ACTIONS = {
     const title = String(r.title || '').trim().slice(0, 60), body = String(r.body || '').trim().slice(0, 300);
     if (!title || !body) throw E_('missing_fields');
     addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: '*', title: title, body: body, read: false, createdAt: new Date().toISOString() });
-    pushTo_('*', title, body, { type: 'announce', url: '#/notifications', tag: 'announce' });
+    pushTo_('customers', title, body, { type: 'announce', url: '#/notifications', tag: 'announce' });
     return { sent: true };
   },
 
@@ -1117,7 +1117,7 @@ function fcmAccessToken_() {
   return tok;
 }
 
-// target: '*' = every device | 'admins' = every admin device | '<phone>' = that customer's devices.
+// target: '*' = every device | 'customers' = every NON-admin device | 'admins' = every admin device | '<phone>' = that customer's devices.
 // Data-only message + HIGH priority (Android) + Urgency:high (web push) so it wakes the device at once; sw.js shows it.
 // Never throws: a push problem must not break the action that triggered it.
 function pushTo_(target, title, body, data) {
@@ -1125,6 +1125,7 @@ function pushTo_(target, title, body, data) {
     if (!PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT')) return;   // push not set up yet
     let rows = readAll_('Tokens');
     if (target === 'admins') rows = rows.filter(x => String(x.role) === 'admin');
+    else if (target === 'customers') rows = rows.filter(x => String(x.role) !== 'admin');
     else if (target !== '*') rows = rows.filter(x => String(x.userId) === String(target));
     if (!rows.length) return;
     const at = fcmAccessToken_();
