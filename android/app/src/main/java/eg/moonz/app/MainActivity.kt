@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(root)
+        applyTheme(getSharedPreferences("moonz", MODE_PRIVATE).getBoolean("dark", false))
 
         web.settings.apply {
             javaScriptEnabled = true
@@ -209,11 +210,21 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun theme(dark: Boolean) = runOnUiThread {
-            root.setBackgroundColor(if (dark) 0xFF150D1C.toInt() else 0xFFFFF3F6.toInt())
-            WindowCompat.getInsetsController(window, root).apply {
-                isAppearanceLightStatusBars = !dark
-                isAppearanceLightNavigationBars = !dark
-            }
+            prefs.edit().putBoolean("dark", dark).apply()
+            applyTheme(dark)
+        }
+    }
+
+    /** status + navigation bars take the app's own background colour */
+    @Suppress("DEPRECATION")
+    private fun applyTheme(dark: Boolean) {
+        val color = if (dark) 0xFF150D1C.toInt() else 0xFFFFF3F6.toInt()
+        root.setBackgroundColor(color)
+        window.statusBarColor = color          // ignored on Android 15+, where root shows through
+        window.navigationBarColor = if (dark || Build.VERSION.SDK_INT >= 26) color else 0xFF000000.toInt()
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 }
