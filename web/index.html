@@ -2712,20 +2712,21 @@ function paintAdsAdm(){
   el.innerHTML = adData.length ? adData.map(a => `<button type="button" class="arow${a.active ? '' : ' off'}" data-id="${esc(a.id)}"><span class="eic" style="color:var(--g)">${ico('mega')}</span><div class="ain"><b>${esc(pickL(a, 'text') || '—')}</b></div></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
 }
+const prodPick = () => `<div class="field"><label for="ntProd">${lang === 'ar' ? 'يفتح منتج (اختياري)' : 'Opens product (optional)'}</label><select id="ntProd" style="width:100%;padding:10px;border-radius:10px;font:inherit"><option value="">${lang === 'ar' ? 'بدون منتج' : 'No product'}</option>${((catData && catData.products) || []).map(p => `<option value="${esc(p.id)}">${esc(pickL(p, 'name') || p.id)}</option>`).join('')}</select></div>`;
 function editAd(id){
   const cur = adData.find(x => x.id === id) || { active: true };
   formPopup(t('hubAds'), [{ k: 'textAr', label: t('adAr'), req: 1, max: 120 }, { k: 'textEn', label: t('adEn'), max: 120 }], { textAr: cur.textAr, textEn: cur.textEn },
     async o => {
-      const d = await api('saveAd', { id, textAr: o.textAr, textEn: o.textEn, active: $('#adOn').checked });
+      const d = await api('saveAd', { id, textAr: o.textAr, textEn: o.textEn, active: $('#adOn').checked, productId: id ? '' : $('#ntProd').value });
       const i = adData.findIndex(x => x.id === d.item.id); if(i >= 0) adData[i] = d.item; else adData.unshift(d.item);
       paintAdsAdm(); reloadCat().catch(() => {});
     },
     id ? async () => { await api('deleteAd', { id }); adData = adData.filter(x => x.id !== id); paintAdsAdm(); reloadCat().catch(() => {}); } : null,
-    `<label class="chk"><input type="checkbox" id="adOn"${cur.active ? ' checked' : ''}> ${t('adOn')}</label>`);
+    (id ? '' : prodPick()) + `<label class="chk"><input type="checkbox" id="adOn"${cur.active ? ' checked' : ''}> ${t('adOn')}</label>`);
 }
 function sendAnn(){
   formPopup(t('annSend'), [{ k: 'title', label: t('annTitle'), req: 1, max: 60 }, { k: 'body', label: t('annBody'), req: 1, max: 300 }], {},
-    o => api('sendAnnouncement', { title: o.title, body: o.body }), null);
+    o => api('sendAnnouncement', { title: o.title, body: o.body, productId: $('#ntProd').value }), null, prodPick());
 }
 
 /* ----- Inquiries ----- */
@@ -2845,7 +2846,7 @@ async function initNotifs(){
   const paintList = () => {
     host.innerHTML = notif.items.length
       ? `<div class="clrbar"><button type="button" class="clrb" id="ntClr">${ico('bin')}${t('ntClear')}</button></div>` + snap.filter(x => notif.items.includes(x.n)).map(x =>
-        `<div class="ntc${x.isNew ? ' new' : ''}" data-id="${esc(x.n.id)}"><button type="button" class="binb" data-del="${esc(x.n.id)}" aria-label="${t('ntDelOne')}">${ico('bin')}</button><b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small></div>`).join('')
+        `<div class="ntc${x.isNew ? ' new' : ''}" data-id="${esc(x.n.id)}" data-prod="${esc(x.n.productId || '')}"><button type="button" class="binb" data-del="${esc(x.n.id)}" aria-label="${t('ntDelOne')}">${ico('bin')}</button><b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small></div>`).join('')
       : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
   };
   paintList();
@@ -2862,6 +2863,8 @@ async function initNotifs(){
   });
   host.onclick = async e => {
     const b = e.target.closest('[data-del]');
+    const pc = !b && e.target.closest('[data-prod]');
+    if(pc && pc.dataset.prod){ openProduct(pc.dataset.prod); return; }
     if(b){
       const n = notif.items.find(x => x.id === b.dataset.del), card = b.closest('.ntc'); if(!n) return;
       try{ await delNotifs([n], false); }catch(err){ toast(errMsg(err), 'err'); return; }
@@ -2951,6 +2954,10 @@ const inqCPage = () => session()
   : `<section class="card empty"><div class="eic">${ico('chat')}</div><h2>${t('dInquiry')}</h2><p>${t('iqLogin')}</p><button class="btn" id="iqLg" type="button">${t('dLogin')}</button></section>`;
 function initInqC(){
   const lg = $('#iqLg'); if(lg){ lg.onclick = () => { location.hash = '#/login'; }; return; }
+  if(role() === 'admin'){ location.replace('#/chats'); return; }
+  $('#iqGo').closest('section').hidden = true;
+  api('customChat', { kind: 'inquiry' }).then(d => { if(curPath() === '/inquiry') location.replace('#/chat/' + encodeURIComponent(d.orderId)); })
+    .catch(e => { const s = $('#iqGo'); if(s) s.closest('section').hidden = false; toast(errMsg(e), 'err'); });
   $('#iqGo').onclick = async () => {
     const v = $('#iqMsg').value.trim(); if(v.length < 3){ Fields.err('iqMsg', t('errReq')); return; }
     try{ await api('sendInquiry', { msg: v }); $('#iqMsg').value = ''; toast(t('iqOk'), 'ok'); }catch(e){ toast(errMsg(e), 'err'); }
@@ -3024,7 +3031,7 @@ function paintChats(){
   const adm = role() === 'admin';
   el.innerHTML = (chatsData.length ? `<div class="clrbar"><button type="button" class="clrb" id="chClrAll">${ico('bin')}${t('chClearAll')}</button></div>` : '') + (chatsData.length ? chatsData.map(c => `<button type="button" class="arow chrow${c.unread ? ' unread' : ''}" data-id="${esc(c.orderId)}">
     ${adm ? avatarHtml(c) : `<span class="avatar">${ico('msg')}</span>`}
-    <div class="ain"><b>${isCustomChat(c.orderId) ? (adm ? esc(c.name) + ' · ' : '') + esc(t('coTitle')) : (adm ? esc(c.name) + ' · ' : esc(t('msgOrder')) + ' ') + `<bdi dir="ltr">#${esc(c.orderId)}</bdi>`}</b><small class="chp">${chPreview(c)}</small>${isCustomChat(c.orderId) ? '' : `<small><i class="stdot ${esc(c.status)}"></i>${ordSt(c.status)} · ${fmtPrice(c.total)}</small>`}</div>
+    <div class="ain"><b>${isCustomChat(c.orderId) ? (adm ? esc(c.name) + ' · ' : '') + esc(chTitle(c.orderId)) : (adm ? esc(c.name) + ' · ' : esc(t('msgOrder')) + ' ') + `<bdi dir="ltr">#${esc(c.orderId)}</bdi>`}</b><small class="chp">${chPreview(c)}</small>${isCustomChat(c.orderId) ? '' : `<small><i class="stdot ${esc(c.status)}"></i>${ordSt(c.status)} · ${fmtPrice(c.total)}</small>`}</div>
     <span class="ctm">${fmtChatTime(c.lastAt)}</span>${c.unread ? `<i class="bdg inl">${c.unread > 9 ? '9+' : c.unread}</i>` : ''}<span class="binb" role="button" tabindex="0" data-clr="${esc(c.orderId)}" aria-label="${t('chClear')}">${ico('bin')}</span></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('msgNone')}</p>`);
 }
@@ -3109,7 +3116,8 @@ function chSave(){
   const list = chMsgs.filter(m => !m.pending && !m.failed && String(m.id).indexOf('tmp') !== 0).slice(-60);
   store.set(chCvKey(), { me: chMe, order: chOrder, messages: list, peer: chPeer });
 }
-const isCustomChat = id => String(id).indexOf('CU-') === 0;
+const isCustomChat = id => /^(CU|IQ)-/.test(String(id));
+const chTitle = id => t(String(id).indexOf('IQ-') === 0 ? 'dInquiry' : 'coTitle');
 function chDetHtml(o){
   const adm = role() === 'admin'; let i = 0; const R = (a, b) => `<div class="rw" style="--i:${i++}"><span>${a}</span><b>${b}</b></div>`;
   const items = (o.items || []).map(l => R(`${l.qty} × ${esc(pickL(l, 'name'))}${l.color ? ' · ' + esc(String(l.color).split('=')[0]) : ''}`, fmtPrice(l.price * l.qty))).join('');
@@ -3135,7 +3143,7 @@ function paintChatHead(force){
   if(!force && key === chHeadKey) return; chHeadKey = key;
   if(isCustomChat(chOrder.id)){                                  // custom-order chat: no order card, no payment note
     el.classList.remove('open');
-    el.innerHTML = chPeerHtml() + `<div class="chtop" style="cursor:default"><span class="eic">${ico('sparkle')}</span><div class="ain"><b>${t('coTitle')}</b><small>${role() === 'admin' ? esc(chOrder.name) : t('coHead')}</small></div></div>`;
+    el.innerHTML = chPeerHtml() + `<div class="chtop" style="cursor:default"><span class="eic">${ico('sparkle')}</span><div class="ain"><b>${chTitle(chOrder.id)}</b><small>${role() === 'admin' ? esc(chOrder.name) : t('coHead')}</small></div></div>`;
     const nt = document.querySelector('.chnote'); if(nt) nt.style.display = 'none';
     return;
   }
