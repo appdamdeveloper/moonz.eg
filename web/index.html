@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moonz</title>
-<meta name="theme-color" content="#fff4f6">
+<meta name="theme-color" content="#fff3f6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,9 +48,9 @@ body{
 [lang=en] body{font-family:'Fredoka','Baloo Bhaijaan 2',system-ui,sans-serif}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-/* Theme intro: smooth colour change on every element */
-html.th-anim,html.th-anim *,html.th-anim *::before,html.th-anim *::after{
-  transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease,stroke .5s ease,box-shadow .5s ease,transform .5s ease!important}
+/* Theme switch: one GPU cross-fade of the whole screen; no per-element transitions */
+html.th-swap *,html.th-swap *::before,html.th-swap *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 
 /* ---------- 3. Header (never mirrors: back/logo left, tools right, in both languages) ---------- */
 #bar{
@@ -328,7 +328,8 @@ button.avatar{padding:0;cursor:pointer}
 .cats{display:flex;gap:14px;overflow-x:auto;padding:10px 8px 10px;margin:-6px -8px 0;scrollbar-width:none;scroll-snap-type:x proximity}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;display:grid;gap:8px;justify-items:center;width:84px;scroll-snap-align:start;font-weight:600;font-size:.82rem;text-align:center;color:var(--tx);transition:color .2s}
-.cat span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;overflow-wrap:anywhere}
+.cat{align-content:start}
 .cvr{width:84px;height:84px;border-radius:22px;overflow:hidden;background:var(--bg);border:1px solid var(--bd);display:grid;gap:2px;
   transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
 .cat:active .cvr{transform:scale(.92)}
@@ -949,6 +950,24 @@ body.inchat main{padding-bottom:calc(10px + env(safe-area-inset-bottom))!importa
 /* inner pages on phones: with the extra messages icon the centred logo would touch the tools, so it sits next to the back button instead */
 @media(max-width:600px){body.inner #logo{left:58px;transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){#msgBtn.wig svg.i,.chb.nw,.chsys.nw,.chcard.nw,.chb.pending small .tk,.chprev,.chlb,.chrec .rdot,.chrec .rbars i,.chpl.load{animation:none!important}.chdet,.chdin .rw,.chcv,.chdown{transition:none!important}}
+/* performance: no live blur, shorter motion */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#bar{background:var(--bg1)}
+#bnav{background:color-mix(in srgb,var(--card) 97%,transparent)}
+#loader{background:color-mix(in srgb,var(--bg1) 60%,transparent)}
+.mback{animation-duration:.15s}.modal{animation-duration:.25s}
+#drawer{animation-duration:.2s!important}
+#drawer .dh,#drawer .tile{animation:none!important}
+#logo,.bpill,#bnav a svg.i{transition-duration:.22s}
+.sk{display:block;background:color-mix(in srgb,var(--g) 14%,var(--card));border-radius:18px;animation:skp 1s ease-in-out infinite alternate}
+@keyframes skp{to{opacity:.45}}
+.sksl{width:100%;aspect-ratio:16/9}.skrow{display:flex;gap:14px;overflow:hidden}.skc{flex:none;width:84px;height:84px}
+.skgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.skp{aspect-ratio:3/4}
+/* product preview popup: image takes almost the whole card */
+.mback.pvk{padding:8px}
+.mback.pvk .modal{width:min(520px,100%);max-height:96dvh;padding:6px}
+.mback.pvk .modal h3:empty,.mback.pvk .modal .mbody:empty{display:none}
+.mback.pvk .pvi{padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -1186,21 +1205,27 @@ function applyLang(){
 function setLang(l){ lang = l; store.set('lang', l); applyLang(); renderChrome(); render(); }
 
 /* ---------- theme ---------- */
-const THEME_COLOR = { light: '#fff4f6', dark: '#150d1c' };
+const THEME_COLOR = { light: '#fff3f6', dark: '#150d1c' };
 function setTheme(m, save = true){
   root.dataset.theme = m;
   $('#theme').setAttribute('aria-checked', m === 'dark');
   document.querySelector('meta[name=theme-color]').content = THEME_COLOR[m];
+  try{ window.MoonzApp && MoonzApp.theme(m === 'dark'); }catch(e){}   // Android app: paint the system bars
   if(save) store.set('theme', m);
+}
+
+function swapTheme(m, save){
+  const go = () => { root.classList.add('th-swap'); setTheme(m, save); };
+  const end = () => root.classList.remove('th-swap');
+  if(document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(go).finished.finally(end);
+  else { go(); setTimeout(end, 50); }
 }
 
 /* Intro: light -> dark -> light so users discover both modes */
 function themeIntro(done){
-  root.classList.add('th-anim');
-  setTheme('light', false);
-  setTimeout(() => setTheme('dark', false), 800);
-  setTimeout(() => setTheme('light', false), 1800);
-  setTimeout(() => { root.classList.remove('th-anim'); store.set('introDone', true); done && done(); }, 2500);
+  setTimeout(() => swapTheme('dark', false), 500);
+  setTimeout(() => swapTheme('light', false), 1300);
+  setTimeout(() => { store.set('introDone', true); done && done(); }, 1600);
 }
 
 /* ---------- icons ---------- */
@@ -1750,9 +1775,9 @@ const homePage = () => `<div class="home">
     <button type="button" class="sx" id="sx" aria-label="${t('clear')}" hidden>${ico('x')}</button></label>
     <div class="sdd" id="sdd" hidden></div>
   </div>
-  <div id="adsHost"></div><div id="slHost"></div><div id="catHost"></div>
+  <div id="adsHost"></div><div id="slHost">${catData ? '' : '<div class="sk sksl"></div>'}</div><div id="catHost">${catData ? '' : '<div class="skrow">' + '<i class="sk skc"></i>'.repeat(4) + '</div>'}</div>
   ${role() === 'admin' ? '' : `<button type="button" class="coBtn" id="coBtn"><span class="coi">${ico('sparkle')}</span><span class="cot"><b>${t('coBtn')}</b><small>${t('coSub')}</small></span><span class="cos" aria-hidden="true">✨</span></button>`}
-  <div id="homeEmpty"></div><div id="prodHost"></div>
+  <div id="homeEmpty"></div><div id="prodHost">${catData ? '' : '<div class="skgrid">' + '<i class="sk skp"></i>'.repeat(4) + '</div>'}</div>
 </div>`;
 
 /* custom order: opens a direct chat with the admin and sends the ready message from the customer (server: customChat) */
@@ -1775,7 +1800,7 @@ async function refreshCatalog(){
   const had = !!catData;
   try{
     // cached -> silent background check (no loader); first ever load -> Loader overlay
-    const d = await api('catalog', { v: had ? catData.v : '' }, { silent: had });
+    const d = await api('catalog', { v: had ? catData.v : '' }, { silent: had || !!$('#slHost') });   // home shows skeletons instead of the full-screen loader
     catChecked = Date.now();
     if(d.same) return;
     if(had){                                                        // new content: preload only the new images behind the cute chip, then swap
@@ -1784,7 +1809,15 @@ async function refreshCatalog(){
     }
     catData = d; store.set('catalog', d);
     if(curPath() === '/') paintHome(); else if(/^\/(product\/|favs)/.test(curPath())) render();
-  }catch(e){ if(!had) toast(errMsg(e), 'err'); }
+  }catch(e){
+    if(had) return;
+    toast(errMsg(e), 'err');
+    if($('#slHost')){                                      // first load failed: drop the skeletons, offer a retry
+      ['#slHost','#catHost','#prodHost'].forEach(x => $(x).innerHTML = '');
+      $('#homeEmpty').innerHTML = `<button type="button" class="btn" id="retry">↻</button>`;
+      $('#retry').onclick = () => render();
+    }
+  }
 }
 function paintHome(){
   const d = catData; if(!d || !$('#adsHost')) return;
@@ -3529,7 +3562,7 @@ function buildDrawer(){
   if(r === 'admin') items.push(['hub','dHub','/hub']);
   if(s) items.push(['msg','dMessages','/chats'], ['user','dAccount','/account']);
   items.push(['shield','dPrivacy','/privacy'], ['chat','dInquiry','/inquiry']);
-  if(!s) items.push(['login','dLogin','/login']);
+  if(!s) items.unshift(['login','dLogin','/login']);
   const inst = PWA.canShow();
   const name = s ? s.name : t('guest');
   const avatar = s ? (s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(name.trim().charAt(0).toUpperCase())) : ico('user');
@@ -3753,11 +3786,7 @@ function boot(){
   applyLang(); renderChrome(); render();
   window.addEventListener('hashchange', render);
   $('#lang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
-  $('#theme').addEventListener('click', () => {
-    root.classList.add('th-anim');
-    setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-    setTimeout(() => root.classList.remove('th-anim'), 700);
-  });
+  $('#theme').addEventListener('click', () => swapTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   $('#back').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
   $('#menuBtn').addEventListener('click', () => $('#drawer').hidden ? openDrawer() : closeDrawer());
   $('#overlay').addEventListener('click', () => closeDrawer());
