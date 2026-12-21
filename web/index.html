@@ -968,6 +968,9 @@ body.inchat main{padding-bottom:calc(10px + env(safe-area-inset-bottom))!importa
 .mback.pvk .modal{width:min(520px,100%);max-height:96dvh;padding:6px}
 .mback.pvk .modal h3:empty,.mback.pvk .modal .mbody:empty{display:none}
 .mback.pvk .pvi{padding-bottom:4px}
+.chby{display:flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;font-size:.75rem}
+.chby.me{align-self:flex-end;margin-inline-start:auto;width:fit-content}
+.chby .avatar{width:24px;height:24px;font-size:.7rem}
 </style>
 </head>
 <body>
@@ -3076,8 +3079,10 @@ function chBubble(m, i){
   const prev = chMsgs[i - 1], next = chMsgs[i + 1];
   const sameP = isBub(prev) && prev.from === m.from && dayKey(prev.at) === dayKey(m.at), sameN = isBub(next) && next.from === m.from && dayKey(next.at) === dayKey(m.at);
   const mine = m.from === chMe;
+  const side = mine || (role() === 'admin' && m.role === 'admin');          // all admins are one side
+  const who = !mine && !sameP && m.by ? `<div class="chby${side ? ' me' : ''}">${avatarHtml(m.by)}<b>${esc(m.by.name)}</b></div>` : '';
   const tick = mine ? `<span class="tk">${m.failed ? '' : m.pending ? '🕓' : '✓'}</span>` : '';
-  return `<div class="chb${mine ? ' me' : ''}${m.kind === 'image' && src ? ' img' : ''}${m.kind === 'audio' ? ' aud' : ''}${sameN ? '' : ' tl'}${sameP ? '' : ' gap'}${m.pending ? ' pending' : ''}${m.failed ? ' failed' : ''}${nw}" data-id="${esc(m.id)}">${body}<small>${m.failed ? t('msgFailed') : fmtHM(m.at)}${tick}</small></div>`;
+  return who + `<div class="chb${side ? ' me' : ''}${m.kind === 'image' && src ? ' img' : ''}${m.kind === 'audio' ? ' aud' : ''}${sameN ? '' : ' tl'}${sameP ? '' : ' gap'}${m.pending ? ' pending' : ''}${m.failed ? ' failed' : ''}${nw}" data-id="${esc(m.id)}">${body}<small>${m.failed ? t('msgFailed') : fmtHM(m.at)}${tick}</small></div>`;
 }
 const chNear = () => innerHeight + scrollY >= document.body.scrollHeight - 140;
 function chUpdDown(){
