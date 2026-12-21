@@ -664,7 +664,7 @@ const ACTIONS = {
     const u = auth_(r), o = orderFor_(u, r.orderId);
     const chat = ensureChat_(o);
     markRead_(chat, u);
-    const msgs = msgsOf_(String(o.id), clearedOf_(chat, u));
+    const msgs = withSenders_(msgsOf_(String(o.id), clearedOf_(chat, u)));
     return { me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgs, peer: peerOf_(o, u, msgs) };
   },
   chatMessages(r) {
@@ -672,7 +672,7 @@ const ACTIONS = {
     const hint = CacheService.getScriptCache().get('cm_' + id);
     if (since && hint && Number(hint) <= since) return { items: [], last: since };
     const ch = findChat_(id), eff = Math.max(since, ch ? clearedOf_(ch, u) : 0);   // never show what this side cleared
-    const items = msgsOf_(id, eff);
+    const items = withSenders_(msgsOf_(id, eff));
     const out = { items: items, last: items.length ? items[items.length - 1].at : eff };
     if (items.length && u.role !== 'admin' && items.some(m => m.role === 'admin')) out.peer = peerOf_(o, u, items);   // another admin may have answered
     return out;
@@ -982,6 +982,16 @@ function peerOf_(o, viewer, msgs) {
   }
   return u ? { id: String(u.id), name: String(u.name || ''), avatarUrl: String(u.avatarUrl || ''), role: viewer.role === 'admin' ? 'customer' : 'admin' }
            : { id: '', name: '', avatarUrl: '', role: viewer.role === 'admin' ? 'customer' : 'admin' };
+}
+// adds the sending admin's name + avatar to each admin message
+function withSenders_(msgs) {
+  const seen = {};
+  msgs.forEach(m => {
+    if (m.role !== 'admin') return;
+    if (!(m.from in seen)) { const u = findUser_(m.from); seen[m.from] = u ? { name: String(u.name || ''), avatarUrl: String(u.avatarUrl || '') } : null; }
+    if (seen[m.from]) m.by = seen[m.from];
+  });
+  return msgs;
 }
 function chatOut_(c, viewer, _) {
   const admin = viewer.role === 'admin';
