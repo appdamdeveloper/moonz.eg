@@ -16,7 +16,7 @@ const CFG = {
   TOKEN_DAYS: 30,
   IMG_FOLDER_ID: '13lDvS027p92lnXDm-XJCWDmagrhLOPtD',   // public Drive folder for product/avatar/slider images
   IMG_MAX_BYTES: 520 * 1024,                            // client compresses to 500KB; small tolerance here
-  PRIVACY_SHEET_ID: '1WfR0LtwUAkvDGQuI8WrKagkztQdFsklKpywrziFJMEw',   // A1 = Arabic policy, B1 = English policy
+  PRIVACY_URL: 'https://sites.google.com/view/moonz-eg/home',   // privacy policy text is read from this page
   AUDIO_MAX_BYTES: 450 * 1024,   // C5: one voice note (<= 60 s of low-bitrate opus / aac is ~250 KB)
   FCM_PROJECT_ID: 'moonz-b57be',   // Firebase project used for push notifications (service-account key lives in Script Properties: FCM_SERVICE_ACCOUNT)
   IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad', 'chat']
@@ -33,7 +33,7 @@ const SCHEMA = {
   Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
   Slider: ['id', 'imageUrl', 'link', 'order', 'updatedAt', 'fx', 'fy', 'zoom'],   // fx/fy = focus point % (which part of the photo shows), zoom = 1..3 (added later)
   Ads: ['id', 'textAr', 'textEn', 'active', 'createdAt'],
-  Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt'],
+  Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt', 'productId'],
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
   // Chat (C1). One chat per order (chat id = order id). `at` / `lastAt` / `createdAt` are epoch milliseconds (numbers).
   // Messages.kind: text | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
@@ -111,6 +111,26 @@ function authorizeDrive() {
   Logger.log('Drive folder: ' + DriveApp.getFolderById(CFG.IMG_FOLDER_ID).getName());
 }
 
+/* ---------- Privacy policy (text of the Google Sites page, cached 10 min) ---------- */
+function sitePrivacy_() {
+  const cache = CacheService.getScriptCache();
+  let text = cache.get('privacy');
+  if (text) return text;
+  const html = UrlFetchApp.fetch(CFG.PRIVACY_URL).getContentText();
+  const main = html.slice(Math.max(html.indexOf('role="main"'), 0))
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
+  const blocks = main.match(/<(p|li|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/gi) || [];
+  text = blocks.map(b => {
+    const s = b.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+    return s && /^<li/i.test(b) ? '- ' + s : s;
+  }).filter(String).join('\n\n');
+  if (!text) throw E_('privacy_empty');
+  cache.put('privacy', text, 600);
+  return text;
+}
+
 /* ---------- HTTP entry ---------- */
 function doGet() { return json_({ ok: true, app: 'Moonz API', time: new Date().toISOString() }); }
 
@@ -135,7 +155,7 @@ function doPost(e) {
 }
 
 /* ---------- Actions ---------- */
-const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1 };   // strictly read-only (no sheet writes)
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
 
@@ -281,7 +301,7 @@ const ACTIONS = {
     const item = upsert_('Ads', r.id, patch);
     bumpVersion_();
     // push to every device only for a NEW ad that is visible to customers (editing an old ad stays silent)
-    if (isNew && active) pushTo_('customers', 'Moonz 📢', [textAr, textEn].filter(Boolean).join(' · '), { type: 'ad', url: '#/', tag: 'ad-' + String(item.id) });
+    if (isNew && active) pushTo_('customers', 'Moonz 📢', [textAr, textEn].filter(Boolean).join(' · '), { type: 'ad', url: r.productId ? '#/product/' + encodeURIComponent(r.productId) : '#/', tag: 'ad-' + String(item.id) });
     return { item: clean_(item) };
   },
   deleteAd(r) { auth_(r, 'admin'); const d = del_('Ads', r.id); bumpVersion_(); return d; },
@@ -289,8 +309,8 @@ const ACTIONS = {
     auth_(r, 'admin');
     const title = String(r.title || '').trim().slice(0, 60), body = String(r.body || '').trim().slice(0, 300);
     if (!title || !body) throw E_('missing_fields');
-    addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: '*', title: title, body: body, read: false, createdAt: new Date().toISOString() });
-    pushTo_('customers', title, body, { type: 'announce', url: '#/notifications', tag: 'announce' });
+    addRow_('Notifications', { id: 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), toUser: '*', title: title, body: body, read: false, createdAt: new Date().toISOString(), productId: String(r.productId || '') });
+    pushTo_('customers', title, body, { type: 'announce', url: r.productId ? '#/product/' + encodeURIComponent(r.productId) : '#/notifications', tag: 'announce' });
     return { sent: true };
   },
 
@@ -565,6 +585,15 @@ const ACTIONS = {
     }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 300);
     return { items: items };
   },
+  // Admin only: removes the order for good, together with its chat, messages and media.
+  deleteOrder(r) {
+    auth_(r, 'admin');
+    const id = String(r.id || '');
+    if (!readAll_('Orders').some(x => String(x.id) === id)) throw E_('not_found');
+    ['Messages', 'Media', 'Chats'].forEach(tab => deleteRows_(tab, 'orderId', id));
+    deleteRows_('Orders', 'id', id);
+    return { id: id, deleted: true };
+  },
   // Changes the status and drops a private notification for the customer (shown in her bell).
   setOrderStatus(r) {
     auth_(r, 'admin');
@@ -606,10 +635,7 @@ const ACTIONS = {
     sheet_('Users').deleteRow(u._row);
     return { deleted: true };
   },
-  privacy() {
-    const sh = SpreadsheetApp.openById(CFG.PRIVACY_SHEET_ID).getSheets()[0];
-    return { ar: String(sh.getRange('A1').getValue() || ''), en: String(sh.getRange('B1').getValue() || '') };
-  },
+  privacy() { return { ar: sitePrivacy_(), en: '' }; },   // the page is Arabic only; the app falls back to ar
   sendInquiry(r) {
     const u = auth_(r);
     const msg = String(r.msg || '').trim().slice(0, 1000);
@@ -622,7 +648,7 @@ const ACTIONS = {
   myNotifications(r) {
     const u = auth_(r);
     const items = readAll_('Notifications').filter(n => String(n.toUser) === '*' || String(n.toUser) === String(u.id)).map(n => ({
-      id: String(n.id), toUser: String(n.toUser), title: String(n.title || ''), body: String(n.body || ''),
+      id: String(n.id), toUser: String(n.toUser), productId: String(n.productId || ''), title: String(n.title || ''), body: String(n.body || ''),
       read: n.read === true || String(n.read).toUpperCase() === 'TRUE', createdAt: n.createdAt instanceof Date ? n.createdAt.toISOString() : String(n.createdAt || '') }));
     items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return { items: items.slice(0, 50) };
@@ -682,7 +708,7 @@ const ACTIONS = {
   customChat(r) {
     const u = auth_(r);
     if (u.role === 'admin') throw E_('forbidden');
-    const o = orderFor_(u, 'CU-' + u.id), fresh = !findChat_(o.id), c = ensureChat_(o);
+    const o = orderFor_(u, (r.kind === 'inquiry' ? 'IQ-' : 'CU-') + u.id), fresh = !findChat_(o.id), c = ensureChat_(o);
     const msg = String(r.msg || '').trim().slice(0, 300);
     let sent = false;
     if (msg && (fresh || Date.now() - (Number(c.lastAt) || 0) > 6 * 3600 * 1000)) {
@@ -741,7 +767,7 @@ const ACTIONS = {
     const O = {}; readAll_('Orders').forEach(x => O[String(x.id)] = x);
     const items = readAll_('Chats').filter(c => (admin || String(c.userId) === String(u.id)) && !(clearedOf_(c, u) && (Number(c.lastAt) || 0) <= clearedOf_(c, u))).map(c => {
       const o = O[String(c.orderId)] || {}, cu = U[String(c.userId)] || {};
-      return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || (String(c.orderId).indexOf('CU-') === 0 ? 'custom' : 'new')), total: Number(o.total) || 0 });
+      return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || (/^(CU|IQ)-/.test(String(c.orderId)) ? 'custom' : 'new')), total: Number(o.total) || 0 });
     }).sort((a, b) => b.lastAt - a.lastAt).slice(0, 100);
     return { items: items };
   },
@@ -948,11 +974,12 @@ function findChat_(orderId) { return readAll_('Chats').find(c => String(c.orderI
 // The order must exist; a customer may only touch their own order, any admin may touch all.
 function orderFor_(u, orderId) {
   // Custom-order chat: id 'CU-<customer phone>' — no row in Orders (so accounts/profit are untouched); one such chat per customer.
-  if (String(orderId).indexOf('CU-') === 0) {
+  const pre = String(orderId).slice(0, 3);   // CU- = custom order, IQ- = inquiry
+  if (pre === 'CU-' || pre === 'IQ-') {
     const uid = String(orderId).slice(3);
     if (u.role !== 'admin' && uid !== String(u.id)) throw E_('forbidden');
     if (!findUser_(uid)) throw E_('not_found');
-    return { id: 'CU-' + uid, userId: uid, items: '[]', subtotal: 0, shipping: 0, total: 0, status: 'custom', zone: '', createdAt: '' };
+    return { id: pre + uid, userId: uid, items: '[]', subtotal: 0, shipping: 0, total: 0, status: 'custom', zone: '', createdAt: '' };
   }
   const o = readAll_('Orders').find(x => String(x.id) === String(orderId));
   if (!o) throw E_('not_found');
@@ -1002,7 +1029,7 @@ function chatOut_(c, viewer, _) {
 function openOrderChat_(o, u, snap) {
   const now = Date.now();
   addRow_('Chats', { orderId: String(o.id), userId: String(o.userId), lastMsg: '', lastKind: '', lastAt: now, custUnread: 0, adminUnread: 0, createdAt: now });
-  if (String(o.id).indexOf('CU-') === 0) return;      // custom-order chat: no order snapshot message
+  if (/^(CU|IQ)-/.test(String(o.id))) return;      // custom-order chat: no order snapshot message
   let its = []; try { its = JSON.parse(String(o.items || '[]')); } catch (e) { /* keep [] */ }
   const cu = snap || { name: String(u.name), phone: String(u.id), address: String(u.address || ''), lat: u.lat, lng: u.lng };
   const card = { items: its, subtotal: Number(o.subtotal) || 0, shipping: Number(o.shipping) || 0, total: Number(o.total) || 0, zone: String(o.zone || ''),
