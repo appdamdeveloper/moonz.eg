@@ -315,7 +315,7 @@ button.avatar{padding:0;cursor:pointer}
 .sl{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--bd);box-shadow:var(--sh);background:var(--card)}
 .slt{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;-webkit-overflow-scrolling:touch}
 .slt::-webkit-scrollbar{display:none}
-.sls{flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;background:var(--bg)}
+.sls{flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;background:var(--bg);overflow:hidden}
 .sls img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .sld{position:absolute;bottom:10px;left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none}
 .sld i{width:7px;height:7px;border-radius:7px;background:#fff9;box-shadow:0 1px 4px #0004;transition:width .3s,background .3s}
@@ -356,6 +356,11 @@ button.avatar{padding:0;cursor:pointer}
 .pc:active{transform:scale(.96)}
 .pc .pi{aspect-ratio:1/1;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 12%,var(--bg)),color-mix(in srgb,var(--g2) 12%,var(--bg)));display:grid;place-items:center;color:var(--g);overflow:hidden}
 .pc .pi img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+/* image follows the card's curve (17px = 18px card radius minus the 1px border); isolation + mask fix browsers that don't clip children of a transformed, animated card */
+.pc{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(#fff,#000);transform:translateZ(0)}
+.pc .pi{border-radius:17px 17px 0 0}
+.pc .pi img{border-radius:inherit}
+.pg.m1 .pc .pi{border-radius:0;border-start-start-radius:17px;border-end-start-radius:17px}
 .pc .pb{display:grid;gap:5px;padding:10px 12px 12px;min-width:0;align-content:start}
 .pc .pn{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc .pp{color:var(--g);font-weight:700;font-size:.9rem}
@@ -594,6 +599,43 @@ button.avatar{padding:0;cursor:pointer}
 .slth2{flex:none;width:92px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;opacity:.7;transition:.2s}
 .slth2 img{width:100%;height:100%;object-fit:cover;display:block}
 .slth2.on{border-color:var(--g);opacity:1;transform:scale(1.04)}
+/* slide framing: which part of the (1:1) photo shows inside the 16:9 slider */
+.slEd{position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.slEd:active{cursor:grabbing}
+.slEd img{pointer-events:none;-webkit-user-drag:none}
+.slEd .slgrip{position:absolute;inset-inline:0;bottom:8px;margin-inline:auto;width:max-content;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:#0007;color:#fff;font-size:.74rem;font-weight:700;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .4s}
+.slEd.moved .slgrip{opacity:0}
+.slfr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:.86rem;font-weight:700}
+.slfr button{padding:5px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--g);font:inherit;font-size:.78rem;font-weight:700}
+/* cute bin: delete notifications / chats */
+.binb{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,#ff6b81 35%,transparent);background:color-mix(in srgb,#ff6b81 12%,var(--card));color:#e5586d;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .2s}
+.binb svg.i{width:20px;height:20px;stroke-width:1.7}
+.binb:hover svg.i,.binb:focus-visible svg.i{animation:binwig .55s ease}
+.binb:active{transform:scale(.86)}
+@keyframes binwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.08)}50%{transform:rotate(12deg) scale(1.08)}75%{transform:rotate(-6deg)}}
+.clrb{display:inline-flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:99px;border:1px solid color-mix(in srgb,#ff6b81 35%,transparent);background:color-mix(in srgb,#ff6b81 12%,var(--card));color:#e5586d;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.clrb svg.i{width:19px;height:19px;stroke-width:1.7}.clrb:active{transform:scale(.93)}
+.clrbar{display:flex;justify-content:flex-end;margin:0 0 10px}
+.chrow{position:relative}
+.chrow .binb{width:32px;height:32px;align-self:center;margin-inline-start:4px}
+.chrow .binb svg.i{width:18px;height:18px}
+.ntc{position:relative}
+.ntc .binb{position:absolute;top:10px;inset-inline-end:10px;width:32px;height:32px}
+.ntc .binb svg.i{width:18px;height:18px}
+.ntc b{padding-inline-end:40px}
+.ntc.gone,.chrow.gone{animation:poof .32s ease forwards;pointer-events:none}
+@keyframes poof{to{opacity:0;transform:scale(.8) translateY(-6px);height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0}}
+/* chat header: who am I talking to */
+.chpeer{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 14%,var(--card)),var(--card) 75%)}
+.chpeer .pav{position:relative;flex:none;width:46px;height:46px;border-radius:50%;padding:2px;background:conic-gradient(from 200deg,var(--g),#ff9ecb,var(--g));box-shadow:0 4px 12px -4px color-mix(in srgb,var(--g) 60%,transparent)}
+.chpeer .pav .avatar{width:100%;height:100%;font-size:1.15rem;border:2px solid var(--card)}
+.chpeer .pav .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.chpeer .pav::after{content:"";position:absolute;bottom:1px;inset-inline-end:1px;width:11px;height:11px;border-radius:50%;background:#2fb37a;border:2px solid var(--card)}
+.chpeer .pin{display:grid;gap:2px;min-width:0;flex:1;text-align:start}
+.chpeer .pin b{font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chpeer .pin small{display:inline-flex;align-items:center;gap:4px;color:var(--g);font-weight:700;font-size:.74rem}
+.chpeer .pin small svg.i{width:13px;height:13px}
+.chpeer+.chtop{border-top:1px dashed var(--bd)}
 .inqmsg{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);text-align:start;white-space:pre-wrap;word-break:break-word;margin-top:6px}
 
 /* ---------- 4g. Admin products (Phase 11b) ---------- */
@@ -1006,6 +1048,9 @@ const root = document.documentElement;
 /* ---------- i18n ---------- */
 const I18N = {
   ar: {
+    slFrame:'اختاري الجزء اللي هيظهر من الصورة', slFrameHint:'اسحبي الصورة لتحريكها، واستخدمي الشريط للتقريب. اللي جوه الإطار هو اللي هيظهر في السلايدر', slDrag:'اسحبي لتحريك الصورة', slReset:'إعادة ضبط',
+    ntClear:'مسح كل الإشعارات', ntClearAsk:'هيتمسحوا كل الإشعارات اللي عندك. متأكدة؟', ntClearOk:'امسحي', ntDelOne:'مسح الإشعار',
+    chClear:'مسح المحادثة', chClearAsk:'الرسايل هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. ولو جت رسالة جديدة المحادثة هترجع تظهر.', chClearOk:'امسحي', chClearAll:'مسح كل الرسايل', chClearAllAsk:'كل المحادثات هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. متأكدة؟', cleared:'تم المسح 🧹', chPeerAdmin:'من فريق Moonz 💕',
     pushTitle:'تابعي طلبك أول بأول 🔔', pushBody:'فعّلي الإشعارات عشان يوصلك كل تحديث على حالة طلبك (اتجهز · اتشحن · اتسلّم) ورسايل الشات والعروض، حتى لو التطبيق مقفول.', pushYes:'تفعيل', pushLater:'مش دلوقتي', pushOn:'تم تفعيل الإشعارات 🎉', pushDenied:'الإشعارات متقفلة من إعدادات المتصفح. فعّليها من هناك', pushNoSup:'المتصفح ده مبيدعمش الإشعارات', pushIos:'على iPhone ثبّتي Moonz على الشاشة الرئيسية الأول وبعدين فعّلي الإشعارات', pushFail:'مقدرناش نفعّل الإشعارات، حاولي تاني', dPush:'تفعيل الإشعارات',
     dMessages:'الرسايل', ordChat:'فتح الشات', trkNew:'تم الاستلام', trkBtn:'تابع الطلب من هنا', okMsg:'هنتواصل معاكي في أقرب وقت 💕', okSub:'تقدري تتابعي طلبك وتكلمينا من الشات', trkCan:'تم إلغاء الطلب', ordNo:'رقم الطلب', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل', chPayNote:'هنبدأ تجهيز الأوردر بعد تحويل *نص المبلغ* وإرسال *صورة التحويل* هنا، وباقي المبلغ بيتم تحويله بعد إرسال *بوليصة الشحن*.', chPayQ:'ايه طرق الدفع؟',
     langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
@@ -1059,6 +1104,9 @@ const I18N = {
     prodTitle:'المنتجات', noProd:'مفيش منتجات مطابقة', viewLabel:'تغيير شكل العرض', searchChip:'بحث', removeFilter:'شيل الفلتر'
   },
   en: {
+    slFrame:'Choose which part of the photo shows', slFrameHint:'Drag the photo to move it and use the slider to zoom. What is inside the frame is what the slider shows', slDrag:'Drag to move the photo', slReset:'Reset',
+    ntClear:'Clear all notifications', ntClearAsk:'All your notifications will be deleted. Are you sure?', ntClearOk:'Clear', ntDelOne:'Delete notification',
+    chClear:'Clear chat', chClearAsk:'The messages are removed for you only; the other side keeps them. If a new message arrives the chat shows up again.', chClearOk:'Clear', chClearAll:'Clear all messages', chClearAllAsk:'All chats are removed for you only; the other side keeps them. Are you sure?', cleared:'Cleared 🧹', chPeerAdmin:'Moonz team 💕',
     pushTitle:'Track your order 🔔', pushBody:'Turn on notifications to follow every update on your order status (preparing · shipped · delivered), plus chat messages and offers, even when the app is closed.', pushYes:'Enable', pushLater:'Not now', pushOn:'Notifications are on 🎉', pushDenied:'Notifications are blocked in your browser settings. Enable them there', pushNoSup:'This browser does not support notifications', pushIos:'On iPhone, add Moonz to your Home Screen first, then enable notifications', pushFail:'Could not enable notifications, please try again', dPush:'Enable notifications',
     dMessages:'Messages', ordChat:'Open chat', trkNew:'Received', trkBtn:'Track your order here', okMsg:'We will contact you as soon as possible 💕', okSub:'Follow your order and chat with us anytime', trkCan:'Order cancelled', ordNo:'Order no.', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer', chPayNote:'We start preparing your order after you transfer *half the amount* and send the *transfer screenshot* here. The rest is transferred after we send the *shipping waybill*.', chPayQ:'What are the payment methods?',
     langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
@@ -1168,6 +1216,7 @@ const ICONS = {
   alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  bin:'<path d="M4.5 7h15"/><path d="M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.2 7l.8 11.3A2 2 0 0 0 9 20.2h6a2 2 0 0 0 2-1.9L17.8 7"/><path d="M9.8 11.6h.01M14.2 11.6h.01"/><path d="M10.2 14.6c1 .9 2.6.9 3.6 0"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   minus:'<path d="M5 12h14"/>',
@@ -1284,7 +1333,7 @@ const Popup = (() => {
     return api;
   }
   const confirm = o => new Promise(res => open({
-    icon: o.danger ? 'trash' : 'alert', danger: o.danger, title: o.title, html: o.msg || '',
+    icon: o.icon || (o.danger ? 'trash' : 'alert'), danger: o.danger, title: o.title, html: o.msg || '',
     actions: [
       { label: o.cancelLabel || t('cancel'), kind: 'ghost', onClick: () => res(false) },
       { label: o.okLabel || t('confirm'), kind: o.danger ? 'danger' : '', onClick: () => res(true) }
@@ -1752,12 +1801,15 @@ function paintAds(list){
 }
 
 /* ----- slider 16:9: auto every 2s, native swipe (scroll-snap), pauses while the finger is on it ----- */
+/* framing chosen by the admin: fx/fy = focus point (%), zoom = 1..3. Same CSS in the home slider and the admin preview, so they always match. */
+const slNum = (v, d, lo, hi) => { const n = Number(v); return v === '' || v == null || isNaN(n) ? d : Math.min(hi, Math.max(lo, n)); };
+const slFrameCss = (fx, fy, z) => { fx = slNum(fx, 50, 0, 100); fy = slNum(fy, 50, 0, 100); z = slNum(z, 1, 1, 3); return `object-position:${fx}% ${fy}%;transform-origin:${fx}% ${fy}%;transform:scale(${z})`; };
 function paintSlider(list){
   const host = $('#slHost'); clearInterval(slideTimer);
   const items = [...list].filter(s => s.imageUrl).sort((a, b) => (a.order || 0) - (b.order || 0));
   if(!items.length){ host.innerHTML = ''; return; }
   host.innerHTML = `<section class="sl"><div class="slt" id="slT">${items.map((s, i) =>
-      `<div class="sls" data-i="${i}"><img src="${esc(s.imageUrl)}" alt="" loading="${i ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" draggable="false"></div>`).join('')}</div>
+      `<div class="sls" data-i="${i}"><img src="${esc(s.imageUrl)}" alt="" style="${slFrameCss(s.fx, s.fy, s.zoom)}" loading="${i ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" draggable="false"></div>`).join('')}</div>
     <span class="slb">${ico('star')}${t('bestTitle')}</span>
     ${items.length > 1 ? `<div class="sld">${items.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</section>`;
   const T = $('#slT'), dots = host.querySelectorAll('.sld i');
@@ -2532,7 +2584,7 @@ async function initSlider(){
 }
 function paintSliderAdm(){
   const el = $('#slList'); if(!el) return;
-  el.innerHTML = slData.length ? slData.map(x => `<button type="button" class="arow" data-id="${esc(x.id)}"><img class="slth" src="${esc(x.imageUrl)}" alt="" referrerpolicy="no-referrer"><div class="ain"><b>#${Number(x.order) || 0}</b><small>${esc((findProduct(x.link) ? pickL(findProduct(x.link), 'name') : x.link) || '—')}</small></div></button>`).join('')
+  el.innerHTML = slData.length ? slData.map(x => `<button type="button" class="arow" data-id="${esc(x.id)}"><img class="slth" src="${esc(x.imageUrl)}" alt="" style="object-position:${slNum(x.fx, 50, 0, 100)}% ${slNum(x.fy, 50, 0, 100)}%" referrerpolicy="no-referrer"><div class="ain"><b>#${Number(x.order) || 0}</b><small>${esc((findProduct(x.link) ? pickL(findProduct(x.link), 'name') : x.link) || '—')}</small></div></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
 }
 /* slide = a product photo chosen by the admin: category -> product -> which of its photos (link = product id, so a tap opens the product) */
@@ -2542,7 +2594,10 @@ async function editSlide(id){
   const pImgs = p => (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
   const curP = prods.find(p => String(p.id) === String(cur.link));
   let catId = curP ? String(curP.catId) : (cats[0] ? String(cats[0].id) : ''), prodId = curP ? String(curP.id) : '', img = cur.imageUrl || '';
+  let fx = slNum(cur.fx, 50, 0, 100), fy = slNum(cur.fy, 50, 0, 100), zm = slNum(cur.zoom, 1, 1, 3);      // framing inside the 16:9 slide
+  const resetFrame = () => { fx = 50; fy = 50; zm = 1; };
   const inCat = () => prods.filter(p => String(p.catId) === catId && pImgs(p).length);
+  const frame = () => { const im = $('#slEd img'); if(im) im.style.cssText = slFrameCss(fx, fy, zm); const zr = $('#slZ'); if(zr && +zr.value !== zm) zr.value = zm; };
   const draw = () => {
     const pc = $('#slCat'), pp = $('#slProd'), th = $('#slThumbs'); if(!pc || !pp || !th) return;
     pc.innerHTML = cats.map(c => `<option value="${esc(c.id)}"${String(c.id) === catId ? ' selected' : ''}>${esc(pickL(c, 'name'))}</option>`).join('');
@@ -2550,12 +2605,13 @@ async function editSlide(id){
     pp.innerHTML = `<option value="">${t('slPickProd')}</option>` + list.map(p => `<option value="${esc(p.id)}"${String(p.id) === prodId ? ' selected' : ''}>${esc(pickL(p, 'name'))}</option>`).join('');
     const p = list.find(x => String(x.id) === prodId);
     th.innerHTML = p ? pImgs(p).map(u => `<button type="button" class="slth2${u === img ? ' on' : ''}" data-u="${esc(u)}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></button>`).join('') : '';
-    const pv = $('#slEd'); if(pv) pv.innerHTML = img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : ico('camera');
+    const pv = $('#slEd'); if(pv){ pv.innerHTML = img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" draggable="false"><span class="slgrip">${ico('camera')}${t('slDrag')}</span>` : ico('camera'); frame(); }
+    const zr = $('#slZ'); if(zr){ zr.value = zm; zr.disabled = !img; }
   };
   formPopup(t('hubSlider'), [{ k: 'order', label: t('slOrder'), type: 'num' }], { order: cur.order || '' },
     async o => {
       if(!prodId || !img) throw { code: 'missing_fields' };
-      const d = await api('saveSlider', { id, imageUrl: img, link: prodId, order: Number(o.order) || 0 });
+      const d = await api('saveSlider', { id, imageUrl: img, link: prodId, order: Number(o.order) || 0, fx: Math.round(fx * 10) / 10, fy: Math.round(fy * 10) / 10, zoom: Math.round(zm * 100) / 100 });
       const i = slData.findIndex(x => x.id === d.item.id); if(i >= 0) slData[i] = d.item; else slData.push(d.item);
       slData.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); paintSliderAdm(); reloadCat().catch(() => {});
     },
@@ -2563,12 +2619,33 @@ async function editSlide(id){
     `<div class="field"><label>${t('slCat')}</label><select id="slCat" class="slsel"></select></div>
      <div class="field"><label>${t('slProd')}</label><select id="slProd" class="slsel"></select></div>
      <div class="field"><label>${t('slPickImg')}</label><div class="slthumbs" id="slThumbs"></div></div>
-     <div class="slEd" id="slEd"></div>`,
+     <div class="slfr"><span>${t('slFrame')}</span><button type="button" id="slRst">${t('slReset')}</button></div>
+     <div class="slEd" id="slEd"></div>
+     <div class="zoomrow"><button type="button" class="icon-btn" id="slZo" aria-label="${t('zoomOut')}">${ico('minus')}</button><input type="range" id="slZ" min="1" max="3" step="0.01" value="1" aria-label="zoom"><button type="button" class="icon-btn" id="slZi" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
+     <p class="crophint">${t('slFrameHint')}</p>`,
     () => {
       draw();
-      $('#slCat').onchange = e => { catId = e.target.value; prodId = ''; img = ''; draw(); };
-      $('#slProd').onchange = e => { prodId = e.target.value; const p = prods.find(x => String(x.id) === prodId); img = p ? pImgs(p)[0] : ''; draw(); };
-      $('#slThumbs').onclick = e => { const b = e.target.closest('.slth2'); if(b){ img = b.dataset.u; draw(); } };
+      $('#slCat').onchange = e => { catId = e.target.value; prodId = ''; img = ''; resetFrame(); draw(); };
+      $('#slProd').onchange = e => { prodId = e.target.value; const p = prods.find(x => String(x.id) === prodId); img = p ? pImgs(p)[0] : ''; resetFrame(); draw(); };
+      $('#slThumbs').onclick = e => { const b = e.target.closest('.slth2'); if(b){ if(img !== b.dataset.u) resetFrame(); img = b.dataset.u; draw(); } };
+      /* framing: drag the photo + zoom (slider, +/- buttons, mouse wheel) */
+      const box = $('#slEd'), zr = $('#slZ'), setZ = v => { zm = Math.min(3, Math.max(1, v)); frame(); };
+      zr.oninput = () => setZ(+zr.value); $('#slZi').onclick = () => setZ(zm + .25); $('#slZo').onclick = () => setZ(zm - .25);
+      $('#slRst').onclick = () => { resetFrame(); frame(); };
+      box.addEventListener('wheel', e => { if(!img) return; e.preventDefault(); setZ(zm + (e.deltaY < 0 ? .15 : -.15)); }, { passive: false });
+      let drag = null;
+      box.addEventListener('pointerdown', e => { if(!img) return; box.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; });
+      box.addEventListener('pointermove', e => {
+        const im = box.querySelector('img'); if(!drag || !im) return;
+        const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY];
+        const W = box.clientWidth, H = box.clientHeight, nw = im.naturalWidth || 1, nh = im.naturalHeight || 1, k = Math.max(W / nw, H / nh);
+        const denX = zm * (nw * k - W) + W * (zm - 1), denY = zm * (nh * k - H) + H * (zm - 1);      // px of screen movement per 100% of focus
+        if(denX > 1) fx = Math.min(100, Math.max(0, fx - dx / denX * 100));
+        if(denY > 1) fy = Math.min(100, Math.max(0, fy - dy / denY * 100));
+        box.classList.add('moved'); frame();
+      });
+      const endDrag = () => { drag = null; };
+      box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag);
     });
 }
 
@@ -2698,9 +2775,18 @@ function paintBell(){
 async function loadNotifs(silent = true){
   if(!session() || !CONFIG.API_URL){ notif.items = []; notif.unread = 0; paintBell(); return; }
   try{ notif.items = (await api('myNotifications', {}, { silent })).items; }catch(e){ paintBell(); return; }
+  const hid = store.get('annHidden', []);                           // announcements this device deleted
+  notif.items = notif.items.filter(n => !(n.toUser === '*' && hid.includes(n.id)));
   const ar = store.get('annRead', []);
   notif.unread = notif.items.filter(n => n.toUser === '*' ? !ar.includes(n.id) : !n.read).length;
   paintBell();
+}
+/* deletes notifications: private ones in the Sheet, announcements (shared row) only hidden on this device */
+async function delNotifs(list, all){
+  const pub = list.filter(n => n.toUser === '*').map(n => n.id), priv = list.filter(n => n.toUser !== '*').map(n => n.id);
+  if(priv.length) await api('deleteNotifications', all ? { all: true } : { ids: priv }, { silent: true });
+  if(pub.length) store.set('annHidden', Array.from(new Set(store.get('annHidden', []).concat(pub))).slice(-300));
+  notif.items = notif.items.filter(n => !list.includes(n));
 }
 async function initNotifs(){
   const host = $('#ntList');
@@ -2708,8 +2794,26 @@ async function initNotifs(){
   if(!$('#ntList')) return;
   const ar = store.get('annRead', []);
   const snap = notif.items.map(n => ({ n, isNew: n.toUser === '*' ? !ar.includes(n.id) : !n.read }));
-  host.innerHTML = snap.length ? snap.map(x => `<div class="ntc${x.isNew ? ' new' : ''}"><b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small></div>`).join('')
-    : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
+  const paintList = () => {
+    host.innerHTML = notif.items.length
+      ? `<div class="clrbar"><button type="button" class="clrb" id="ntClr">${ico('bin')}${t('ntClear')}</button></div>` + snap.filter(x => notif.items.includes(x.n)).map(x =>
+        `<div class="ntc${x.isNew ? ' new' : ''}" data-id="${esc(x.n.id)}"><button type="button" class="binb" data-del="${esc(x.n.id)}" aria-label="${t('ntDelOne')}">${ico('bin')}</button><b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small></div>`).join('')
+      : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
+  };
+  paintList();
+  host.onclick = async e => {
+    const b = e.target.closest('[data-del]');
+    if(b){
+      const n = notif.items.find(x => x.id === b.dataset.del), card = b.closest('.ntc'); if(!n) return;
+      try{ await delNotifs([n], false); }catch(err){ toast(errMsg(err), 'err'); return; }
+      card.classList.add('gone'); setTimeout(() => { if($('#ntList')) paintList(); }, 320); return;
+    }
+    if(e.target.closest('#ntClr')){
+      if(!await Popup.confirm({ icon: 'bin', title: t('ntClear'), msg: `<p style="color:var(--mut)">${t('ntClearAsk')}</p>`, danger: true, okLabel: t('ntClearOk') })) return;
+      try{ await delNotifs(notif.items.slice(), true); }catch(err){ toast(errMsg(err), 'err'); return; }
+      toast(t('cleared'), 'ok'); if($('#ntList')) paintList();
+    }
+  };
   const priv = snap.filter(x => x.isNew && x.n.toUser !== '*').map(x => x.n.id), pub = snap.filter(x => x.n.toUser === '*').map(x => x.n.id);
   store.set('annRead', Array.from(new Set(ar.concat(pub))).slice(-200));
   notif.unread = 0; paintBell();
@@ -2832,6 +2936,19 @@ const fmtChatTime = ms => { const d = new Date(Number(ms)); if(isNaN(d) || !Numb
 /* ----- /chats : my chats (admin: all customers) ----- */
 let chatsData = [];
 const chatsPage = () => `<h2 class="sech">${t('msgTitle')}</h2><div id="chList"></div>`;
+const chCvKeyOf = id => 'chat.' + ((session() || {}).id || '') + '.' + id;
+/* "clear chat" = removed for ME only (server keeps the other side's copy) + my local cache */
+function chForget(oid){ store.set(chCvKeyOf(oid), null); delete chatState.by[oid]; chatState.n = Object.keys(chatState.by).reduce((n, k) => n + chatState.by[k], 0); paintMsgs(); }
+async function chClear(oid){
+  if(!await Popup.confirm({ icon: 'bin', title: t('chClear'), msg: `<p style="color:var(--mut)">${t('chClearAsk')}</p>`, danger: true, okLabel: t('chClearOk') })) return false;
+  try{ await api('chatClear', { orderId: oid }, { silent: true }); }catch(e){ toast(errMsg(e), 'err'); return false; }
+  chForget(oid); toast(t('cleared'), 'ok'); return true;
+}
+async function chClearAll(){
+  if(!await Popup.confirm({ icon: 'bin', title: t('chClearAll'), msg: `<p style="color:var(--mut)">${t('chClearAllAsk')}</p>`, danger: true, okLabel: t('chClearOk') })) return false;
+  try{ await api('chatClear', { all: true }, { silent: true }); }catch(e){ toast(errMsg(e), 'err'); return false; }
+  chatsData.forEach(c => store.set(chCvKeyOf(c.orderId), null)); chatsData = []; chatState.by = {}; chatState.n = 0; paintMsgs(); toast(t('cleared'), 'ok'); return true;
+}
 function chPreview(c){
   if(c.lastKind === 'text') return esc(c.lastMsg);
   if(c.lastKind === 'image') return '📷 ' + t('msgPhoto');
@@ -2842,20 +2959,31 @@ function chPreview(c){
 function paintChats(){
   const el = $('#chList'); if(!el) return;
   const adm = role() === 'admin';
-  el.innerHTML = chatsData.length ? chatsData.map(c => `<button type="button" class="arow chrow${c.unread ? ' unread' : ''}" data-id="${esc(c.orderId)}">
+  el.innerHTML = (chatsData.length ? `<div class="clrbar"><button type="button" class="clrb" id="chClrAll">${ico('bin')}${t('chClearAll')}</button></div>` : '') + (chatsData.length ? chatsData.map(c => `<button type="button" class="arow chrow${c.unread ? ' unread' : ''}" data-id="${esc(c.orderId)}">
     ${adm ? avatarHtml(c) : `<span class="avatar">${ico('msg')}</span>`}
     <div class="ain"><b>${isCustomChat(c.orderId) ? (adm ? esc(c.name) + ' · ' : '') + esc(t('coTitle')) : (adm ? esc(c.name) + ' · ' : esc(t('msgOrder')) + ' ') + `<bdi dir="ltr">#${esc(c.orderId)}</bdi>`}</b><small class="chp">${chPreview(c)}</small>${isCustomChat(c.orderId) ? '' : `<small><i class="stdot ${esc(c.status)}"></i>${ordSt(c.status)} · ${fmtPrice(c.total)}</small>`}</div>
-    <span class="ctm">${fmtChatTime(c.lastAt)}</span>${c.unread ? `<i class="bdg inl">${c.unread > 9 ? '9+' : c.unread}</i>` : ''}</button>`).join('')
-    : `<p class="lochint" style="text-align:center">${t('msgNone')}</p>`;
+    <span class="ctm">${fmtChatTime(c.lastAt)}</span>${c.unread ? `<i class="bdg inl">${c.unread > 9 ? '9+' : c.unread}</i>` : ''}<span class="binb" role="button" tabindex="0" data-clr="${esc(c.orderId)}" aria-label="${t('chClear')}">${ico('bin')}</span></button>`).join('')
+    : `<p class="lochint" style="text-align:center">${t('msgNone')}</p>`);
 }
 function initChats(){
-  $('#chList').onclick = e => { const r = e.target.closest('.arow'); if(r) location.hash = '#/chat/' + encodeURIComponent(r.dataset.id); };
+  const clearRow = async b => {
+    const id = b.dataset.clr, row = b.closest('.chrow');
+    if(!await chClear(id)) return;
+    if(row) row.classList.add('gone');
+    setTimeout(() => { chatsData = chatsData.filter(c => String(c.orderId) !== String(id)); paintChats(); }, 320);
+  };
+  $('#chList').onclick = e => {
+    if(e.target.closest('#chClrAll')){ chClearAll().then(ok => { if(ok) paintChats(); }); return; }
+    const b = e.target.closest('[data-clr]'); if(b){ e.stopPropagation(); clearRow(b); return; }
+    const r = e.target.closest('.arow'); if(r) location.hash = '#/chat/' + encodeURIComponent(r.dataset.id);
+  };
+  $('#chList').onkeydown = e => { const b = e.target.closest('[data-clr]'); if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.stopPropagation(); clearRow(b); } };
   apiSWR('chatList', {}, d => { chatsData = d.items; paintChats(); }, () => { chatsData = []; paintChats(); });
   chatHook = () => api('chatList', {}, { silent: true }).then(d => { chatsData = d.items; paintChats(); }).catch(() => {});
 }
 
 /* ----- /chat/<orderId> : chat screen (C3: collapsible order bar, day dividers, jump-down, local cache, keyboard) ----- */
-let chOid = '', chMe = '', chOrder = null, chMsgs = [], chLast = 0, chSeen = new Set(), chOpen = false, chNew = 0, chHeadKey = '';
+let chOid = '', chMe = '', chOrder = null, chMsgs = [], chLast = 0, chSeen = new Set(), chOpen = false, chNew = 0, chHeadKey = '', chPeer = null;   // chPeer = the person on the other side: { name, avatarUrl, role }
 const chatOid = () => decodeURIComponent(curPath().slice('/chat/'.length));
 const chatPage = () => `<div class="chat"><div class="chord" id="chOrd"></div><div class="chnote"><span class="ni">📌</span><span>${t('chPayNote').replace(/\*(.+?)\*/g, '<b>$1</b>')}</span></div><div class="chmsgs" id="chMsgs"></div>
   <form class="chbar empty" id="chForm" autocomplete="off">${role() === 'admin' ? '' : `<div class="chquick"><button type="button" class="chq" id="chPayQ">💳 ${t('chPayQ')}</button></div>`}<button class="chdown" id="chDown" type="button" aria-label="${t('chDown')}">${ico('chev')}</button>
@@ -2911,10 +3039,10 @@ function paintChat(stick){
   if(stick || near){ window.scrollTo(0, document.body.scrollHeight); chNew = 0; }
   chUpdDown(); chAudSync();
 }
-const chCvKey = () => 'chat.' + ((session() || {}).id || '') + '.' + chOid;
+const chCvKey = () => chCvKeyOf(chOid);
 function chSave(){
   const list = chMsgs.filter(m => !m.pending && !m.failed && String(m.id).indexOf('tmp') !== 0).slice(-60);
-  store.set(chCvKey(), { me: chMe, order: chOrder, messages: list });
+  store.set(chCvKey(), { me: chMe, order: chOrder, messages: list, peer: chPeer });
 }
 const isCustomChat = id => String(id).indexOf('CU-') === 0;
 function chDetHtml(o){
@@ -2928,18 +3056,26 @@ function chProdTitle(o){
   const it = (o && o.items) || []; if(!it.length) return '';
   return esc(pickL(it[0], 'name')) + (it.length > 1 ? ' +' + (it.length - 1) : '');
 }
+/* cute header: avatar + name of the person I'm talking to (customer for the admin, the store admin for the customer) + clear-chat bin */
+function chPeerHtml(){
+  const adm = role() === 'admin', p = chPeer || {};
+  const nm = String(p.name || (adm ? (chOrder && chOrder.name) || '' : 'Moonz') || '?');
+  return `<div class="chpeer"><span class="pav">${avatarHtml({ name: nm, avatarUrl: p.avatarUrl || '' })}</span>
+    <div class="pin"><b>${esc(nm)}</b><small>${ico(adm ? 'user' : 'sparkle')}${adm ? t('msgCust') : t('chPeerAdmin')}</small></div>
+    <button type="button" class="binb" id="chClr" aria-label="${t('chClear')}">${ico('bin')}</button></div>`;
+}
 function paintChatHead(force){
   const el = $('#chOrd'); if(!el || !chOrder) return;
-  const key = [chOrder.id, chOrder.status, chOrder.total, lang, chProdTitle(chOrder)].join('|');
+  const key = [chOrder.id, chOrder.status, chOrder.total, lang, chProdTitle(chOrder), chPeer && chPeer.name, chPeer && chPeer.avatarUrl].join('|');
   if(!force && key === chHeadKey) return; chHeadKey = key;
   if(isCustomChat(chOrder.id)){                                  // custom-order chat: no order card, no payment note
     el.classList.remove('open');
-    el.innerHTML = `<div class="chtop" style="cursor:default"><span class="eic">${ico('sparkle')}</span><div class="ain"><b>${t('coTitle')}</b><small>${role() === 'admin' ? esc(chOrder.name) : t('coHead')}</small></div></div>`;
+    el.innerHTML = chPeerHtml() + `<div class="chtop" style="cursor:default"><span class="eic">${ico('sparkle')}</span><div class="ain"><b>${t('coTitle')}</b><small>${role() === 'admin' ? esc(chOrder.name) : t('coHead')}</small></div></div>`;
     const nt = document.querySelector('.chnote'); if(nt) nt.style.display = 'none';
     return;
   }
   el.classList.toggle('open', chOpen);
-  el.innerHTML = `<button type="button" class="chtop" id="chTop" aria-expanded="${chOpen}" aria-label="${t('chToggle')}"><span class="eic">${ico('orders')}</span><div class="ain"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${chProdTitle(chOrder) ? chProdTitle(chOrder) + ' · ' : ''}<bdi dir="ltr">#${esc(chOrder.id)}</bdi></b><small><i class="stdot ${esc(chOrder.status)}"></i>${ordSt(chOrder.status)} · ${fmtPrice(chOrder.total)}</small></div><span class="chcv">${ico('chev')}</span></button>
+  el.innerHTML = chPeerHtml() + `<button type="button" class="chtop" id="chTop" aria-expanded="${chOpen}" aria-label="${t('chToggle')}"><span class="eic">${ico('orders')}</span><div class="ain"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${chProdTitle(chOrder) ? chProdTitle(chOrder) + ' · ' : ''}<bdi dir="ltr">#${esc(chOrder.id)}</bdi></b><small><i class="stdot ${esc(chOrder.status)}"></i>${ordSt(chOrder.status)} · ${fmtPrice(chOrder.total)}</small></div><span class="chcv">${ico('chev')}</span></button>
     <div class="chdet"><div><div class="chdin">${chDetHtml(chOrder)}</div></div></div>`;
 }
 // adds server messages; a pending local copy of my own message is dropped when the real one arrives. Returns how many the OTHER side wrote.
@@ -3089,7 +3225,9 @@ async function chPoll(oid){
   if(document.hidden || oid !== chOid || !$('#chMsgs')) return;
   try{
     const d = await api('chatMessages', { orderId: oid, since: chLast }, { silent: true });
-    if(oid !== chOid || !d.items.length) return;
+    if(oid !== chOid) return;
+    if(d.peer && (!chPeer || d.peer.id !== chPeer.id)){ chPeer = d.peer; paintChatHead(); }     // another admin answered
+    if(!d.items.length){ if(d.last > chLast) chLast = d.last; return; }       // (after "clear chat" the server tells us where to continue from)
     chLast = d.last;
     const near = chNear(), n = chMerge(d.items);
     if(!near) chNew += n;
@@ -3101,17 +3239,17 @@ let chOff = null;
 function chUnbind(){ if(chOff){ chOff(); chOff = null; } document.querySelectorAll('.chlb').forEach(x => x.remove()); chRecEnd(); chAudStopAll(); }
 async function initChat(){
   chUnbind();
-  const oid = chOid = chatOid(); chMsgs = []; chLast = 0; chOrder = null; chSeen = new Set(); chOpen = false; chNew = 0; chHeadKey = '';
+  const oid = chOid = chatOid(); chMsgs = []; chLast = 0; chOrder = null; chSeen = new Set(); chOpen = false; chNew = 0; chHeadKey = ''; chPeer = null;
   const cached = store.get(chCvKey(), null);
   if(cached && cached.order && cached.messages){                       // instant open from the device, refreshed below
-    chMe = cached.me; chOrder = cached.order; chMsgs = cached.messages.slice(); chMsgs.forEach(m => chSeen.add(m.id));
+    chMe = cached.me; chOrder = cached.order; chPeer = cached.peer || null; chMsgs = cached.messages.slice(); chMsgs.forEach(m => chSeen.add(m.id));
     paintChatHead(true); paintChat(true);
   }
   try{
     const d = await api('chatOpen', { orderId: oid }, cached ? { silent: true } : {});
     if(oid !== chOid || !$('#chMsgs')) return;
     const pend = chMsgs.filter(m => m.pending || m.failed);
-    chMe = d.me; chOrder = d.order; chMsgs = d.messages.concat(pend); d.messages.forEach(m => chSeen.add(m.id));
+    chMe = d.me; chOrder = d.order; chPeer = d.peer || chPeer; chMsgs = d.messages.concat(pend); d.messages.forEach(m => chSeen.add(m.id));
     chLast = d.messages.length ? d.messages[d.messages.length - 1].at : 0;
     delete chatState.by[oid]; chatState.n = Object.keys(chatState.by).reduce((n, k) => n + chatState.by[k], 0); paintMsgs(); chSave();
   }catch(e){ if(!cached){ toast(errMsg(e), 'err'); location.replace('#/chats'); return; } }
@@ -3168,6 +3306,10 @@ async function initChat(){
   };
   $('#chDown').onclick = () => { chNew = 0; window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); };
   $('#chOrd').onclick = async e => {
+    if(e.target.closest('#chClr')){
+      if(await chClear(oid) && oid === chOid){ chMsgs = []; chSeen = new Set(); chLast = 0; chNew = 0; paintChat(true); }
+      return;
+    }
     if(e.target.closest('#chTop')){
       chOpen = !chOpen; const el = $('#chOrd'); el.classList.toggle('open', chOpen); $('#chTop').setAttribute('aria-expanded', chOpen); return;
     }
