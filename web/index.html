@@ -204,7 +204,7 @@ body.kb #bnav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 /* cute bouncing balls — loading indicator for small tasks (buttons, uploads, chips); the Moonz logo loader stays for page-level loads */
 .balls{--s:15px;--h:-26px;display:inline-flex;align-items:flex-end;justify-content:center;gap:calc(var(--s) * .6);height:calc(var(--s) * 3);pointer-events:none}
 .balls i{display:block;width:var(--s);height:var(--s);border-radius:50%;
-  background:#fff;
+  background:var(--g);
   animation:ballUp .62s cubic-bezier(.3,.1,.5,1) infinite alternate;transform-origin:50% 100%}
 .balls i:nth-child(1){--bc:var(--g)}
 .balls i:nth-child(2){--bc:color-mix(in srgb,var(--g) 50%,var(--g2));animation-delay:.14s}
@@ -628,7 +628,7 @@ button.avatar{padding:0;cursor:pointer}
 .ntc.gone,.chrow.gone{animation:poof .32s ease forwards;pointer-events:none}
 /* delete-in-progress on an order row */
 .arow.deleting{pointer-events:none}
-.delload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:inherit;background:color-mix(in srgb,var(--card) 82%,transparent);animation:fade .2s}
+.delload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:inherit;animation:fade .2s}
 .delload .balls{--s:9px;--h:-12px}
 @keyframes ppdot{to{transform:translateY(-7px)}}
 /* expandable product picker */
@@ -811,12 +811,10 @@ body.kb .pwab{display:none}
 
 /* Local busy indicator (replaces the full-screen loader for small actions) */
 .busy{position:relative}
-.bz{position:absolute;inset:0;z-index:2;display:grid;place-items:center;border-radius:inherit;pointer-events:none;
-  background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .15s}
+.bz{position:absolute;inset:0;z-index:2;display:grid;place-items:center;border-radius:inherit;pointer-events:none;animation:fade .15s}
 .bz .balls{--s:9px;--h:-12px}
 .btn.busy{color:transparent}.btn.busy .bz{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.bz .balls,.delload .balls{box-sizing:border-box;padding:0 10px 4px;border-radius:99px;background:linear-gradient(135deg,var(--g),var(--g2))}
-.btn.busy .bz .balls{padding:0;background:none}
+.btn.busy .bz .balls i{background:#fff}
 .btn.busy,.btn.busy:disabled{opacity:1}
 @keyframes bzspin{to{transform:rotate(360deg)}}
 /* thin pink ring (follows the theme's pink) — image uploads and the floating chip */
