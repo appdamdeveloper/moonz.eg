@@ -3460,7 +3460,7 @@ function updateNav(p){
    ===================================================== */
 const PWA = (() => {
   let deferred = null, banner = null;
-  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const standalone = () => !!window.MoonzApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const secure = () => /^https?:$/.test(location.protocol);
   const canShow = () => secure() && !standalone() && (!!deferred || isIOS());
@@ -3568,7 +3568,12 @@ const Push = (() => {
   const VAPID = 'BPPTbHADGg8Xnug2nA3AyatiEgbrUfU-IN0JbZ4qGGkd68ds6xAfha0VQLgmIDIzFefizBeYiWWkwTuMgSegxN0';
   const V = '10.12.2';
   let msg = null, loading = null;
-  const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (location.protocol === 'https:' || location.hostname === 'localhost');
+  /* inside the Android app (window.MoonzApp) push is native; in a browser nothing changes */
+  const app = window.MoonzApp;
+  const perm = () => app ? app.permission() : Notification.permission;
+  const askPerm = () => app ? new Promise(ok => { window.moonzPerm = ok; app.requestPermission(); }) : Notification.requestPermission();
+  const appToken = () => new Promise(ok => { window.moonzToken = ok; app.requestToken(); });
+  const supported = () => app ? app.permission() !== 'unsupported' : 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (location.protocol === 'https:' || location.hostname === 'localhost');
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const loadJs = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); });
   async function sdk(){
@@ -3583,15 +3588,19 @@ const Push = (() => {
     try{ return await loading; }catch(e){ loading = null; throw e; }
   }
   const swReg = async () => { try{ await navigator.serviceWorker.register('sw.js'); }catch(e){} return navigator.serviceWorker.ready; };
-  const canAsk = () => supported() && Notification.permission !== 'granted';
+  const canAsk = () => supported() && perm() !== 'granted';
 
   // gets this device's token and (re)registers it for the signed-in user when needed
   async function sync(force){
     const s = session();
-    if(!s || !CONFIG.API_URL || !supported() || Notification.permission !== 'granted') return false;
+    if(!s || !CONFIG.API_URL || !supported() || perm() !== 'granted') return false;
     try{
-      const m = await sdk(), r = await swReg();
-      const fcm = await m.getToken({ vapidKey: VAPID, serviceWorkerRegistration: r });
+      let fcm;
+      if(app) fcm = await appToken();
+      else{
+        const m = await sdk(), r = await swReg();
+        fcm = await m.getToken({ vapidKey: VAPID, serviceWorkerRegistration: r });
+      }
       if(!fcm) return false;
       const last = store.get('pushSent', null);
       if(force || !last || last.t !== fcm || last.u !== s.id || Date.now() - last.at > 3 * 864e5){
@@ -3604,9 +3613,9 @@ const Push = (() => {
   // user tapped "enable" (must come from a tap: iOS requires it)
   async function enable(){
     if(!supported()){ toast(t(isIOS() ? 'pushIos' : 'pushNoSup'), 'info'); return false; }
-    if(Notification.permission === 'denied'){ toast(t('pushDenied'), 'err'); return false; }
-    let p = Notification.permission;
-    if(p !== 'granted') p = await Notification.requestPermission();
+    if(perm() === 'denied'){ toast(t('pushDenied'), 'err'); return false; }
+    let p = perm();
+    if(p !== 'granted') p = await askPerm();
     if(p !== 'granted'){ if(p === 'denied') toast(t('pushDenied'), 'err'); return false; }
     const ok = await sync(true);
     toast(t(ok ? 'pushOn' : 'pushFail'), ok ? 'ok' : 'err');
@@ -3621,7 +3630,7 @@ const Push = (() => {
   // friendly one-time popup (not again for 7 days if dismissed)
   function ask(){
     const s = session();
-    if(!s || s.mustChange || !supported() || Notification.permission !== 'default') return;
+    if(!s || s.mustChange || !supported() || perm() !== 'default') return;
     if(store.get('pushAsk', 0) > Date.now() || document.querySelector('#cpOld')) return;
     store.set('pushAsk', Date.now() + 864e5);
     Popup.open({ icon: 'bell', title: t('pushTitle'), html: `<p style="color:var(--mut);font-size:.85rem">${t('pushBody')}</p>`,
@@ -3631,14 +3640,17 @@ const Push = (() => {
       ] });
   }
   const after = () => { sync().then(() => ask()); };
+  const incoming = x => {
+    toast(((x.title ? x.title + ' · ' : '') + (x.body || '')).slice(0, 140), 'info');
+    try{ loadNotifs(); loadChatUnread(); }catch(err){}
+  };
   function init(){
+    if(app){ window.moonzPush = incoming; if(session()) setTimeout(after, 2500); return; }
     if(!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.addEventListener('message', e => {
       const d = e.data || {};
       if(d.type === 'moonz-push'){
-        const x = d.data || {};
-        toast(((x.title ? x.title + ' · ' : '') + (x.body || '')).slice(0, 140), 'info');
-        try{ loadNotifs(); loadChatUnread(); }catch(err){}
+        incoming(d.data || {});
       }else if(d.type === 'moonz-nav' && d.hash){ location.hash = d.hash; }
     });
     if(session()) setTimeout(after, 2500);
