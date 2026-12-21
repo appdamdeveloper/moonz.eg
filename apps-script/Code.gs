@@ -31,13 +31,13 @@ const SCHEMA = {
   Materials_Threads: ['id', 'type', 'spoolPrice', 'color', 'weight'],
   Materials_Accessories: ['id', 'name', 'price'],
   Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
-  Slider: ['id', 'imageUrl', 'link', 'order', 'updatedAt'],
+  Slider: ['id', 'imageUrl', 'link', 'order', 'updatedAt', 'fx', 'fy', 'zoom'],   // fx/fy = focus point % (which part of the photo shows), zoom = 1..3 (added later)
   Ads: ['id', 'textAr', 'textEn', 'active', 'createdAt'],
   Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt'],
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
   // Chat (C1). One chat per order (chat id = order id). `at` / `lastAt` / `createdAt` are epoch milliseconds (numbers).
   // Messages.kind: text | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
-  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt'],
+  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt', 'custClearedAt', 'adminClearedAt'],   // *ClearedAt = epoch ms: that side no longer sees messages up to then (added later)
   Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at'],   // audio: mediaUrl = Media id (C5)
   // Voice notes (C5): base64 in chunks of <= 45k chars (a cell holds 50k). One note = rows with the same id, ordered by seq.
   Media: ['id', 'orderId', 'seq', 'mime', 'data'],
@@ -94,6 +94,17 @@ function setup() {
 }
 
 /**
+ * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt). Safe to re-run.
+ */
+function addNewColumns() {
+  ['Slider', 'Chats'].forEach(name => {
+    const cols = SCHEMA[name], sh = sheet_(name);
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+  });
+  Logger.log('New columns added.');
+}
+
+/**
  * RUN ONCE from the editor (Run > authorizeDrive) after pasting Phase 6, so Google asks for the Drive permission.
  */
 function authorizeDrive() {
@@ -138,7 +149,7 @@ const ACTIONS = {
     const ads = readAll_('Ads').filter(a => on(a.active) && (a.textAr || a.textEn))
       .map(a => ({ id: String(a.id), textAr: String(a.textAr || ''), textEn: String(a.textEn || '') }));
     const slider = readAll_('Slider').filter(x => x.imageUrl)
-      .map(x => ({ id: String(x.id), imageUrl: String(x.imageUrl), link: String(x.link || ''), order: Number(x.order) || 0 }))
+      .map(x => ({ id: String(x.id), imageUrl: String(x.imageUrl), link: String(x.link || ''), order: Number(x.order) || 0, fx: pct_(x.fx, 50, 0, 100), fy: pct_(x.fy, 50, 0, 100), zoom: pct_(x.zoom, 1, 1, 3) }))
       .sort((a, b) => a.order - b.order);
     const categories = readAll_('Categories').filter(c => c.nameAr || c.nameEn)
       .map(c => ({ id: String(c.id), nameAr: String(c.nameAr || ''), nameEn: String(c.nameEn || ''), covers: list_(c.covers), order: Number(c.order) || 0 }))
@@ -249,7 +260,8 @@ const ACTIONS = {
     auth_(r, 'admin');
     const img = String(r.imageUrl || '');
     if (!/^https:\/\/drive\.google\.com\//.test(img)) throw E_('missing_fields');
-    const item = upsert_('Slider', r.id, { imageUrl: img, link: String(r.link || '').trim().slice(0, 300), order: Number(r.order) || 0, updatedAt: new Date().toISOString() });
+    const item = upsert_('Slider', r.id, { imageUrl: img, link: String(r.link || '').trim().slice(0, 300), order: Number(r.order) || 0, updatedAt: new Date().toISOString(),
+      fx: pct_(r.fx, 50, 0, 100), fy: pct_(r.fy, 50, 0, 100), zoom: pct_(r.zoom, 1, 1, 3) });
     bumpVersion_();
     return { item: clean_(item) };
   },
@@ -621,6 +633,14 @@ const ACTIONS = {
     readAll_('Notifications').forEach(n => { if (ids[String(n.id)] && String(n.toUser) === String(u.id)) updateRow_('Notifications', n._row, { read: true }); });
     return { ok: true };
   },
+  // Deletes MY private notifications ({ids:[...]} or {all:true}). Announcements (toUser='*') are one shared row: the client just hides them on that device.
+  deleteNotifications(r) {
+    const u = auth_(r), all = r.all === true, ids = {};
+    (Array.isArray(r.ids) ? r.ids : []).slice(0, 100).forEach(i => ids[String(i)] = 1);
+    const rows = readAll_('Notifications').filter(n => String(n.toUser) === String(u.id) && (all || ids[String(n.id)])).map(n => n._row).sort((a, b) => b - a);
+    rows.forEach(row => sheet_('Notifications').deleteRow(row));
+    return { deleted: rows.length };
+  },
   myOrders(r) {
     const u = auth_(r);
     const items = readAll_('Orders').filter(o => String(o.userId) === String(u.id)).map(o => {
@@ -644,14 +664,18 @@ const ACTIONS = {
     const u = auth_(r), o = orderFor_(u, r.orderId);
     const chat = ensureChat_(o);
     markRead_(chat, u);
-    return { me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgsOf_(String(o.id), 0) };
+    const msgs = msgsOf_(String(o.id), clearedOf_(chat, u));
+    return { me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgs, peer: peerOf_(o, u, msgs) };
   },
   chatMessages(r) {
     const u = auth_(r), o = orderFor_(u, r.orderId), since = Number(r.since) || 0, id = String(o.id);
     const hint = CacheService.getScriptCache().get('cm_' + id);
     if (since && hint && Number(hint) <= since) return { items: [], last: since };
-    const items = msgsOf_(id, since);
-    return { items: items, last: items.length ? items[items.length - 1].at : since };
+    const ch = findChat_(id), eff = Math.max(since, ch ? clearedOf_(ch, u) : 0);   // never show what this side cleared
+    const items = msgsOf_(id, eff);
+    const out = { items: items, last: items.length ? items[items.length - 1].at : eff };
+    if (items.length && u.role !== 'admin' && items.some(m => m.role === 'admin')) out.peer = peerOf_(o, u, items);   // another admin may have answered
+    return out;
   },
   // Home screen "custom order" button: opens (or creates) the customer's direct chat with the admin and posts the ready message
   // (only when the chat is new or has been idle for 6 hours, so pressing the button again just reopens the chat).
@@ -715,11 +739,24 @@ const ACTIONS = {
     const u = auth_(r), admin = u.role === 'admin';
     const U = {}; readAll_('Users').forEach(x => U[String(x.id)] = x);
     const O = {}; readAll_('Orders').forEach(x => O[String(x.id)] = x);
-    const items = readAll_('Chats').filter(c => admin || String(c.userId) === String(u.id)).map(c => {
+    const items = readAll_('Chats').filter(c => (admin || String(c.userId) === String(u.id)) && !(clearedOf_(c, u) && (Number(c.lastAt) || 0) <= clearedOf_(c, u))).map(c => {
       const o = O[String(c.orderId)] || {}, cu = U[String(c.userId)] || {};
       return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || (String(c.orderId).indexOf('CU-') === 0 ? 'custom' : 'new')), total: Number(o.total) || 0 });
     }).sort((a, b) => b.lastAt - a.lastAt).slice(0, 100);
     return { items: items };
+  },
+  // "Clear chat": hides the messages for ME only (the other side keeps them). { orderId } or { all:true }.
+  chatClear(r) {
+    const u = auth_(r), admin = u.role === 'admin';
+    let list;
+    if (r.all === true) list = readAll_('Chats').filter(c => admin || String(c.userId) === String(u.id));
+    else { const c = findChat_(orderFor_(u, r.orderId).id); list = c ? [c] : []; }
+    const now = Date.now();
+    list.forEach(c => {
+      const patch = {}; patch[admin ? 'adminClearedAt' : 'custClearedAt'] = Math.max(now, Number(c.lastAt) || 0); patch[admin ? 'adminUnread' : 'custUnread'] = 0;
+      updateRow_('Chats', c._row, patch);
+    });
+    return { cleared: list.length };
   },
   chatUnread(r) {
     const u = auth_(r), admin = u.role === 'admin', by = {};
@@ -929,6 +966,22 @@ function orderBrief_(o, viewer) {
     createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : String(o.createdAt || ''), userId: String(o.userId), name: String(cu.name || o.userId) };
   if (viewer.role === 'admin') { b.address = String(cu.address || ''); b.lat = cu.lat === '' || cu.lat === undefined ? '' : Number(cu.lat) || ''; b.lng = cu.lng === '' || cu.lng === undefined ? '' : Number(cu.lng) || ''; }
   return b;                                            // cost / profit are never sent to a chat
+}
+// number in [lo, hi] (blank / junk -> d)
+function pct_(v, d, lo, hi) { const n = Number(v); return v === '' || v === null || v === undefined || isNaN(n) ? d : Math.min(hi, Math.max(lo, Math.round(n * 100) / 100)); }
+// epoch ms up to which THIS viewer's side cleared the chat (0 = never)
+function clearedOf_(c, viewer) { return Number(viewer.role === 'admin' ? c.adminClearedAt : c.custClearedAt) || 0; }
+// The person on the other side, for the chat header. Admin sees the customer; the customer sees the admin who answered last (else the first admin).
+function peerOf_(o, viewer, msgs) {
+  let u = null;
+  if (viewer.role === 'admin') u = findUser_(String(o.userId));
+  else {
+    const last = (msgs || []).filter(m => m.role === 'admin').pop();
+    u = last ? findUser_(String(last.from)) : null;
+    if (!u) u = readAll_('Users').find(x => String(x.role) === 'admin') || null;
+  }
+  return u ? { id: String(u.id), name: String(u.name || ''), avatarUrl: String(u.avatarUrl || ''), role: viewer.role === 'admin' ? 'customer' : 'admin' }
+           : { id: '', name: '', avatarUrl: '', role: viewer.role === 'admin' ? 'customer' : 'admin' };
 }
 function chatOut_(c, viewer, _) {
   const admin = viewer.role === 'admin';
