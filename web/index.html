@@ -627,6 +627,29 @@ button.avatar{padding:0;cursor:pointer}
 .ntc .binb svg.i{width:18px;height:18px}
 .ntc b{padding-inline-end:40px}
 .ntc.gone,.chrow.gone{animation:poof .32s ease forwards;pointer-events:none}
+/* delete-in-progress on an order row */
+.arow.deleting{pointer-events:none}
+.delload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:inherit;background:color-mix(in srgb,var(--card) 82%,transparent);animation:fade .2s}
+.delload i{font-style:normal;font-size:1.6rem;margin-inline-end:6px;animation:ptrSpin .9s linear infinite}
+.delload b{width:7px;height:7px;border-radius:50%;background:#ff6b81;animation:ppdot .6s ease-in-out infinite alternate}
+.delload b:nth-of-type(2){animation-delay:.15s}.delload b:nth-of-type(3){animation-delay:.3s}
+@keyframes ppdot{to{transform:translateY(-7px)}}
+/* expandable product picker */
+.pp{border:1px solid var(--bd);border-radius:16px;background:var(--card);margin-top:8px;overflow:hidden}
+.pphd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 14px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-align:start}
+.pp.open .chcv{transform:rotate(180deg)}
+.ppbd{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s cubic-bezier(.2,.9,.3,1),opacity .25s ease,visibility .38s}
+.pp.open .ppbd{grid-template-rows:1fr;opacity:1;visibility:visible}
+.ppbd>div{min-height:0;overflow:hidden}
+.ppin{display:grid;gap:6px;padding:4px 10px 10px;max-height:40vh;overflow-y:auto}
+.ppopt{padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;text-align:start}
+.ppopt.on,.ppsq.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--card))}
+.ppgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ppsq{display:grid;gap:4px;align-content:start;padding:5px;border-radius:18px;border:2px solid transparent;background:none;color:inherit;font:inherit;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ppsq:active{transform:scale(.92)}
+.ppsq img,.ppsq i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:grid;place-items:center}
+.ppsq small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.ppbd{transition:none}.delload i,.delload b{animation:none}}
 /* cute delete for notification cards: puff up, shrink away with a sparkle, then the cards below glide up (no list repaint) */
 .ntc.bye{animation:ntBye .52s cubic-bezier(.4,0,.6,1) both;pointer-events:none}
 .ntc.bye::after{content:'\2728';position:absolute;left:50%;top:50%;font-size:2rem;line-height:1;pointer-events:none;animation:ntSpark .52s ease-out both;animation-delay:inherit}
@@ -1263,6 +1286,7 @@ const ICONS = {
   check:'<path d="M5 12l5 5 9-10"/>',
   alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  ppdown:'<path d="M6 9l6 6 6-6"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   bin:'<path d="M4.5 7h15"/><path d="M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.2 7l.8 11.3A2 2 0 0 0 9 20.2h6a2 2 0 0 0 2-1.9L17.8 7"/><path d="M9.8 11.6h.01M14.2 11.6h.01"/><path d="M10.2 14.6c1 .9 2.6.9 3.6 0"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -2720,7 +2744,33 @@ function paintAdsAdm(){
   el.innerHTML = adData.length ? adData.map(a => `<button type="button" class="arow${a.active ? '' : ' off'}" data-id="${esc(a.id)}"><span class="eic" style="color:var(--g)">${ico('mega')}</span><div class="ain"><b>${esc(pickL(a, 'text') || '—')}</b></div></button>`).join('')
     : `<p class="lochint" style="text-align:center">${t('noItems')}</p>`;
 }
-const prodPick = () => `<div class="field"><label for="ntProd">${lang === 'ar' ? 'يفتح منتج (اختياري)' : 'Opens product (optional)'}</label><select id="ntProd" style="width:100%;padding:10px;border-radius:10px;font:inherit"><option value="">${lang === 'ar' ? 'بدون منتج' : 'No product'}</option>${((catData && catData.products) || []).map(p => `<option value="${esc(p.id)}">${esc(pickL(p, 'name') || p.id)}</option>`).join('')}</select></div>`;
+const ppTile = (k, label, body) => `<div class="pp" data-pp="${k}"><button type="button" class="pphd" aria-expanded="false"><span>${label}</span><span class="chcv">${ico('ppdown')}</span></button><div class="ppbd"><div><div class="ppin">${body}</div></div></div></div>`;
+const prodPick = () => {
+  const ar = lang === 'ar', cats = (catData && catData.categories) || [];
+  return `<div class="field"><label>${ar ? 'يفتح منتج (اختياري)' : 'Opens product (optional)'}</label><input type="hidden" id="ntProd" value="">
+    ${ppTile('cat', ar ? 'اختار القسم' : 'Choose a category', `<button type="button" class="ppopt" data-cat="">${ar ? 'بدون منتج' : 'No product'}</button>` + cats.map(c => `<button type="button" class="ppopt" data-cat="${esc(c.id)}">${esc(pickL(c, 'name'))}</button>`).join(''))}
+    <div id="ppProd" hidden>${ppTile('prod', ar ? 'اختار المنتج' : 'Choose a product', '')}</div></div>`;
+};
+function ppOpen(tile, on){ tile.classList.toggle('open', on); tile.querySelector('.pphd').setAttribute('aria-expanded', on); }
+document.addEventListener('click', e => {
+  const tile = e.target.closest('.pp'); if(!tile) return;
+  const hd = e.target.closest('.pphd'), c = e.target.closest('[data-cat]'), p = e.target.closest('[data-pid]');
+  if(hd){ ppOpen(tile, !tile.classList.contains('open')); return; }
+  const box = tile.closest('.field'), title = tile.querySelector('.pphd span'), ar = lang === 'ar';
+  if(c){
+    const wrap = box.querySelector('#ppProd'), pt = wrap.querySelector('.pp');
+    title.textContent = c.textContent; box.querySelector('#ntProd').value = ''; wrap.hidden = !c.dataset.cat; ppOpen(tile, false); ppOpen(pt, false);
+    tile.querySelectorAll('.ppopt').forEach(x => x.classList.toggle('on', x === c));
+    pt.querySelector('.pphd span').textContent = ar ? 'اختار المنتج' : 'Choose a product';
+    const list = ((catData && catData.products) || []).filter(x => String(x.catId) === c.dataset.cat);
+    pt.querySelector('.ppin').innerHTML = list.length ? `<div class="ppgrid">${list.map(x => { const im = (x.images && x.images[0]) || x.image;
+      return `<button type="button" class="ppsq" data-pid="${esc(x.id)}">${im ? `<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${ico('sparkle')}</i>`}<small>${esc(pickL(x, 'name') || x.id)}</small></button>`; }).join('')}</div>`
+      : `<p class="lochint">${t('noItems')}</p>`;
+  } else if(p){
+    box.querySelector('#ntProd').value = p.dataset.pid; title.textContent = p.querySelector('small').textContent;
+    tile.querySelectorAll('.ppsq').forEach(x => x.classList.toggle('on', x === p)); ppOpen(tile, false);
+  }
+});
 function editAd(id){
   const cur = adData.find(x => x.id === id) || { active: true };
   formPopup(t('hubAds'), [{ k: 'textAr', label: t('adAr'), req: 1, max: 120 }, { k: 'textEn', label: t('adEn'), max: 120 }], { textAr: cur.textAr, textEn: cur.textEn },
@@ -3429,22 +3479,27 @@ async function initOrders(){
   $('#ordList').onclick = e => { const del = e.target.closest('[data-odel]'); if(del){ ordDelete(del); return; } const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; } const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
   await apiSWR('adminOrders', {}, d => { ordData = d.items; paintOrders(); }, () => { ordData = []; paintOrders(); });
 }
-function paintOrders(){
+function paintOrders(keepList){
   const bar = $('#ordBar'), el = $('#ordList'); if(!bar || !el) return;
   const cnt = s => s === 'all' ? ordData.length : ordData.filter(o => o.status === s).length;
   bar.innerHTML = ['all'].concat(ORD_ST).map(s => `<button type="button" data-f="${s}" class="${ordFilter === s ? 'on' : ''}">${s === 'all' ? t('ordAll') : ordSt(s)}<small>${cnt(s)}</small></button>`).join('');
   const L = ordFilter === 'all' ? ordData : ordData.filter(o => o.status === ordFilter);
+  if(keepList && L.length) return;   // a row was removed already: don't repaint (it replays the entrance animation)
   el.innerHTML = L.length ? L.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${esc(o.name)} · ${fmtDate(o.createdAt)}</small><small><i class="stdot ${esc(o.status)}"></i>${ordSt(o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}<span class="binb" role="button" tabindex="0" data-odel="${esc(o.id)}" aria-label="${t('ordDel')}">${ico('bin')}</span></div>`).join('')
     : `<p class="lochint" style="text-align:center">${t('emptyOrders')}</p>`;
 }
 async function ordDelete(btn){
   const id = btn.dataset.odel, row = btn.closest('.arow');
   if(!await Popup.confirm({ icon: 'bin', title: t('ordDel'), msg: `<p style="color:var(--mut)">${t('ordDelAsk')}<br><bdi dir="ltr">${esc(id)}</bdi></p>`, danger: true, okLabel: t('ordDelOk') })) return;
-  try{ await api('deleteOrder', { id }, { silent: true }); }catch(e){ toast(errMsg(e), 'err'); return; }
+  row.classList.add('deleting');
+  row.insertAdjacentHTML('beforeend', '<span class="delload" role="status"><i>\u{1F9F6}</i><b></b><b></b><b></b></span>');
+  try{ await api('deleteOrder', { id }, { silent: true }); }
+  catch(e){ row.classList.remove('deleting'); row.querySelector('.delload').remove(); toast(errMsg(e), 'err'); return; }
+  row.querySelector('.delload').remove();
   ordData = ordData.filter(o => String(o.id) !== id);
   store.set('c.' + ((session() || {}).id || '-') + '.adminOrders.{}', { items: ordData });
   chForget(id); toast(t('ordDeleted'), 'ok');
-  await byeCard(row); paintOrders();
+  await byeCard(row); paintOrders(true);
 }
 function ordPopup(o){
   let sel = o.status;
