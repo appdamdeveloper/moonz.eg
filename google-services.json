@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "433291144417",
+    "project_id": "moonz-android",
+    "storage_bucket": "moonz-android.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:433291144417:android:391db179eac9c40838dba0",
+        "android_client_info": {
+          "package_name": "com.appdam.moonz"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcumryIr41athgP93oNem9Ho6z1K8wLUw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
