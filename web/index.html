@@ -634,6 +634,14 @@ button.avatar{padding:0;cursor:pointer}
 @keyframes ntBye{0%{transform:none;opacity:1}25%{transform:scale(1.04) rotate(-1.5deg);opacity:1}100%{transform:translateY(-14px) scale(.4) rotate(6deg);opacity:0}}
 @keyframes ntSpark{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(.6) rotate(25deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ntc.bye,.ntc.bye::after{animation-duration:.01s}.ntc.fold{transition:none}}
+/* admin orders: same cute bin + goodbye animation */
+#ordList .arow{position:relative}
+#ordList .binb{width:32px;height:32px}
+#ordList .binb svg.i{width:18px;height:18px}
+.arow.bye{animation:ntBye .52s cubic-bezier(.4,0,.6,1) both;pointer-events:none}
+.arow.bye::after{content:'\2728';position:absolute;left:50%;top:50%;font-size:2rem;line-height:1;pointer-events:none;animation:ntSpark .52s ease-out both}
+.arow.fold{overflow:hidden;height:0!important;min-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;transition:height .28s ease,margin .28s ease,padding .28s ease,border-width .28s ease}
+@media(prefers-reduced-motion:reduce){.arow.bye,.arow.bye::after{animation-duration:.01s}.arow.fold{transition:none}}
 @keyframes poof{to{opacity:0;transform:scale(.8) translateY(-6px);height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0}}
 /* chat header: who am I talking to */
 .chpeer{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 14%,var(--card)),var(--card) 75%)}
@@ -1086,7 +1094,7 @@ const I18N = {
     ntClear:'مسح كل الإشعارات', ntClearAsk:'هيتمسحوا كل الإشعارات اللي عندك. متأكدة؟', ntClearOk:'امسحي', ntDelOne:'مسح الإشعار',
     chClear:'مسح المحادثة', chClearAsk:'الرسايل هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. ولو جت رسالة جديدة المحادثة هترجع تظهر.', chClearOk:'امسحي', chClearAll:'مسح كل الرسايل', chClearAllAsk:'كل المحادثات هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. متأكدة؟', cleared:'تم المسح 🧹', chPeerAdmin:'من فريق Moonz 💕',
     pushTitle:'تابعي طلبك أول بأول 🔔', pushBody:'فعّلي الإشعارات عشان يوصلك كل تحديث على حالة طلبك (اتجهز · اتشحن · اتسلّم) ورسايل الشات والعروض، حتى لو التطبيق مقفول.', pushYes:'تفعيل', pushLater:'مش دلوقتي', pushOn:'تم تفعيل الإشعارات 🎉', pushDenied:'الإشعارات متقفلة من إعدادات المتصفح. فعّليها من هناك', pushNoSup:'المتصفح ده مبيدعمش الإشعارات', pushIos:'على iPhone ثبّتي Moonz على الشاشة الرئيسية الأول وبعدين فعّلي الإشعارات', pushFail:'مقدرناش نفعّل الإشعارات، حاولي تاني', dPush:'تفعيل الإشعارات',
-    dMessages:'الرسايل', ordChat:'فتح الشات', trkNew:'تم الاستلام', trkBtn:'تابع الطلب من هنا', okMsg:'هنتواصل معاكي في أقرب وقت 💕', okSub:'تقدري تتابعي طلبك وتكلمينا من الشات', trkCan:'تم إلغاء الطلب', ordNo:'رقم الطلب', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل', chPayNote:'هنبدأ تجهيز الأوردر بعد تحويل *نص المبلغ* وإرسال *صورة التحويل* هنا، وباقي المبلغ بيتم تحويله بعد إرسال *بوليصة الشحن*.', chPayQ:'ايه طرق الدفع؟',
+    dMessages:'الرسايل', ordChat:'فتح الشات', ordDel:'مسح الطلب', ordDelAsk:'الطلب والشات بتاعه هيتمسحوا نهائيًا ومن الحسابات كمان. متأكدة؟', ordDelOk:'امسحي', ordDeleted:'اتمسح الطلب', trkNew:'تم الاستلام', trkBtn:'تابع الطلب من هنا', okMsg:'هنتواصل معاكي في أقرب وقت 💕', okSub:'تقدري تتابعي طلبك وتكلمينا من الشات', trkCan:'تم إلغاء الطلب', ordNo:'رقم الطلب', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل', chPayNote:'هنبدأ تجهيز الأوردر بعد تحويل *نص المبلغ* وإرسال *صورة التحويل* هنا، وباقي المبلغ بيتم تحويله بعد إرسال *بوليصة الشحن*.', chPayQ:'ايه طرق الدفع؟',
     langBtn:'EN', langLabel:'English', themeLabel:'تبديل الوضع', menuLabel:'القائمة', backLabel:'رجوع',
     welcomeTitle:'أهلًا بيكي في Moonz', welcomeSub:'شغل كروشيه مصنوع بحب، قريبًا هنا',
     navHome:'الرئيسية', navCart:'السلة', navFavs:'المفضلة', navHub:'لوحتي', navOrders:'الطلبات',
@@ -1142,7 +1150,7 @@ const I18N = {
     ntClear:'Clear all notifications', ntClearAsk:'All your notifications will be deleted. Are you sure?', ntClearOk:'Clear', ntDelOne:'Delete notification',
     chClear:'Clear chat', chClearAsk:'The messages are removed for you only; the other side keeps them. If a new message arrives the chat shows up again.', chClearOk:'Clear', chClearAll:'Clear all messages', chClearAllAsk:'All chats are removed for you only; the other side keeps them. Are you sure?', cleared:'Cleared 🧹', chPeerAdmin:'Moonz team 💕',
     pushTitle:'Track your order 🔔', pushBody:'Turn on notifications to follow every update on your order status (preparing · shipped · delivered), plus chat messages and offers, even when the app is closed.', pushYes:'Enable', pushLater:'Not now', pushOn:'Notifications are on 🎉', pushDenied:'Notifications are blocked in your browser settings. Enable them there', pushNoSup:'This browser does not support notifications', pushIos:'On iPhone, add Moonz to your Home Screen first, then enable notifications', pushFail:'Could not enable notifications, please try again', dPush:'Enable notifications',
-    dMessages:'Messages', ordChat:'Open chat', trkNew:'Received', trkBtn:'Track your order here', okMsg:'We will contact you as soon as possible 💕', okSub:'Follow your order and chat with us anytime', trkCan:'Order cancelled', ordNo:'Order no.', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer', chPayNote:'We start preparing your order after you transfer *half the amount* and send the *transfer screenshot* here. The rest is transferred after we send the *shipping waybill*.', chPayQ:'What are the payment methods?',
+    dMessages:'Messages', ordChat:'Open chat', ordDel:'Delete order', ordDelAsk:'The order and its chat will be deleted for good, and removed from the accounts too. Are you sure?', ordDelOk:'Delete', ordDeleted:'Order deleted', trkNew:'Received', trkBtn:'Track your order here', okMsg:'We will contact you as soon as possible 💕', okSub:'Follow your order and chat with us anytime', trkCan:'Order cancelled', ordNo:'Order no.', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer', chPayNote:'We start preparing your order after you transfer *half the amount* and send the *transfer screenshot* here. The rest is transferred after we send the *shipping waybill*.', chPayQ:'What are the payment methods?',
     langBtn:'ع', langLabel:'العربية', themeLabel:'Toggle theme', menuLabel:'Menu', backLabel:'Back',
     welcomeTitle:'Welcome to Moonz', welcomeSub:'Handmade crochet, coming soon',
     navHome:'Home', navCart:'Cart', navFavs:'Favorites', navHub:'My Hub', navOrders:'Orders',
@@ -2837,6 +2845,17 @@ async function delNotifs(list, all){
   if(pub.length) store.set('annHidden', Array.from(new Set(store.get('annHidden', []).concat(pub))).slice(-300));
   notif.items = notif.items.filter(n => !list.includes(n));
 }
+const byeCard = (card, delay = 0) => new Promise(done => {
+  if(!card || !card.isConnected){ done(); return; }
+  card.style.animationDelay = delay + 'ms';
+  card.classList.add('bye');
+  setTimeout(() => {
+    if(!card.isConnected){ done(); return; }
+    card.style.height = card.offsetHeight + 'px'; void card.offsetHeight;   // fix the height, then fold it to 0 so the rest glide up
+    card.classList.add('fold');
+    setTimeout(() => { card.remove(); done(); }, 300);
+  }, delay + 520);
+});
 async function initNotifs(){
   const host = $('#ntList');
   await loadNotifs(false);
@@ -2850,17 +2869,6 @@ async function initNotifs(){
       : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
   };
   paintList();
-  const byeCard = (card, delay = 0) => new Promise(done => {
-    if(!card || !card.isConnected){ done(); return; }
-    card.style.animationDelay = delay + 'ms';
-    card.classList.add('bye');
-    setTimeout(() => {
-      if(!card.isConnected){ done(); return; }
-      card.style.height = card.offsetHeight + 'px'; void card.offsetHeight;   // fix the height, then fold it to 0 so the rest glide up
-      card.classList.add('fold');
-      setTimeout(() => { card.remove(); done(); }, 300);
-    }, delay + 520);
-  });
   host.onclick = async e => {
     const b = e.target.closest('[data-del]');
     const pc = !b && e.target.closest('[data-prod]');
@@ -3417,8 +3425,8 @@ const ordSt = s => { const k = 'st_' + s, v = t(k); return v === k ? esc(s) : v;
 const ordPage = () => `<h2 class="sech">${t('navOrders')}</h2><div class="ostat" id="ordBar"></div><div id="ordList"></div>`;
 async function initOrders(){
   $('#ordBar').onclick = e => { const b = e.target.closest('button'); if(b){ ordFilter = b.dataset.f; paintOrders(); } };
-  $('#ordList').onkeydown = e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arow,[data-chat]')){ e.preventDefault(); e.target.click(); } };
-  $('#ordList').onclick = e => { const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; } const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
+  $('#ordList').onkeydown = e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arow,[data-chat],[data-odel]')){ e.preventDefault(); e.target.click(); } };
+  $('#ordList').onclick = e => { const del = e.target.closest('[data-odel]'); if(del){ ordDelete(del); return; } const ch = e.target.closest('[data-chat]'); if(ch){ goChat(ch.dataset.chat); return; } const r = e.target.closest('.arow'); if(r){ const o = ordData.find(x => x.id === r.dataset.id); if(o) ordPopup(o); } };
   await apiSWR('adminOrders', {}, d => { ordData = d.items; paintOrders(); }, () => { ordData = []; paintOrders(); });
 }
 function paintOrders(){
@@ -3426,8 +3434,17 @@ function paintOrders(){
   const cnt = s => s === 'all' ? ordData.length : ordData.filter(o => o.status === s).length;
   bar.innerHTML = ['all'].concat(ORD_ST).map(s => `<button type="button" data-f="${s}" class="${ordFilter === s ? 'on' : ''}">${s === 'all' ? t('ordAll') : ordSt(s)}<small>${cnt(s)}</small></button>`).join('');
   const L = ordFilter === 'all' ? ordData : ordData.filter(o => o.status === ordFilter);
-  el.innerHTML = L.length ? L.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${esc(o.name)} · ${fmtDate(o.createdAt)}</small><small><i class="stdot ${esc(o.status)}"></i>${ordSt(o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}</div>`).join('')
+  el.innerHTML = L.length ? L.map(o => `<div class="arow" role="button" tabindex="0" data-id="${esc(o.id)}"><span class="eic" style="color:var(--g)">${ico('orders')}</span><div class="ain"><b><bdi dir="ltr">${esc(o.id)}</bdi></b><small>${esc(o.name)} · ${fmtDate(o.createdAt)}</small><small><i class="stdot ${esc(o.status)}"></i>${ordSt(o.status)}</small></div><span class="apr">${fmtPrice(o.total)}</span>${ordChatIc(o.id)}<span class="binb" role="button" tabindex="0" data-odel="${esc(o.id)}" aria-label="${t('ordDel')}">${ico('bin')}</span></div>`).join('')
     : `<p class="lochint" style="text-align:center">${t('emptyOrders')}</p>`;
+}
+async function ordDelete(btn){
+  const id = btn.dataset.odel, row = btn.closest('.arow');
+  if(!await Popup.confirm({ icon: 'bin', title: t('ordDel'), msg: `<p style="color:var(--mut)">${t('ordDelAsk')}<br><bdi dir="ltr">${esc(id)}</bdi></p>`, danger: true, okLabel: t('ordDelOk') })) return;
+  try{ await api('deleteOrder', { id }, { silent: true }); }catch(e){ toast(errMsg(e), 'err'); return; }
+  ordData = ordData.filter(o => String(o.id) !== id);
+  store.set('c.' + ((session() || {}).id || '-') + '.adminOrders.{}', { items: ordData });
+  chForget(id); toast(t('ordDeleted'), 'ok');
+  await byeCard(row); paintOrders();
 }
 function ordPopup(o){
   let sel = o.status;
