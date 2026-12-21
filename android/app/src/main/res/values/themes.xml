@@ -1,5 +1,6 @@
 <resources>
     <style name="Theme.Moonz" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/bg1</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
     </style>
 </resources>

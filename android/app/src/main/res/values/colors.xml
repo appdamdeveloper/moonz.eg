@@ -1,1 +1,4 @@
-<resources><color name="bg1">#FFF3F6</color></resources>
+<resources>
+    <color name="bg">#FFF3F6</color>
+    <color name="accent">#EE86A8</color>
+</resources>
