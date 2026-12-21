@@ -460,6 +460,11 @@ button.avatar{padding:0;cursor:pointer}
 .ci .cin small{color:var(--mut);display:flex;align-items:center;gap:6px}
 .ci .cin small i{width:12px;height:12px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent)}
 .ci .cin .cpr{color:var(--g);font-weight:700;font-size:.9rem}
+.ci{position:relative}
+.ci.bye{animation:ntBye .52s cubic-bezier(.4,0,.6,1) both;pointer-events:none}
+.ci.bye::after{content:'\2728';position:absolute;left:50%;top:50%;font-size:2rem;line-height:1;pointer-events:none;animation:ntSpark .52s ease-out both}
+.ci.fold{overflow:hidden;height:0!important;min-height:0;margin-bottom:-10px;padding-top:0;padding-bottom:0;border-width:0;transition:height .28s ease,margin .28s ease,padding .28s ease,border-width .28s ease}
+@media(prefers-reduced-motion:reduce){.ci.bye,.ci.bye::after{animation-duration:.01s}.ci.fold{transition:none}}
 .qty{display:flex;align-items:center;gap:6px;flex:none}
 .qty button{width:30px;height:30px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .qty button:active{transform:scale(.8)}
@@ -2219,7 +2224,7 @@ function cartPage(){
       <div class="cim">${p.image ? `<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : ico('sparkle')}</div>
       <div class="cin"><b>${esc(pickL(p, 'name'))}</b>${c ? `<small>${c.custom ? '<i class="mix"></i>' : `<i style="background:${esc(c.hex)}"></i>`}${esc(c.name || '')}</small>` : ''}<span class="cpr">${fmtPrice(p.price * x.qty)}</span></div>
       <div class="qty"><button type="button" data-q="-1" aria-label="${t('zoomOut')}">${ico('minus')}</button><span>${x.qty}</span><button type="button" data-q="1" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
-      <button type="button" class="cdel" data-del aria-label="${t('cRemove')}">${ico('trash')}</button></div>`;
+      <button type="button" class="binb" data-del aria-label="${t('cRemove')}">${ico('bin')}</button></div>`;
   }).join('')}</div>
   <section class="card sumc"><div class="sum"><div><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div><div><span>${t('cShip')}</span><b style="font-size:.8rem;font-weight:600">${t('shipAtCk')}</b></div>
     <div class="tot"><span>${t('cSub')}</span><b>${fmtPrice(sub)}</b></div></div>
@@ -2239,10 +2244,24 @@ async function initCart(){
     if(!row) return;
     const i = Number(row.dataset.i), line = a[i]; if(!line) return;
     const q = e.target.closest('[data-q]');
-    if(q){ line.qty = Math.max(1, Math.min(99, line.qty + Number(q.dataset.q))); Cart.set(a); paintCart(); }
-    else if(e.target.closest('[data-del]')){ a.splice(i, 1); Cart.set(a); paintCart(); }
+    if(q){                                              // update the numbers in place: no repaint, no flicker
+      line.qty = Math.max(1, Math.min(99, line.qty + Number(q.dataset.q))); Cart.set(a);
+      row.querySelector('.qty span').textContent = line.qty;
+      row.querySelector('.cpr').textContent = fmtPrice(findProduct(line.id).price * line.qty);
+      paintCartSum();
+    }
+    else if(e.target.closest('[data-del]')){
+      a.splice(i, 1); Cart.set(a); paintCartSum();
+      delete row.dataset.i;
+      host.querySelectorAll('.ci[data-i]').forEach(r => { if(Number(r.dataset.i) > i) r.dataset.i = Number(r.dataset.i) - 1; });   // keep the other rows pointing at their lines
+      byeCard(row).then(() => { if(host.isConnected && curPath() === '/cart' && !host.querySelector('.ci')) paintCart(); });
+    }
   };
   if(buyNowFlag){ buyNowFlag = false; openCheckout(); }
+}
+function paintCartSum(){
+  const s = fmtPrice(cartSub());
+  document.querySelectorAll('.sumc .sum > div:first-child b, .sumc .sum .tot b').forEach(b => b.textContent = s);
 }
 function paintCart(){ const p = $('.page'); if(!p) return; p.innerHTML = cartPage(); if(cartLines().length) initCartHandlers(); }
 function initCartHandlers(){ /* handlers are delegated on .page (see initCart) */ }
