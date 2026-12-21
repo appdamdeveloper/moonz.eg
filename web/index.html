@@ -317,7 +317,7 @@ button.avatar{padding:0;cursor:pointer}
 .slt::-webkit-scrollbar{display:none}
 .sls{flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;background:var(--bg);overflow:hidden}
 .sls img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
-.sld{position:absolute;bottom:10px;left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.sld{direction:ltr;position:absolute;bottom:10px;left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none}
 .sld i{width:7px;height:7px;border-radius:7px;background:#fff9;box-shadow:0 1px 4px #0004;transition:width .3s,background .3s}
 .sld i.on{width:20px;background:#fff}
 .slb{position:absolute;top:10px;inset-inline-start:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;
@@ -630,9 +630,7 @@ button.avatar{padding:0;cursor:pointer}
 /* delete-in-progress on an order row */
 .arow.deleting{pointer-events:none}
 .delload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:inherit;background:color-mix(in srgb,var(--card) 82%,transparent);animation:fade .2s}
-.delload i{font-style:normal;font-size:1.6rem;margin-inline-end:6px;animation:ptrSpin .9s linear infinite}
-.delload b{width:7px;height:7px;border-radius:50%;background:#ff6b81;animation:ppdot .6s ease-in-out infinite alternate}
-.delload b:nth-of-type(2){animation-delay:.15s}.delload b:nth-of-type(3){animation-delay:.3s}
+.delload .balls{--s:9px;--h:-12px}
 @keyframes ppdot{to{transform:translateY(-7px)}}
 /* expandable product picker */
 .pp{border:1px solid var(--bd);border-radius:16px;background:var(--card);margin-top:8px;overflow:hidden}
@@ -649,7 +647,7 @@ button.avatar{padding:0;cursor:pointer}
 .ppsq:active{transform:scale(.92)}
 .ppsq img,.ppsq i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:grid;place-items:center}
 .ppsq small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.ppbd{transition:none}.delload i,.delload b{animation:none}}
+@media(prefers-reduced-motion:reduce){.ppbd{transition:none}.delload .balls i{animation:none}}
 /* cute delete for notification cards: puff up, shrink away with a sparkle, then the cards below glide up (no list repaint) */
 .ntc.bye{animation:ntBye .52s cubic-bezier(.4,0,.6,1) both;pointer-events:none}
 .ntc.bye::after{content:'\2728';position:absolute;left:50%;top:50%;font-size:2rem;line-height:1;pointer-events:none;animation:ntSpark .52s ease-out both;animation-delay:inherit}
@@ -1157,7 +1155,7 @@ const I18N = {
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
     pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', pickColor:'اختاري اللون', customColor:'لون مخصص', otherShade:'درجة تانية', customLbl:'اكتبي اللون اللي نفسك فيه', customPh:'مثلًا: أخضر زيتي مع أبيض', customNeed:'اكتبي اللون اللي نفسك فيه الأول 🎨', pTags:'كلمات البحث (Tags) — كلمة بعد كلمة بمسافة', coBtn:'اطلبي منتج مخصص', coSub:'قوليلنا اللي في بالك ونعمله مخصوص ليكي 💕', coLogin:'سجلي دخول الأول عشان نبدأ الشات 💕', coTitle:'طلب مخصص', coHead:'ابعتي تفاصيل اللي نفسك فيه', coMsg:'أهلًا 💕 عاوزة أطلب منتج كروشيه مخصص بمواصفات معينة. ممكن أحكيلك التفاصيل (الشكل، الألوان، المقاس)؟', pickThread:'اختاري الخيط', noneSel:'لسه مفيش اختيار', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
     hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slCat:'القسم', slProd:'المنتج', slPickProd:'اختاري منتج', slPickImg:'اختاري الصورة', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
-    annSend:'إرسال إشعار لكل العملاء', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
+    annSend:'إرسال إشعار لكل العملاء', annOk:'إرسال', annDone:'تم إرسال الإشعار', annTitle:'عنوان الإشعار', annBody:'نص الإشعار', inqNew:'جديد', inqMsg:'الاستفسار', inqRep:'الرد', inqSend:'إرسال الرد', inqSent:'تم إرسال الرد', inqHint:'الرد هيوصل للعميلة كإشعار جوه التطبيق.', e_no_img:'اختاري صورة الأول',
     hubCusts:'العملاء', hubSet:'إعدادات المتجر', custSearch:'ابحثي بالاسم أو رقم الموبايل', custEdit:'تعديل', custReset:'توليد كود إعادة الباسورد', custJoined:'تاريخ التسجيل', custAddr:'العنوان', custPh:'رقم الموبايل (الـ ID)', noRes:'مفيش نتايج',
     hubAcc:'الحسابات', accMonth:'شهري', accWeek:'أسبوعي', accRev:'الإيراد', accProfit:'صافي الربح', accOrders:'عدد الطلبات', accAvg:'متوسط الطلب', accShip:'الشحن المحصّل', accCost:'تكلفة الخامات', accMargin:'هامش الربح', accVsPrev:'الحالية عن السابقة', accVsNext:'التالية عن الحالية', accNoData:'مفيش طلبات في الفترة دي', accRevS:'الإيراد', accProS:'الربح', accEst:'تكلفة بعض الأوردرات القديمة تقديرية (محسوبة من أسعار الخامات الحالية).', accNote:'الإيراد = مبيعات المنتجات من غير الشحن، والطلبات الملغية مش بتتحسب.',
     ntTitle:'الإشعارات', ntNone:'مفيش إشعارات', ntNew:'جديد', pfTitle:'بياناتي', pfName:'الاسم', pfAddr:'العنوان', pfSave:'حفظ التعديلات', pfPw:'تغيير الباسورد', pfDel:'حذف حسابي', pfDelAsk:'هيتم حذف حسابك نهائيًا (الطلبات القديمة بتفضل محفوظة عند المتجر). اكتبي الباسورد للتأكيد.', pfOrders:'طلباتي', pfNoOrders:'مفيش طلبات لسه', st_new:'جديد',dSwitch:'تبديل الحساب',swTitle:'حساباتك على الجهاز',swAdd:'إضافة حساب',swCur:'الحالي',swRemove:'إزالة من الجهاز',st_processing:'قيد التجهيز',st_shipped:'تم الشحن',st_delivered:'تم التسليم',ordAll:'الكل',ordStatus:'حالة الطلب',ordPhone:'الموبايل',ordAddr:'العنوان',ordMap:'افتحي الموقع على الخريطة',ordCost:'تكلفة الخامات',ordProfit:'الربح',ordSaved:'اتحدّثت حالة الطلب',ordSetBtn:'حفظ الحالة', st_cancelled:'ملغي', prNone:'سياسة الخصوصية لسه ما اتكتبتش', iqLbl:'اكتبي استفسارك', iqGo:'إرسال الاستفسار', iqLogin:'سجّلي دخول الأول عشان تبعتي استفسار', iqOk:'وصل استفسارك، والرد هيجيلك في الإشعارات',
@@ -1213,7 +1211,7 @@ const I18N = {
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
     pThreads:'Threads used', addThread:'Add thread', pickColor:'Pick a colour', customColor:'Custom', otherShade:'Other shade', customLbl:'Type the colour you want', customPh:'e.g. olive green with white', customNeed:'Type the colour you want first 🎨', pTags:'Search tags — words separated by a space', coBtn:'Order a custom piece', coSub:'Tell us what you have in mind and we will make it just for you 💕', coLogin:'Log in first so we can start the chat 💕', coTitle:'Custom order', coHead:'Send us the details you have in mind', coMsg:'Hi 💕 I would like to order a custom crochet piece with specific details. Can I tell you what I have in mind (design, colours, size)?', pickThread:'Pick a thread', noneSel:'Nothing selected yet', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
     hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slCat:'Category', slProd:'Product', slPickProd:'Pick a product', slPickImg:'Pick the photo', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
-    annSend:'Send a notification to all customers', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
+    annSend:'Send a notification to all customers', annOk:'Send', annDone:'Notification sent', annTitle:'Notification title', annBody:'Notification text', inqNew:'New', inqMsg:'Inquiry', inqRep:'Reply', inqSend:'Send reply', inqSent:'Reply sent', inqHint:'The customer receives the reply as an in-app notification.', e_no_img:'Pick an image first',
     hubCusts:'Customers', hubSet:'Store settings', custSearch:'Search by name or phone', custEdit:'Edit', custReset:'Generate password reset code', custJoined:'Joined', custAddr:'Address', custPh:'Mobile (ID)', noRes:'No results',
     hubAcc:'Accounts', accMonth:'Monthly', accWeek:'Weekly', accRev:'Revenue', accProfit:'Net profit', accOrders:'Orders', accAvg:'Average order', accShip:'Shipping collected', accCost:'Material cost', accMargin:'Profit margin', accVsPrev:'Current vs previous', accVsNext:'Next vs current', accNoData:'No orders in this period', accRevS:'Revenue', accProS:'Profit', accEst:'Cost of some older orders is an estimate (from current material prices).', accNote:'Revenue = product sales excluding shipping; cancelled orders are not counted.',
     ntTitle:'Notifications', ntNone:'No notifications', ntNew:'New', pfTitle:'My details', pfName:'Name', pfAddr:'Address', pfSave:'Save changes', pfPw:'Change password', pfDel:'Delete my account', pfDelAsk:'Your account will be deleted permanently (past orders stay on record at the store). Enter your password to confirm.', pfOrders:'My orders', pfNoOrders:'No orders yet', st_new:'New',dSwitch:'Switch account',swTitle:'Accounts on this device',swAdd:'Add account',swCur:'Current',swRemove:'Remove from this device',st_processing:'Preparing',st_shipped:'Shipped',st_delivered:'Delivered',ordAll:'All',ordStatus:'Order status',ordPhone:'Phone',ordAddr:'Address',ordMap:'Open location on map',ordCost:'Material cost',ordProfit:'Profit',ordSaved:'Order status updated',ordSetBtn:'Save status', st_cancelled:'Cancelled', prNone:'The privacy policy has not been written yet', iqLbl:'Write your inquiry', iqGo:'Send inquiry', iqLogin:'Log in first to send an inquiry', iqOk:'Inquiry sent. The reply will arrive in your notifications',
@@ -2355,15 +2353,15 @@ const hubPage = () => `<div class="hubg">
   <a class="hubt" href="#/hub-inquiries"><span class="eic">${ico('chat')}</span>${t('hubInq')}</a></div>`;
 
 /* generic form popup: fields=[{k,label,type:'text'|'num',req}] */
-function formPopup(title, fields, vals, onSave, onDelete, extraHtml = '', extraInit, delMsg){
+function formPopup(title, fields, vals, onSave, onDelete, extraHtml = '', extraInit, delMsg, okLabel, okToast){
   const html = fields.map(f => Fields.text('fm_' + f.k, f.label, '', f.type === 'num' ? 'inputmode="decimal"' : 'maxlength="' + (f.max || 80) + '"')).join('') + extraHtml;
   const acts = [{ label: t('cancel'), kind: 'ghost', onClick: () => {} },
-    { label: t('save'), keep: true, onClick: async pop => {
+    { label: okLabel || t('save'), keep: true, onClick: async pop => {
       const o = {}; let bad = false;
       fields.forEach(f => { let v = $('#fm_' + f.k).value.trim(); if(f.type === 'num') v = v.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(',', '.');
         if(f.req && !v || f.type === 'num' && v && isNaN(Number(v))){ Fields.err('fm_' + f.k, t('errReq')); bad = true; } o[f.k] = v; });
       if(bad) return false;
-      try{ await onSave(o); pop.close(); toast(t('saved'), 'ok'); }catch(e){ toast(errMsg(e), 'err'); return false; }
+      try{ await onSave(o); pop.close(); toast(okToast || t('saved'), 'ok'); }catch(e){ toast(errMsg(e), 'err'); return false; }
     } }];
   const pop = Popup.open({ icon: 'sparkle', title, html, actions: acts });
   fields.forEach(f => { $('#fm_' + f.k).value = vals[f.k] === undefined ? '' : vals[f.k]; });
@@ -2784,7 +2782,7 @@ function editAd(id){
 }
 function sendAnn(){
   formPopup(t('annSend'), [{ k: 'title', label: t('annTitle'), req: 1, max: 60 }, { k: 'body', label: t('annBody'), req: 1, max: 300 }], {},
-    o => api('sendAnnouncement', { title: o.title, body: o.body, productId: $('#ntProd').value }), null, prodPick());
+    o => api('sendAnnouncement', { title: o.title, body: o.body, productId: $('#ntProd').value }), null, prodPick(), undefined, undefined, t('annOk'), t('annDone'));
 }
 
 /* ----- Inquiries ----- */
@@ -3492,7 +3490,7 @@ async function ordDelete(btn){
   const id = btn.dataset.odel, row = btn.closest('.arow');
   if(!await Popup.confirm({ icon: 'bin', title: t('ordDel'), msg: `<p style="color:var(--mut)">${t('ordDelAsk')}<br><bdi dir="ltr">${esc(id)}</bdi></p>`, danger: true, okLabel: t('ordDelOk') })) return;
   row.classList.add('deleting');
-  row.insertAdjacentHTML('beforeend', '<span class="delload" role="status"><i>\u{1F9F6}</i><b></b><b></b><b></b></span>');
+  row.insertAdjacentHTML('beforeend', '<span class="delload" role="status"><b class="balls"><i></i><i></i><i></i></b></span>');
   try{ await api('deleteOrder', { id }, { silent: true }); }
   catch(e){ row.classList.remove('deleting'); row.querySelector('.delload').remove(); toast(errMsg(e), 'err'); return; }
   row.querySelector('.delload').remove();
