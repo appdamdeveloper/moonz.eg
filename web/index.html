@@ -359,14 +359,14 @@ button.avatar{padding:0;cursor:pointer}
 /* image follows the card's curve (17px = 18px card radius minus the 1px border); isolation + mask fix browsers that don't clip children of a transformed, animated card */
 .pc{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(#fff,#000);transform:translateZ(0)}
 /* photo sits INSIDE the card with an even margin on top/sides and rounded corners (soft "framed" look) */
-.pc .pi{margin:8px 8px 0;border-radius:14px}
+.pc .pi{margin:5px 5px 0;border-radius:13px;aspect-ratio:9/10}
 .pc .pi img{border-radius:inherit}
-.pg.m1 .pc .pi{margin:8px;border-radius:14px}
-.pg.m3 .pc .pi{margin:5px 5px 0;border-radius:10px}
+.pg.m1 .pc .pi{margin:5px;border-radius:13px;aspect-ratio:1/1}
+.pg.m3 .pc .pi{margin:3px 3px 0;border-radius:12px}
 .pc .pb{display:grid;gap:5px;padding:10px 12px 12px;min-width:0;align-content:start}
 .pc .pn{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc .pp{color:var(--g);font-weight:700;font-size:.9rem}
-.pc .pbs{position:absolute;top:14px;inset-inline-start:14px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:#0006;color:#fff;font-size:.7rem;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pc .pbs{position:absolute;top:11px;inset-inline-start:11px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:#0006;color:#fff;font-size:.7rem;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .pc .pbs svg.i{width:12px;height:12px;color:var(--gold2)}
 .cd{display:flex;align-items:center;gap:5px;min-height:14px}
 .cd i{width:13px;height:13px;border-radius:50%;border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);box-shadow:inset 0 0 0 1px #fff6;flex:none}
@@ -626,6 +626,13 @@ button.avatar{padding:0;cursor:pointer}
 .ntc .binb svg.i{width:18px;height:18px}
 .ntc b{padding-inline-end:40px}
 .ntc.gone,.chrow.gone{animation:poof .32s ease forwards;pointer-events:none}
+/* cute delete for notification cards: puff up, shrink away with a sparkle, then the cards below glide up (no list repaint) */
+.ntc.bye{animation:ntBye .52s cubic-bezier(.4,0,.6,1) both;pointer-events:none}
+.ntc.bye::after{content:'\2728';position:absolute;left:50%;top:50%;font-size:2rem;line-height:1;pointer-events:none;animation:ntSpark .52s ease-out both;animation-delay:inherit}
+.ntc.fold{overflow:hidden;height:0!important;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;transition:height .28s ease,margin .28s ease,padding .28s ease,border-width .28s ease}
+@keyframes ntBye{0%{transform:none;opacity:1}25%{transform:scale(1.04) rotate(-1.5deg);opacity:1}100%{transform:translateY(-14px) scale(.4) rotate(6deg);opacity:0}}
+@keyframes ntSpark{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(.6) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ntc.bye,.ntc.bye::after{animation-duration:.01s}.ntc.fold{transition:none}}
 @keyframes poof{to{opacity:0;transform:scale(.8) translateY(-6px);height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0}}
 /* chat header: who am I talking to */
 .chpeer{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--g) 14%,var(--card)),var(--card) 75%)}
@@ -801,10 +808,10 @@ body.kb .pwab{display:none}
 .stdot.new{background:#e5a23d}.stdot.processing{background:#4a8fe0}.stdot.shipped{background:#8a63d2}.stdot.delivered{background:#2fa56b}.stdot.cancelled{background:#e5484d}
 #bnav .bdg{top:3px;inset-inline-end:calc(50% - 24px)}
 .icon-btn .bdg{top:-2px;inset-inline-end:-4px}
-.pc .pfav{width:32px;height:32px;top:14px;inset-inline-end:14px;z-index:3}
-.pg.m3 .pc .pfav{width:26px;height:26px;top:9px;inset-inline-end:9px}
+.pc .pfav{width:32px;height:32px;top:11px;inset-inline-end:11px;z-index:3}
+.pg.m3 .pc .pfav{width:26px;height:26px;top:7px;inset-inline-end:7px}
 .pg.m3 .pc .pfav svg.i{width:14px;height:14px}
-.pg.m1 .pc .pfav{top:14px;inset-inline-end:14px}
+.pg.m1 .pc .pfav{top:11px;inset-inline-end:11px}
 .pc .pfav svg.i{width:17px;height:17px}
 
 /* the ads ticker is max-content wide: let every Home block shrink to the screen instead of stretching the grid column */
@@ -2806,17 +2813,32 @@ async function initNotifs(){
       : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
   };
   paintList();
+  const byeCard = (card, delay = 0) => new Promise(done => {
+    if(!card || !card.isConnected){ done(); return; }
+    card.style.animationDelay = delay + 'ms';
+    card.classList.add('bye');
+    setTimeout(() => {
+      if(!card.isConnected){ done(); return; }
+      card.style.height = card.offsetHeight + 'px'; void card.offsetHeight;   // fix the height, then fold it to 0 so the rest glide up
+      card.classList.add('fold');
+      setTimeout(() => { card.remove(); done(); }, 300);
+    }, delay + 520);
+  });
   host.onclick = async e => {
     const b = e.target.closest('[data-del]');
     if(b){
       const n = notif.items.find(x => x.id === b.dataset.del), card = b.closest('.ntc'); if(!n) return;
       try{ await delNotifs([n], false); }catch(err){ toast(errMsg(err), 'err'); return; }
-      card.classList.add('gone'); setTimeout(() => { if($('#ntList')) paintList(); }, 320); return;
+      byeCard(card).then(() => { if($('#ntList') && !notif.items.length) paintList(); }); return;
     }
     if(e.target.closest('#ntClr')){
       if(!await Popup.confirm({ icon: 'bin', title: t('ntClear'), msg: `<p style="color:var(--mut)">${t('ntClearAsk')}</p>`, danger: true, okLabel: t('ntClearOk') })) return;
       try{ await delNotifs(notif.items.slice(), true); }catch(err){ toast(errMsg(err), 'err'); return; }
-      toast(t('cleared'), 'ok'); if($('#ntList')) paintList();
+      toast(t('cleared'), 'ok');
+      const cards = Array.from(host.querySelectorAll('.ntc')), step = Math.min(70, 700 / Math.max(1, cards.length));
+      const bar = host.querySelector('.clrbar'); if(bar){ bar.style.transition = 'opacity .2s'; bar.style.opacity = '0'; }
+      await Promise.all(cards.map((c, i) => byeCard(c, i * step)));
+      if($('#ntList')) paintList();
     }
   };
   const priv = snap.filter(x => x.isNew && x.n.toUser !== '*').map(x => x.n.id), pub = snap.filter(x => x.n.toUser === '*').map(x => x.n.id);
