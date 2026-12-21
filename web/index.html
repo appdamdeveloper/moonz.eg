@@ -2210,12 +2210,12 @@ const cartSub = () => cartLines().reduce((n, l) => n + (l.p ? l.p.price * l.x.qt
 
 function cartPage(){
   if(!catData) return `<div class="home"></div>`;                  // initCart loads the catalog, then re-renders
-  const L = cartLines().filter(l => l.p);
+  const L = cartLines().map((l, i) => ({ ...l, i })).filter(l => l.p);
   if(!L.length) return emptyPage('cart', 'navCart', 'emptyCart')();
   const sub = cartSub();
-  return `<div class="cart"><div class="cl">${L.map(({ x, p }, i) => {
+  return `<div class="cart"><div class="cl">${L.map(({ x, p, i }) => {
     const c = !x.color ? null : isCustomColor(x.color) ? { hex: '', name: x.color, custom: true } : ((p.colors || []).map(colorOf).find(k => (k.name || k.hex) === x.color) || colorOf(x.color));
-    return `<div class="ci" data-i="${Cart.get().indexOf(x)}">
+    return `<div class="ci" data-i="${i}">
       <div class="cim">${p.image ? `<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : ico('sparkle')}</div>
       <div class="cin"><b>${esc(pickL(p, 'name'))}</b>${c ? `<small>${c.custom ? '<i class="mix"></i>' : `<i style="background:${esc(c.hex)}"></i>`}${esc(c.name || '')}</small>` : ''}<span class="cpr">${fmtPrice(p.price * x.qty)}</span></div>
       <div class="qty"><button type="button" data-q="-1" aria-label="${t('zoomOut')}">${ico('minus')}</button><span>${x.qty}</span><button type="button" data-q="1" aria-label="${t('zoomIn')}">${ico('plus')}</button></div>
