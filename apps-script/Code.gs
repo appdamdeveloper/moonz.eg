@@ -33,7 +33,7 @@ const SCHEMA = {
   Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
   Slider: ['id', 'imageUrl', 'link', 'order', 'updatedAt', 'fx', 'fy', 'zoom'],   // fx/fy = focus point % (which part of the photo shows), zoom = 1..3 (added later)
   Ads: ['id', 'textAr', 'textEn', 'active', 'createdAt'],
-  Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt', 'productId'],
+  Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt', 'productId', 'removedAt'],   // removedAt = epoch ms: admin removed this announcement, accounts created after that never see it
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
   // Chat (C1). One chat per order (chat id = order id). `at` / `lastAt` / `createdAt` are epoch milliseconds (numbers).
   // Messages.kind: text | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
@@ -94,10 +94,10 @@ function setup() {
 }
 
 /**
- * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt · Products: oldPrice). Safe to re-run.
+ * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt · Products: oldPrice · Notifications: removedAt). Safe to re-run.
  */
 function addNewColumns() {
-  ['Slider', 'Chats', 'Products'].forEach(name => {
+  ['Slider', 'Chats', 'Products', 'Notifications'].forEach(name => {
     const cols = SCHEMA[name], sh = sheet_(name);
     sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
   });
@@ -371,6 +371,7 @@ const ACTIONS = {
       createdAt: new Date().toISOString()
     };
     addRow_('Users', u);
+    welcomeChat_(u);
     return { token: makeToken_(u), user: publicUser_(u) };
   },
 
@@ -648,7 +649,10 @@ const ACTIONS = {
   },
   myNotifications(r) {
     const u = auth_(r);
-    const items = readAll_('Notifications').filter(n => String(n.toUser) === '*' || String(n.toUser) === String(u.id)).map(n => ({
+    const born = new Date(u.createdAt).getTime() || 0, admin = u.role === 'admin';
+    // an announcement the admin removed stays only with accounts that already existed back then
+    const visible = n => String(n.toUser) !== '*' || !Number(n.removedAt) || (!admin && born <= Number(n.removedAt));
+    const items = readAll_('Notifications').filter(n => (String(n.toUser) === '*' || String(n.toUser) === String(u.id)) && visible(n)).map(n => ({
       id: String(n.id), toUser: String(n.toUser), productId: String(n.productId || ''), title: String(n.title || ''), body: String(n.body || ''),
       read: n.read === true || String(n.read).toUpperCase() === 'TRUE', createdAt: n.createdAt instanceof Date ? n.createdAt.toISOString() : String(n.createdAt || '') }));
     items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -660,11 +664,16 @@ const ACTIONS = {
     readAll_('Notifications').forEach(n => { if (ids[String(n.id)] && String(n.toUser) === String(u.id)) updateRow_('Notifications', n._row, { read: true }); });
     return { ok: true };
   },
-  // Deletes MY private notifications ({ids:[...]} or {all:true}). Announcements (toUser='*') are one shared row: the client just hides them on that device.
+  // Deletes MY private notifications ({ids:[...]} or {all:true}). Announcements (toUser='*') are one shared row: a customer's device just hides them;
+  // when the ADMIN deletes one it is stamped removedAt, so accounts registered from now on never get it.
   deleteNotifications(r) {
     const u = auth_(r), all = r.all === true, ids = {};
     (Array.isArray(r.ids) ? r.ids : []).slice(0, 100).forEach(i => ids[String(i)] = 1);
     const rows = readAll_('Notifications').filter(n => String(n.toUser) === String(u.id) && (all || ids[String(n.id)])).map(n => n._row).sort((a, b) => b - a);
+    if (u.role === 'admin') {                                   // stamp first: deleting rows below shifts row numbers
+      const now = Date.now();
+      readAll_('Notifications').forEach(n => { if (String(n.toUser) === '*' && !Number(n.removedAt) && (all || ids[String(n.id)])) updateRow_('Notifications', n._row, { removedAt: now }); });
+    }
     rows.forEach(row => sheet_('Notifications').deleteRow(row));
     return { deleted: rows.length };
   },
@@ -972,6 +981,20 @@ function seedDemoHome() {
 
 /* ---------- Chat helpers (C1) ---------- */
 function findChat_(orderId) { return readAll_('Chats').find(c => String(c.orderId) === String(orderId)) || null; }
+// First message in every new customer's inbox (her inquiry chat). Never allowed to break sign-up.
+const WELCOME_MSG = 'أهلاً نورتينا، تقدري تتواصلي معانا على طول من هنا في أي وقت 💕';
+function welcomeChat_(u) {
+  try {
+    const admin = readAll_('Users').find(x => String(x.role) === 'admin');
+    if (!admin) return;
+    const id = 'IQ-' + u.id;
+    if (findChat_(id)) return;
+    ensureChat_({ id: id, userId: String(u.id) });
+    const m = addMessage_(id, String(admin.id), 'admin', 'text', WELCOME_MSG, '', 0, true);   // quiet: no push
+    // 1 unread for her; hidden from the admin's chat list until she actually writes
+    updateRow_('Chats', findChat_(id)._row, { custUnread: 1, adminClearedAt: m.at });
+  } catch (e) { console.error('welcomeChat_', e && e.stack || e); }
+}
 // The order must exist; a customer may only touch their own order, any admin may touch all.
 function orderFor_(u, orderId) {
   // Custom-order chat: id 'CU-<customer phone>' — no row in Orders (so accounts/profit are untouched); one such chat per customer.
