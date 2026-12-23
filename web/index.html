@@ -365,6 +365,11 @@ button.avatar{padding:0;cursor:pointer}
 .pg.m1 .pc .pi{margin:5px;border-radius:13px;aspect-ratio:1/1}
 .pg.m3 .pc .pi{margin:3px 3px 0;border-radius:12px}
 .pc .pb{display:grid;gap:5px;padding:10px 12px 12px;min-width:0;align-content:start}
+.was{color:var(--mut);font-weight:500;font-size:.82em;text-decoration:line-through;white-space:nowrap}
+.offc{display:inline-block;font-style:normal;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:20px;background:#d93a3a;color:#fff;vertical-align:middle;white-space:nowrap}
+.pc .pi{position:relative}
+.poff{position:absolute;bottom:7px;inset-inline-start:7px;z-index:2;padding:2px 8px;border-radius:20px;background:#d93a3a;color:#fff;font-size:.7rem;font-weight:700;line-height:1.6;white-space:nowrap}
+.pg.m3 .poff{bottom:4px;inset-inline-start:4px;padding:0 6px;font-size:.6rem}
 .pc .pn{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc .pp{color:var(--g);font-weight:700;font-size:.9rem;border:0;border-radius:0;background:none;margin:0;overflow:visible}
 .pc .pbs{position:absolute;top:11px;inset-inline-start:11px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:#0006;color:#fff;font-size:.7rem;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -419,6 +424,7 @@ button.avatar{padding:0;cursor:pointer}
 .pfav:active{transform:scale(.85)}
 .pfav.on svg.i{fill:currentColor}
 .pfav.pop svg.i{animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
+.ppair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.ppair>.field{min-width:0}
 .pinfo h1{font-size:1.35rem;line-height:1.3}
 .pinfo .ppr{color:var(--g);font-weight:700;font-size:1.25rem;margin-top:4px}
 .pinfo .pdesc{color:var(--tx);opacity:.85;margin-top:12px;line-height:1.7;white-space:pre-line}
@@ -660,13 +666,12 @@ button.avatar{padding:0;cursor:pointer}
 @keyframes ntBye{0%{transform:none;opacity:1}25%{transform:scale(1.04) rotate(-1.5deg);opacity:1}100%{transform:translateY(-14px) scale(.4) rotate(6deg);opacity:0}}
 @keyframes ntSpark{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(.6) rotate(25deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ntc.bye,.ntc.bye::after{animation-duration:.01s}.ntc.fold{transition:none}}
-/* social row in the drawer: thin line icons + handle (gold that suits each mode) */
-.soc{display:flex;align-items:center;justify-content:center;gap:10px;flex:none;margin:0 auto 12px;direction:ltr;color:#a87a35}
+/* social row in the drawer: thin line icons, centred (gold that suits each mode) */
+.soc{display:flex;align-items:center;justify-content:center;gap:18px;flex:none;margin:0 auto 14px;direction:ltr;color:#a87a35}
 [data-theme=dark] .soc{color:#e8cf8e}
-.soc a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;transition:transform .3s cubic-bezier(.3,1.8,.5,1),background .2s}
-.soc a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.soc a{display:grid;place-items:center;width:45px;height:45px;border-radius:50%;transition:transform .3s cubic-bezier(.3,1.8,.5,1),background .2s}
+.soc a svg{width:33px;height:33px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .soc a:hover{background:color-mix(in srgb,currentColor 14%,transparent);transform:translateY(-3px) rotate(-8deg)}.soc a:active{transform:scale(.82)}
-.soc b{font-size:.82rem;font-weight:500;margin-left:4px;letter-spacing:.02em}
 /* "now on Google Play" popup */
 .gp{display:grid;justify-items:center;gap:8px}
 .gpi{position:relative;width:104px;height:104px;margin:4px 0 6px;border-radius:34px;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--g) 22%,var(--card)),color-mix(in srgb,var(--g2) 30%,var(--card)));box-shadow:0 14px 28px -12px color-mix(in srgb,var(--g) 80%,transparent);animation:gpfloat 2.4s ease-in-out infinite}
@@ -1205,7 +1210,7 @@ const I18N = {
     ckTitle:'تأكيد الطلب', ckAddr:'العنوان بالتفصيل', ckLoc:'حدّدي موقعي', ckLocing:'بنحدد موقعك…', ckLocHint:'اختياري لكن بيساعدنا نوصلك أسرع. اسحبي الدبوس لو محتاجة تظبطي المكان', ckLocOk:'تم تحديد الموقع', ckLocErr:'مقدرناش نحدد موقعك، اتأكدي إن الموقع (GPS) شغال وإنك سمحتي للمتصفح',
     ckConfirm:'تأكيد الطلب وإنشاء حساب', ckConfirmIn:'تأكيد الطلب', ckDone:'تم تسجيل طلبك', errAddr:'اكتبي العنوان', e_cart_empty:'السلة فاضية', e_product_missing:'في منتج في السلة مبقاش متاح',
         hubCats:'الأقسام', hubMats:'الخامات', hubSoon:'قريبًا', thr:'الخيوط', acc:'الإكسسوارات', addNew:'إضافة', save:'حفظ', del:'حذف', delAsk:'متأكدة إنك عايزة تحذفي؟', catDelAsk:'القسم ده فيه {n} منتج. لو حذفتيه هيتمسح هو ومنتجاته كلها نهائيًا. متأكدة؟',
-    thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
+    thType:'نوع الخيط', thPrice:'سعر البكرة', thColor:'اللون', thW:'وزن البكرة (جم)', pOld:'السعر القديم', offL:'خصم {n}%', e_old_price:'السعر القديم لازم يكون أكبر من السعر الحالي', accName:'اسم الإكسسوار', accPrice:'السعر', catAr:'اسم القسم (عربي)', catEn:'اسم القسم (إنجليزي)', e_not_found:'العنصر مش موجود', catOrder:'الترتيب', catCovers:'صور الغلاف (حتى 4)', errReq:'الحقل ده مطلوب', saved:'تم الحفظ', deleted:'تم الحذف', noItems:'مفيش عناصر لسه', e_cat_not_empty:'القسم فيه منتجات، انقليها أو احذفيها الأول',
     pnAr:'اسم المنتج (عربي)', pnEn:'اسم المنتج (إنجليزي)', pdAr:'الوصف (عربي)', pdEn:'الوصف (إنجليزي)', pWeightG:'الوزن (جم)', pImgs:'صور المنتج (حتى 4)', pColors:'الألوان المتاحة', addColor:'إضافة لون', colorName:'اسم اللون',
     pThreads:'الخيوط المستخدمة', addThread:'إضافة خيط', pickColor:'اختاري اللون', customColor:'لون مخصص', otherShade:'درجة تانية', customLbl:'اكتبي اللون اللي نفسك فيه', customPh:'مثلًا: أخضر زيتي مع أبيض', customNeed:'اكتبي اللون اللي نفسك فيه الأول 🎨', pTags:'كلمات البحث (Tags) — كلمة بعد كلمة بمسافة', coBtn:'اطلبي منتج مخصص', coSub:'قوليلنا اللي في بالك ونعمله مخصوص ليكي 💕', coLogin:'سجلي دخول الأول عشان نبدأ الشات 💕', coTitle:'طلب مخصص', coHead:'ابعتي تفاصيل اللي نفسك فيه', coMsg:'أهلًا 💕 عاوزة أطلب منتج كروشيه مخصص بمواصفات معينة. ممكن أحكيلك التفاصيل (الشكل، الألوان، المقاس)؟', pickThread:'اختاري الخيط', noneSel:'لسه مفيش اختيار', gramsL:'جم', pAcc:'الإكسسوارات المستخدمة', pAccSel:'تم اختيار', pBest:'من الأكثر مبيعًا', pActive:'متاح للعملاء (إلغاء المنتج بتشيل العلامة)', pCost:'التكلفة', pProfit:'صافي الربح', pNeedMat:'ضيفي الخامات الأول من صفحة الخامات', editCat:'تعديل القسم',
     hubSlider:'السلايدر', hubAds:'الإعلانات', hubInq:'الاستفسارات', slImg:'صورة السلايدر (16:9)', slCat:'القسم', slProd:'المنتج', slPickProd:'اختاري منتج', slPickImg:'اختاري الصورة', slLink:'رابط أو رقم منتج (اختياري)', slOrder:'الترتيب', adAr:'نص الإعلان (عربي)', adEn:'نص الإعلان (إنجليزي)', adOn:'ظاهر للعملاء',
@@ -1261,7 +1266,7 @@ const I18N = {
     ckTitle:'Confirm order', ckAddr:'Full address', ckLoc:'Locate me', ckLocing:'Finding your location…', ckLocHint:'Optional, but helps us deliver faster. Drag the pin to adjust', ckLocOk:'Location set', ckLocErr:'Could not get your location. Make sure GPS is on and the browser is allowed to use it',
     ckConfirm:'Confirm order & create account', ckConfirmIn:'Confirm order', ckDone:'Your order is placed', errAddr:'Enter your address', e_cart_empty:'Your cart is empty', e_product_missing:'A product in your cart is no longer available',
         hubCats:'Categories', hubMats:'Materials', hubSoon:'Soon', thr:'Threads', acc:'Accessories', addNew:'Add', save:'Save', del:'Delete', delAsk:'Are you sure you want to delete?', catDelAsk:'This category has {n} product(s). Deleting it will permanently delete it and all its products. Are you sure?',
-    thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
+    thType:'Thread type', thPrice:'Spool price', thColor:'Colour', thW:'Spool weight (g)', pOld:'Old price', offL:'{n}% off', e_old_price:'The old price must be higher than the current price', accName:'Accessory name', accPrice:'Price', catAr:'Category name (Arabic)', catEn:'Category name (English)', e_not_found:'Item not found', catOrder:'Order', catCovers:'Cover photos (up to 4)', errReq:'Required', saved:'Saved', deleted:'Deleted', noItems:'Nothing here yet', e_cat_not_empty:'This category has products. Move or delete them first',
     pnAr:'Product name (Arabic)', pnEn:'Product name (English)', pdAr:'Description (Arabic)', pdEn:'Description (English)', pWeightG:'Weight (g)', pImgs:'Product photos (up to 4)', pColors:'Available colours', addColor:'Add colour', colorName:'Colour name',
     pThreads:'Threads used', addThread:'Add thread', pickColor:'Pick a colour', customColor:'Custom', otherShade:'Other shade', customLbl:'Type the colour you want', customPh:'e.g. olive green with white', customNeed:'Type the colour you want first 🎨', pTags:'Search tags — words separated by a space', coBtn:'Order a custom piece', coSub:'Tell us what you have in mind and we will make it just for you 💕', coLogin:'Log in first so we can start the chat 💕', coTitle:'Custom order', coHead:'Send us the details you have in mind', coMsg:'Hi 💕 I would like to order a custom crochet piece with specific details. Can I tell you what I have in mind (design, colours, size)?', pickThread:'Pick a thread', noneSel:'Nothing selected yet', gramsL:'g', pAcc:'Accessories used', pAccSel:'Selected', pBest:'Best seller', pActive:'Available to customers (untick to cancel the product)', pCost:'Cost', pProfit:'Net profit', pNeedMat:'Add materials first from the Materials page', editCat:'Edit category',
     hubSlider:'Slider', hubAds:'Ads', hubInq:'Inquiries', slImg:'Slider image (16:9)', slCat:'Category', slProd:'Product', slPickProd:'Pick a product', slPickImg:'Pick the photo', slLink:'Link or product id (optional)', slOrder:'Order', adAr:'Ad text (Arabic)', adEn:'Ad text (English)', adOn:'Visible to customers',
@@ -1851,6 +1856,10 @@ const HomeState = { cat: store.get('homeCat', null), q: '' };            // Phas
 let catData = store.get('catalog', null), catChecked = 0, slideTimer = null;
 const pickL = (o, k) => (lang === 'ar' ? (o[k + 'Ar'] || o[k + 'En']) : (o[k + 'En'] || o[k + 'Ar'])) || '';
 const fmtPrice = n => Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur');
+/* discount: only when the old price is really higher than the current one */
+const offPct = p => { const o = Number(p.oldPrice) || 0, n = Number(p.price) || 0; return o > n ? Math.max(1, Math.round((o - n) / o * 100)) : 0; };
+const offTxt = p => t('offL').replace('{n}', offPct(p).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US'));
+const priceHtml = p => fmtPrice(p.price) + (offPct(p) ? ` <s class="was">${fmtPrice(p.oldPrice)}</s>` : '');
 const prodText = p => normQ([p.nameAr, p.nameEn, p.tags].join(' '));
 const prodMatch = (p, q) => { const s = prodText(p); return s.includes(q) || q.split(/\s+/).every(w => s.includes(w)); };
 const normQ = s => String(s || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
@@ -2005,10 +2014,10 @@ function filteredProducts(){
     (!HomeState.cat || String(p.catId) === String(HomeState.cat)) && (!q || prodMatch(p, q)));
 }
 const prodCard = (p, i) => `<button type="button" class="pc" data-pid="${esc(p.id)}" style="--i:${Math.min(i, 12)}">
-  <div class="pi">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">` : ico('sparkle')}</div>
+  <div class="pi">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">` : ico('sparkle')}${offPct(p) ? `<span class="poff">${offTxt(p)}</span>` : ''}</div>
   ${p.bestSeller ? `<span class="pbs">${ico('star')}${t('bestTitle')}</span>` : ''}
   <span class="pfav${isFav(p.id) ? ' on' : ''}" role="button" tabindex="0" data-fav="${esc(p.id)}" aria-label="${t(isFav(p.id) ? 'favRemove' : 'favAdd')}">${ico('heart')}</span>
-  <div class="pb"><span class="pn">${esc(pickL(p, 'name'))}</span><span class="pp">${fmtPrice(p.price)}</span>${dotsHtml(p.colors)}</div></button>`;
+  <div class="pb"><span class="pn">${esc(pickL(p, 'name'))}</span><span class="pp">${priceHtml(p)}</span>${dotsHtml(p.colors)}</div></button>`;
 function paintProducts(){
   const host = $('#prodHost'); if(!host) return;
   const all = (catData && catData.products) || [];
@@ -2065,7 +2074,7 @@ function previewProduct(id){
   const p = ((catData && catData.products) || []).find(x => String(x.id) === String(id)); if(!p) return;
   const imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
   const pop = Popup.open({ title: '', html: `<div class="pv">${imgs.length ? imgs.map((u, i) => `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" class="${i ? '' : 'on'}">`).join('') : ''}</div>
-    <div class="pvi"><b>${esc(pickL(p, 'name'))}</b><span>${fmtPrice(p.price)}</span>${dotsHtml(p.colors)}</div>` });
+    <div class="pvi"><b>${esc(pickL(p, 'name'))}</b><span>${priceHtml(p)}${offPct(p) ? ` <em class="offc">${offTxt(p)}</em>` : ''}</span>${dotsHtml(p.colors)}</div>` });
   pop.el.parentElement.classList.add('pvk');                          // preview is not selectable / touchable: the held finger must never select the name
   try{ getSelection().removeAllRanges(); }catch(e){}
   let k = 0, tm = null;
@@ -2125,7 +2134,7 @@ function productPage(){
       <button type="button" class="pfav${isFav(p.id) ? ' on' : ''}" id="pFav" aria-label="${t(isFav(p.id) ? 'favRemove' : 'favAdd')}">${ico('heart')}</button>
       ${imgs.length > 1 ? `<div class="sld">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</section>
     <div class="pright">
-      <section class="card pinfo"><h1>${esc(pickL(p, 'name'))}</h1><div class="ppr">${fmtPrice(p.price)}</div>
+      <section class="card pinfo"><h1>${esc(pickL(p, 'name'))}</h1><div class="ppr">${priceHtml(p)}${offPct(p) ? ` <em class="offc">${offTxt(p)}</em>` : ''}</div>
         ${cols.length ? `<div class="plbl">${t('pColor')}</div><div class="cchs" id="pCols">${cols.map((c, i) => c.custom
           ? `<button type="button" class="cch${i === firstCol ? ' on' : ''}" data-c="${CUSTOM_TOKEN}" aria-label="${esc(t('customColor'))}" title="${esc(t('customColor'))}"><i class="mix"></i></button>`
           : `<button type="button" class="cch${i === firstCol ? ' on' : ''}" data-c="${esc(c.name || c.hex)}" aria-label="${esc(c.name || c.hex)}" title="${esc(c.name || '')}"><i style="background:${esc(c.hex)}"></i></button>`).join('')}</div>
@@ -2201,7 +2210,7 @@ function initSearch(){
       const list = ((catData && catData.products) || []).filter(p => prodMatch(p, q)).slice(0, 6);
       h = list.length ? list.map(p => `<button type="button" class="sr" data-pid="${esc(p.id)}">${
           p.image ? `<img class="th" src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="th">${ico('sparkle')}</span>`
-        }<span class="st"><b>${esc(pickL(p, 'name'))}</b><small>${fmtPrice(p.price)}</small></span></button>`).join('')
+        }<span class="st"><b>${esc(pickL(p, 'name'))}</b><small>${priceHtml(p)}</small></span></button>`).join('')
         : `<div class="sno">${t('noRes')}</div>`;
     }
     dd.innerHTML = h; dd.hidden = false;
@@ -2556,7 +2565,7 @@ function editProduct(id){
   const acc = new Set((cur.accessories || []).map(String));
   const M = matData || { threads: [], accessories: [] };
   const F = [{ k: 'nameAr', label: t('pnAr'), req: 1 }, { k: 'nameEn', label: t('pnEn') }, { k: 'descAr', label: t('pdAr'), max: 600 }, { k: 'descEn', label: t('pdEn'), max: 600 },
-    { k: 'dims', label: t('pDims') }, { k: 'weight', label: t('pWeightG'), type: 'num' }, { k: 'price', label: t('accPrice'), type: 'num', req: 1 }, { k: 'tags', label: t('pTags'), max: 300 }];
+    { k: 'dims', label: t('pDims') }, { k: 'weight', label: t('pWeightG'), type: 'num' }, { k: 'price', label: t('accPrice'), type: 'num', req: 1 }, { k: 'oldPrice', label: t('pOld'), type: 'num' }, { k: 'tags', label: t('pTags'), max: 300 }];
   const extra = `<div class="field"><label>${t('pImgs')}</label><div class="cvEd" id="pmImgs"></div></div>
     <div class="field"><label>${t('pColors')}</label><div id="pmCols"></div><button type="button" class="mini" data-addc>${t('addColor')}</button></div>
     <div class="field"><label>${t('pThreads')}</label><div id="pmThr"></div>${M.threads.length ? `<button type="button" class="mini" data-addt>${t('addThread')}</button>` : `<small class="lochint">${t('pNeedMat')}</small>`}</div>
@@ -2584,16 +2593,19 @@ function editProduct(id){
   const drawThr = () => { if(!$('#pmThr')) return; $('#pmThr').innerHTML = thr.map((x, i) => { const cm = M.threads.find(y => y.id === x.id);
     return `<div class="trow" data-i="${i}"><div class="rw" data-i="${i}"><button type="button" class="xsel" data-xthr><span>${thrLbl(cm)}</span>${CHEV}</button><input type="text" class="g" inputmode="decimal" value="${esc(x.g)}" placeholder="${t('gramsL')}"><button type="button" class="cdel" data-rmt>${ico('x')}</button></div>
       <div class="xlist"><div>${M.threads.map(m => `<button type="button" class="xo${m.id === x.id ? ' cur' : ''}" data-xo="${esc(m.id)}">${thrLbl(m)}<small>${fmtPrice(m.spoolPrice)}</small></button>`).join('')}</div></div></div>`; }).join(''); };
-  formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price, tags: cur.tags },
+  formPopup(t('prodTitle'), F, { nameAr: cur.nameAr, nameEn: cur.nameEn, descAr: cur.descAr, descEn: cur.descEn, dims: cur.dims, weight: cur.weight, price: cur.price, oldPrice: cur.oldPrice || '', tags: cur.tags },
     async o => {
       if(cols.some(c => !c.custom && !String(c.name || '').trim())) throw { code: 'color_name' };      // the name is what shows in the WhatsApp order
-      const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price), tags: o.tags,
+      if(o.oldPrice && Number(o.oldPrice) <= Number(o.price)){ Fields.err('fm_oldPrice', t('e_old_price')); throw { code: 'old_price' }; }
+      const body = { id, catId: hubCatId(), nameAr: o.nameAr, nameEn: o.nameEn, descAr: o.descAr, descEn: o.descEn, dims: o.dims, weight: o.weight === '' ? '' : Number(o.weight), price: Number(o.price), oldPrice: o.oldPrice === '' ? '' : Number(o.oldPrice), tags: o.tags,
         images: imgs, colors: cols.filter(c => c.custom || c.name || c.hex).map(c => c.custom ? CUSTOM_TOKEN : (c.name ? c.name + '=' : '') + c.hex),
         threads: thr.filter(x => x.id && Number(x.g) > 0).map(x => ({ id: x.id, g: Number(x.g) })), accessories: [...acc],
         bestSeller: $('#pmBest').checked, active: $('#pmAct').checked };
       await api('saveProduct', body); await reloadCat(); await loadAdmProds();
     }, id ? async () => { await api('deleteProduct', { id }); await reloadCat(); await loadAdmProds(); } : null, extra, pop => {
       drawImgs(); drawCols(); drawThr(); drawCost();
+      const pf = $('#fm_price').closest('.field'), pair = document.createElement('div');      // price + old price side by side
+      pair.className = 'ppair'; pf.before(pair); pair.append(pf, $('#fm_oldPrice').closest('.field'));
       const el = pop.el;
       el.addEventListener('input', e => {
         const row = e.target.closest('.rw');
@@ -3800,11 +3812,11 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.appdam.moonz
 const PLAY_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFYAAABgCAYAAACHdYVHAAAUUUlEQVR42u2deZidVZXuf2vv7ztTTUklhAAJENHE5iYBsVsEucYIWARpu7lY1V6v+mg7XPSq2IbpEqBSgEODdve9NN2PPNpCq41UhYQwmZCE3CjtAFRVEoYIoRkyQAIZqurM53x7r/vHqRMTOpBKzQl+f9Zzpu+ttd/1vmut/W3hD5egrYK0+WntzcmdJvtxF7j/5tW/H2UqoBh6jcoGRO6bnCv/7PVPPrJTAdqbLS0djj9e+4FZvVRFRDS8p+lj5YCb1MocBCh78Fp5jREIBIwgZbfVuuD7M6Paf36mpaOEYqAVpM3/EVYwgNDaajCiwZIFt5RSslwDmUMx8hQij1Pd92qvSsl58pFXMdOjWvmHTbGex2JLFvylCB5p87Q3W3S/f9jbNmLbm61p6XAT77zs73ZPf/pv6DEO9YKIect3KgrqSQQWASn5+wMNro8ufmj9fvTgAX3bUsH5N+26uFzH0senXBllE89Z8bWiMkDKVK0s/ZrQUHQl6+TWyRl/887PrHqNtzH/2lP/cW1tsnTckoRrbJzYe4a81vAbE4V7ER8HGUCwiQgiQtk5INTa4Oyc9Z+I/9XM4ukNH17/6tU/idBWAx8S1q1720SvzP/uts8F9oR/KZfSPvQ1pi+5mc4ZlxOZLKIxlMPKRYriCE1A3CAF97uYl9bSxStX7qOH5g6PHP30YNSnmlFUsBrZLA25Wcx9eTFGQyA6QDgMiFqEgLJXsmWnoTmzGLDCLP/IXbXtF5xKS4dDUNqb7VEPrKh9r3clEdSIWspBmmMy7+XUbVeiEvUH12EmeUFALPnIU3LqEvYTmbg+Zpc1fefEn3104j7OPYoBNhBMUh8BIgCillKQ5oSec5n16mWozQ1eO4kYRIRM2eF9jauxV2+tLT8RX/qRv1ZUaOlwaKuhtdUcdRz74W9lfBXUA8hSHLGojs3H3skLU29HojpUhqD9FQUcMRMQGqTgHo2VzeJS84o1RyP/vmmkiBrKNss7X/sMJ+z6OBr0ImqHIuyq/OvJlZ3GzDnFuK5medNP6+5aMPNo419zKLcbmTynvvJ1puxtGjq4+75TLIXIUfaqCfM/0in32+Depmtn/fBjdRV6qBiXoxTY/roMijcl5my/mol9Z6FBH8Jw3LNYhAr/KhOjlLnxuWOKjyWWnPdJEZSWDkd7s6UVc1Rx7IH06DEaEpkcnTOuJJPchLg6BuzOBsS/6olbizFIya+Kl3VxofnhXwOwdl7Ah9a5I4l/zcDo0eBNmdDVcfrLbSSL01GbHw5a2I9/xVJ0nkLZaVzOLwQ8apc33T5hyYUnMX9ddKTx74CXmajB2TzJ8lTmbrmBMGpATfFwPmJg8qyifx2q4hLmi71h9Hhs6flXzL3l/Jp9/KvjX54d1g8UtUQ2S0PhnczdshijAUh5eMGt8i9ApuwUjinVhjc/OdP8Jrnk3EtE0COhPHnYiIhayjbD5Mx7mL11EYIi+MN3ZwOLYEukSrocqWVOPhUuYXnTg8mO8/5UqvJs7bxgZL58lIHd350d1zuPma9chpqqOxsJcPv1b7G/wB6XC/Mx82uWNd06+SdNxzF/XQTjj38HvYar4J68+y94x44voTaNjKQyqthjQy5yOA01Zb66u0674vec/79a17YG/fw7buzxgOTWW1+ewNWy6fhb2XrMXYhrQBnxunalPBlIQMIied+ZdK41f8nqB8eLPTbDsVYjm2PWq19myt4LUNs7fDLsUOXJSJVM2Wko783Fgwe4t2lJTft5c8aDPTbD091RvCkzZ9uVNPadXXFnGoxGY6mifwuRpxR5TZhLcnH7G1m+4Jap7RccM5blSTNcd1hZ/sLcrddRl52N2r7RiNz99a8hW3bqtUaTcvnOuHbGlzV9QVtbzVjY42Hg2AOtr9U4hWAXnTMuJx/firia4bO+h2OPQ2OJWaSgv4lpdF3p4tVrBFizluBDH8LJCPOvGd6VaXCmQLJ8LKdtuYFYeRJqiiOrFt6MHsqqlfIkZxUDu9re2/Rz3948a/58IhFU27FHDLD7u7P6win97iyGSjQSXzWw9lAhckEp0igR/6srazd06mpueHFZwwRpwQnQPkIAj8jdVtxZmsbsaczesghwSD8Hj/YVgI2Iy2dL/+H+Nv5cDbVy3YkNvY8XV5jPKUhLC07bsa3DzL/DyrFv1t7Z0vgAm6bdgvhEP7HpKIGqRBqjKdzBfcn1BOoVcCZGQAiuKL8sFeyi1IXRowC6loBh4t8RXZ9Vd3binos4ZccXUZNGVEYR1JD32d0sSW4ghgdBjBBQxpPD2Zh+MB6PflleJT/cuyx+sgwj/4448VXAzXDKa59i+uufHK72zlteth/UP7F9/CLVRS0Of2AKNYAljzMeCWr18/V1xa7Sw+aaV//12BppwakiqoPHZ1QyiqgQ2Szv3vEVpu758xEF16I4DZhmstyX7KLRlHEI5uCr2wL4NM4YJoZ1/ltTTtj5RLTSfEJEVASv7VgdRHnSjOYYrjNFTt3+NzT2nTMi4BoUh2GilFie6uadNo9TwR6CMo1giVDSRCbg3bbG3+XW6IrSiuB90lLhXG3H6mFk31EVmNofO6dtvY667FzUZoYN3Erb05DEszzVxRk2TTQAUP9zeRJPHmcSNNlY9O/l1XJbbllier88GzD/mtGVlgYvZaxPcPrLN5AsnIza7JDBFcAggHBnciP/NeghUiEYTHKXfv7N4YwjCGr0K/GGwhOlVeabW74/LSktOG3FHIp/R1RuvZUMC1yKTPxlOmdcTinYAz4Bg5i0kf2S1T8nn+TS2LbBg3pwg+wJsSTA59hYLtm2xAK3tDIajAX8weTZmBSFK+4sR13xHZy2pQ3rU2AG1zuz/Vr1u4lNXBrbRnn4QK0ShKWMksaZkLnxWnePWy0PFh8ITxf5A/+OC2APdGdzmL11EaCH7c6qBuDy+Gauir9EpEI4EuZD+gEu4MnjTVIvDJLl35VXyffSy2uO7ZdnZv/kNqZtjKqBmNr3AU7ddgVqCgPunVVB/XRsC7ckNuMPJ1ENJUkIhizOKLGgVhem6rOdpVXmSyJ4FKrSbMz7Q1Vwp+9dwDtf/QpqspX6yQBA/cvwFe5MPoVT6e8Wj1oWtvh+eQYnhHX+B6WH5YeLF7cKIKrImCSvN6vlhq6W3x/3T2yZ8hMkmnDQOm7Vqp4d7GJlqosaHDq2EeJRPBMJol3y43CB/rW2Y8342b5TcWezdnyZqXs+hgY9/0mGVbP/HNvDQ6luasceVPqVnqWHctConyv+wnxWWnBmvG2SdKbA7O0Lmdw7/wB3VrWqM0yGh1JdNEjUbzfGyY9XLHk0sP6Gnvb6xnE2A1VxZ4oye9vV1Gfeg9o0Vg0OwyRTYmmqm2mmOCCrymi7nxJqkkxP1WVaxt1wWdWdBT7J6VsWU1uYgTM5Uirck+zidJs5PKs6+slCrdGPm/G5XbLSO0tEE5nz8o3U60ncXfs482zPcLqqkfnpEYLoaWb8bkAzRLaALZ3Mjx6ZwEXlPThrCFTH8wZawYGBSeMWWFEla2v5wgvf4aLfrWbPPbMwrn9rvx5Fg8ejG62Ovlgtn3r+n2h+/g76GmqINk2gb/lJEOvf0DcewVUUCx52jztgrUb0xer485fu5rPP3ko2qEMcmJoSpc7JZB6YBgkdjyOxeFACFJUNZtyBGtbzwVce5mtP30TBpvaJMLwgqYj8L48n+8hxkKz8bdwtf0Gcyj1m/IDq6Avr+bPXf8VVG6/GSYBiDpzE9IKkymRXTaPwRCPUjCNwFU8M8Xm25vpq7zbjBdRsUMuf9GzgqvVXE7iIyAT9I/gHEWMxR2bZDIobJ0BqXIBbqXkmkciZ6ye09O0x4wHUnK3hhOxLXN95GXXlPko2gVH/ZrdAfxeGvo5TKD5fN9a04FEcEwijPfLj+AJ/x5gXYYx6CjbJpOJOru/6OpMLr1OwSYy6Q8UHWA8RZDregdsZryS00QRXUZSIAEM9QXmv/Oim317/BVUMzfgxKxsa9ZRNSMwVuOGJrzB3TyfpsB6r7nA+BC1a7MQiDZ9/FttQgtIoiMhKl91SCz7Hq86ZxbHz/e3VIrcIasas1GIsoFy54SpO2/046bDh8ECtJrO4w+1J0PNv78IXLYQjOBqm/bXXGqwXSj4jf5fPpc7oB9UgFVDHxCBU+v9CyYR888lr+cDOR+iLTcRqNEiGEyQR4belSLfPQL1U7kqHfdk7EhiSGFeQ+/P58Ex7ni6svSi3Q9uxIvj9bUvAKCdPFApBkv/5zLf5yNbl9A4F1P3BTUaUnmkkfY+nruXFygOYVIfqI/Zvf9sD29/l/dvfbkwtrVVPX6yGT22+jZYX7uiP1GEao/eC1JQpdB9D5hfD4s4qLeM6rFd2ljNm4fb1096fWOCWVgc2qu1vDj6XO3qyqjdWxyUv/iuf3nwb6bDh0Nl/EOCaVJnCo1OxqTKpc3dATsDo4fGooKSwvkDkM/KDUl/iuzWX5LfBNrQdKy042jjUwPPoWdXztt/Ppc/cvM+qjhTbSMKRfXg6JDypD7w2MHCrz6yJE2DBFVjjy8E1sQuixyCPtmNpwUvLwHYHBqMF6vte/xULN1yHkxAVQUa4ripxR+ahE7ETisT/S+9bg6s4LJYUgc/xey2YtqBJfw5RBdDmg/PomJUNrToyYT2z93Zy9forEKViVUe6WN1Pr8Z40nefQmlzbcWdOTkYj0IdFmGvS5tFr20/9k+DJv9zVRVVTHWMc9zUY606ckENJ6U3c033FdSWs5Rt+OZWdSTANRUw++56F+Vtqf2trwccSay3aJSTHxXS8fcGH/HfPu4zO7P98klF8OOq0G3UkbdJJhV20tr5dY7J7yRvk6MH6h/GGiH0aN6Sbn8HUU+oxNURYEhhXVHWFYvBvPBc/ULyL4ov6loCVWSgPDqqHGvUU7JxaqM+ru2+jGnZl8gGdcMnqwYjw+KO6LWEy/5kpm340mZLvPR8KW2+Hb/A3wFRZVrwaVTmEzF826CG01V5IgmwvsyV669i9u71Q3NVw4GrqhcnMrEWm96RyuxpP/H/NC56/nvxGdojwN1V+TRee17VUfWyDVm48VrO2vn/xhRUBa+qri6wJm5FMt7/vG9K/s8m/fD5a2UGPdquVoGWlpF5uEIwXKAC5IMkX3vqBj78yoPDY1UHaZpV1SeMsfHAklP361yo109b0b0GGLR8GhtgVcmEtXzmuf/LxS/9lL5w4phwqqo6K2Lrw9BmvHu5z5ZvnHLm+h/ThtfWVgNtSAtulLaaDl1W9cTqaHnhDj777G30xSYMv1UdCI+KSH0Y2LzzuV4t37YraW5+9wPrd8kK8M3NVtra3Cjv4R2aq+qN1bNg6zK+uOl7ZMPakRf/b2g3i6qvtdY6IKPRvfkYrdNXdG8E0OZmKx0dTjpG/+HrZiigpsN6ztq5lsueaqtYVWRUnm9TmUjXKC4iDWFgC/jOjEQfnby6++LpK7o3anOzVZCxAHRIwFZBnb2nk2u6r/yDVR0NUFWdgEwMgsCLbu/BfXVNY+Hs41evf0jBaCtGOjrcWM/KBINrVddxSt8mFnV/k7grUrTxEXdV2v94+/ogsDnvoh78ba+mSt+Ze/9TO/df9ocq543LiDXqKNgkU/LbWNT9TSYXdlF8q1b1MC17r+pS1pgaa0xOoocKRs86ZlXnN+be/9TOtfPmBWO97IcUsUY9JROnJuqjtfMypmdG3qp6VRczxtYE1mbVb8zj245f1b20GqF0dHhZty6CI3Ta0KgnMiGhlvjf3QuZ2fsM2aB+xEBVrXxwYxhYFV7fS3TVrxKcdfzq7qXjiUeHFLGC4sXgRFi48Tre99qj9MYaR8RVaWWqROsCa3Pe6151t/fa4rfe9fDTW8cjjw46YqW/q5oLUnztqRs5b9sDIwJqlUeTxpi6wNqc+jXlGGdPWd116bsefnrreOXRwQOrSias4fPPfp+Lttw9IkUVr+pCEWkMQ1vG/b5H9L9PWtN13tQVXb/V5mbbCmb+unWRHGHHVwVvPVZZx8df+DGf3Hz7sHdVVdUhYiYEgc16t2ev+u8/V5O79Zz7nk0rCK2ItB25x1UdFNhAI/bG6rloyxIufebmylT1MFnVCo+q1gbWllTJ4H6aromuP/n+jS++gUcVjqJzEKxG9Ib1fHDHKr761E0Ug+QBpcGh2tCEiKkPA5vH/Spt9NxJq7s+ffL9G188Enn0EBErvvo0H6sRmbCe03Y/zhXrr0GASOyQDYBXdYGIrQ+CoM+5F/LO3Xjsmu47EVRbMYvbYP441aODb1ER7RYTYH2k2aCeU/o2cV3XN4i7EmUztK6qV/Wq6IQwsEYku8tH3+6ZJGcc+0jXHSrQ3txspQ3fBkfdyaCBiusMTHBBJqzxx+Vestd2fYOGUi/5IDXoZPXGcl5a3d3Z0N140soNTwOsnTcvkHXrIjqO3rMUTUCmoxAYqS/tkUXdC5mWeZncIEGt6tHEvnKe/i4d+Asmr+76xEkrNzxd5dGjbdkfFNhy/X0d9emXN7c+uUhm7XnSZ8LBWVVVdQakMQyshy196r+88ZzOc05Y2bVSWys29EjUowzlIQHPfPQDF88q5pbudiYCtXIY84+q6kGoD6zJeV+MhH/saXR/O7Nj/esHyKe32WXam5vtqQ/++7LtRv5+cmgDUfVeD52xfKUb6lLWmprAmIy6+3qlfNaUNZ2Xz+xY/7o2N1uOIvl0+A1WkI7mZtOypMO90vSemxtdcEXklZzzvrqjuRrB2j80rihJY03SCml13SXr26auXL/8gHLe2/QE5Tceqi5a2Trjt59/xsVJJ22hkTlGoai67/hvK0JMBCNQUP+iN/IPj7279wcX3vp8UcFUzlTnj4eqv3GWXFsx0ob/dfP7k6dkCs2mLM14OVOVyf0v7hFDF4G/7z+S4c/OvPfx3W9nHn2r6/8D+XODjSCttiQAAAAASUVORK5CYII=';
 const IG_URL = 'https://www.instagram.com/moonz.eg?cnvx=MTkyd3N2NWF6YTZsdg==';
 const SOCIAL = [
-  ['Facebook', 'https://www.facebook.com/share/1544eHJMxrA/', '<circle cx="12" cy="12" r="10"/><path d="M12.5 22V10.5a2.5 2.5 0 0 1 2.5-2.5h1M9.5 13.5h6"/>'],
+  ['Facebook', 'https://www.facebook.com/share/1544eHJMxrA/', '<circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10.4 21.8v-8.45H8.2V11.3h2.2V9.7c0-2.2 1.5-3.45 3.8-3.45h1.35v1.8H14.4c-1.1 0-1.8.6-1.8 1.7v1.55h2.75v2.05H12.6v8.45z"/>'],
   ['Instagram', IG_URL, '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/>'],
   ['TikTok', 'https://tiktok.com/@moonz.eg', '<path fill="currentColor" stroke="none" d="M13 2h3.3c.3 2.6 2 4.300 4.700 4.600v3.300c-1.800 0-3.400-.6-4.700-1.500v7.100a6.400 6.400 0 1 1-6.400-6.400c.3 0 .7 0 1 .1v3.400a3.100 3.100 0 1 0 2.100 2.900z"/>']
 ];
-const socialHtml = () => `<div class="soc">${SOCIAL.map(x => `<a href="${x[1]}" target="_blank" rel="noopener" aria-label="${x[0]}"><svg viewBox="0 0 24 24">${x[2]}</svg></a>`).join('')}<a href="${IG_URL}" target="_blank" rel="noopener" style="width:auto;height:auto"><b>@moonz.eg</b></a></div>`;
+const socialHtml = () => `<div class="soc">${SOCIAL.map(x => `<a href="${x[1]}" target="_blank" rel="noopener" aria-label="${x[0]}"><svg viewBox="0 0 24 24">${x[2]}</svg></a>`).join('')}</div>`;
 const isIOSDevice = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* web only (never inside the Android app, not on iPhone, not for the admin) · once per visit */
 function playPromo(){
