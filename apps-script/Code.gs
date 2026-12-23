@@ -19,11 +19,12 @@ const CFG = {
   PRIVACY_URL: 'https://sites.google.com/view/moonz-eg/home',   // privacy policy text is read from this page
   AUDIO_MAX_BYTES: 450 * 1024,   // C5: one voice note (<= 60 s of low-bitrate opus / aac is ~250 KB)
   FCM_PROJECT_ID: 'moonz-b57be',   // Firebase project used for push notifications (service-account key lives in Script Properties: FCM_SERVICE_ACCOUNT)
-  IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad', 'chat']
+  IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad', 'chat', 'review']
 };
 
 /* ---------- Sheet structure ---------- */
 const SCHEMA = {
+  Reviews: ['id', 'productId', 'userId', 'stars', 'text', 'images', 'createdAt', 'updatedAt'],
   Users: ['id', 'name', 'passHash', 'role', 'avatarUrl', 'address', 'lat', 'lng', 'mustChange', 'createdAt'],
   ResetCodes: ['phone', 'code', 'used', 'createdAt'],
   Categories: ['id', 'nameAr', 'nameEn', 'covers', 'order', 'updatedAt'],
@@ -66,6 +67,7 @@ function setup() {
     sh.setFrozenRows(1);
   });
   // phone numbers must stay text (leading 0)
+  ss.getSheetByName('Reviews').getRange('C:C').setNumberFormat('@');
   ss.getSheetByName('Users').getRange('A:A').setNumberFormat('@');
   ss.getSheetByName('ResetCodes').getRange('A:A').setNumberFormat('@');
   ss.getSheetByName('Orders').getRange('B:B').setNumberFormat('@');
@@ -155,9 +157,56 @@ function doPost(e) {
 }
 
 /* ---------- Actions ---------- */
-const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, syncPage: 1, catPage: 1 };   // strictly read-only (no sheet writes)
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, listReviews: 1, syncPage: 1, catPage: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
+
+  // Reviews: one per user per product (saving again edits it). { token, productId, stars: 1-5, text? }
+  saveReview(r) {
+    const u = auth_(r);
+    const pid = String(r.productId || ''), stars = Number(r.stars);
+    if (!readAll_('Products').some(p => String(p.id) === pid)) throw E_('not_found');
+    if ([1, 2, 3, 4, 5].indexOf(stars) < 0) throw E_('review_invalid');
+    let text = String(r.text || '').trim().slice(0, 500);
+    if (/^[=+\-@']/.test(text)) text = "'" + text;      // never let a comment become a sheet formula
+    const now = new Date().toISOString();
+    const cur = readAll_('Reviews').find(x => String(x.productId) === pid && String(x.userId) === String(u.id));
+    // images: up to 2, only photos this same user uploaded. Not sent (old app) = keep what is saved.
+    const old = cur ? list_(cur.images) : [];
+    let images = old;
+    if (Array.isArray(r.images)) {
+      images = r.images.slice(0, 2).map(String);
+      if (!images.every(url => old.indexOf(url) >= 0 || ownReviewImg_(url, u.id))) throw E_('image_invalid');
+    }
+    const row = { stars: stars, text: text, images: JSON.stringify(images), updatedAt: now };
+    if (cur) updateRow_('Reviews', cur._row, row);
+    else addRow_('Reviews', Object.assign({ id: 'r' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), productId: pid, userId: String(u.id), createdAt: now }, row));
+    trashReviewImgs_(old.filter(url => images.indexOf(url) < 0));
+    bumpVersion_();
+    return { saved: true };
+  },
+
+  // Public. Never returns userId / phone. With a token, `mine` marks the caller's own review.
+  listReviews(r) {
+    let me = '';
+    if (r.token) try { me = String(auth_(r).id); } catch (e) {}
+    const users = {};
+    readAll_('Users').forEach(u => users[String(u.id)] = u);
+    const iso = d => d instanceof Date ? d.toISOString() : String(d || '');
+    const reviews = readAll_('Reviews').filter(x => String(x.productId) === String(r.productId) && users[String(x.userId)])
+      .map(x => { const u = users[String(x.userId)]; return { id: String(x.id), name: String(u.name || ''), avatarUrl: String(u.avatarUrl || ''),
+        stars: Number(x.stars) || 0, text: String(x.text || ''), images: list_(x.images), createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt), mine: String(x.userId) === me }; })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return { reviews: reviews };
+  },
+
+  deleteReview(r) {
+    auth_(r, 'admin');
+    const cur = readAll_('Reviews').find(x => String(x.id) === String(r.id));
+    const d = del_('Reviews', r.id);
+    if (cur) trashReviewImgs_(list_(cur.images));
+    bumpVersion_(); return d;
+  },
 
   // Phase 7. Public: everything the Home screen needs in ONE call.
   // Client sends its cached version `v`; if it still matches Settings.version we answer { same:true } (nothing to download).
@@ -175,9 +224,12 @@ const ACTIONS = {
     const categories = readAll_('Categories').filter(c => c.nameAr || c.nameEn)
       .map(c => ({ id: String(c.id), nameAr: String(c.nameAr || ''), nameEn: String(c.nameEn || ''), covers: list_(c.covers), order: Number(c.order) || 0, pg: !!pages['sc_' + c.id] }))
       .sort((a, b) => a.order - b.order);
+    const rate = {};   // productId -> { n, sum }
+    readAll_('Reviews').forEach(x => { const s = Number(x.stars) || 0; if (!s) return; const a = rate[x.productId] || (rate[x.productId] = { n: 0, sum: 0 }); a.n++; a.sum += s; });
     // light product list (names/prices/first image) — used for instant search suggestions; Phase 8/9 extend it
     const products = readAll_('Products').filter(p => on(p.active) && (p.nameAr || p.nameEn))
-      .map(p => ({ id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
+      .map(p => ({ rCnt: rate[p.id] ? rate[p.id].n : 0, rAvg: rate[p.id] ? Math.round(rate[p.id].sum / rate[p.id].n * 10) / 10 : 0,
+        id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
         price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller),
         descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight), tags: String(p.tags || ''), pg: !!pages['sp_' + p.id] }));
     return { v: v, ads: ads, slider: slider, categories: categories, products: products };
@@ -421,6 +473,11 @@ const ACTIONS = {
       const cache = CacheService.getScriptCache(), ck = 'ci_' + u.id, n = Number(cache.get(ck) || 0);
       if (n >= 10) throw E_('too_many_attempts');                    // 10 chat photos / minute / user
       cache.put(ck, String(n + 1), 60);
+    } else if (kind === 'review') {
+      u = auth_(r);
+      const cache = CacheService.getScriptCache(), ck = 'ri_' + u.id, n = Number(cache.get(ck) || 0);
+      if (n >= 6) throw E_('too_many_attempts');                     // 6 review photos / hour / user
+      cache.put(ck, String(n + 1), 3600);
     } else u = auth_(r, 'admin');
     const mime = String(r.mime || 'image/jpeg');
     if (!/^image\/(jpeg|png|webp)$/.test(mime) || !r.data) throw E_('image_invalid');
@@ -660,6 +717,8 @@ const ACTIONS = {
     deleteRows_('ResetCodes', 'phone', u.id); deleteRows_('Notifications', 'toUser', u.id); deleteRows_('Inquiries', 'userId', u.id);
     if (sheet_('Tokens')) deleteRows_('Tokens', 'userId', u.id);
     deleteChatsOf_(u.id);
+    deleteRows_('Reviews', 'userId', u.id);
+    bumpVersion_();
     sheet_('Users').deleteRow(u._row);
     return { deleted: true };
   },
@@ -897,7 +956,7 @@ function publicUser_(u) {
 }
 
 /* ---------- Sheet helpers ---------- */
-const TEXT_COLS = { Chats: [2], Messages: [3], Tokens: [2] };
+const TEXT_COLS = { Chats: [2], Messages: [3], Tokens: [2], Reviews: [3] };
 function sheet_(name) { return SpreadsheetApp.openById(CFG.SHEET_ID).getSheetByName(name); }
 
 function readAll_(name) {
@@ -961,6 +1020,17 @@ function costOf_(p, T, A) {
   list_(p.threads).forEach(x => { const th = T[String(x.id)], g = Number(x.g) || 0; if (th && Number(th.weight) > 0) c += Number(th.spoolPrice) * g / Number(th.weight); });
   list_(p.accessories).forEach(id => { const a = A[String(id)]; if (a) c += Number(a.price) || 0; });
   return c;
+}
+
+/* ---------- Review photos ---------- */
+function driveId_(url) { const m = /^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=w1000$/.exec(String(url)); return m ? m[1] : ''; }
+function ownReviewImg_(url, userId) {
+  const id = driveId_(url);
+  if (!id) return false;
+  try { return DriveApp.getFileById(id).getName().indexOf('review_' + userId + '_') === 0; } catch (e) { return false; }
+}
+function trashReviewImgs_(urls) {
+  urls.forEach(url => { try { DriveApp.getFileById(driveId_(url)).setTrashed(true); } catch (e) {} });
 }
 
 /* ---------- Phase 7 helpers ---------- */
@@ -1363,4 +1433,15 @@ function testSharePage() {
   const p = readAll_('Products').find(x => (x.nameAr || x.nameEn) && String(x.active).toUpperCase() !== 'FALSE' && /[?&]id=/.test(String(x.images)));
   if (!p) throw new Error('no active product with an image');
   Logger.log(publishProductPage_(p));
+}
+
+/** RUN from the editor after setup(): adds a 5-star review by the first admin on the first product, lists it, deletes it. */
+function testReviews() {
+  const admin = readAll_('Users').find(u => u.role === 'admin'), prod = readAll_('Products')[0];
+  const token = makeToken_(admin), productId = String(prod.id);
+  ACTIONS.saveReview({ token: token, productId: productId, stars: 5, text: '=test' });
+  const mine = ACTIONS.listReviews({ token: token, productId: productId }).reviews.find(x => x.mine);
+  Logger.log(JSON.stringify(mine));
+  ACTIONS.deleteReview({ token: token, id: mine.id });
+  Logger.log('OK');
 }
