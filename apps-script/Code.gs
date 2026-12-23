@@ -27,7 +27,7 @@ const SCHEMA = {
   Users: ['id', 'name', 'passHash', 'role', 'avatarUrl', 'address', 'lat', 'lng', 'mustChange', 'createdAt'],
   ResetCodes: ['phone', 'code', 'used', 'createdAt'],
   Categories: ['id', 'nameAr', 'nameEn', 'covers', 'order', 'updatedAt'],
-  Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt', 'tags'],   // tags = last column (added later): admin's search words, space separated
+  Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt', 'tags', 'oldPrice'],   // tags = admin's search words, space separated · oldPrice = price before discount (both added later, keep at the end)
   Materials_Threads: ['id', 'type', 'spoolPrice', 'color', 'weight'],
   Materials_Accessories: ['id', 'name', 'price'],
   Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
@@ -94,10 +94,10 @@ function setup() {
 }
 
 /**
- * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt). Safe to re-run.
+ * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt · Products: oldPrice). Safe to re-run.
  */
 function addNewColumns() {
-  ['Slider', 'Chats'].forEach(name => {
+  ['Slider', 'Chats', 'Products'].forEach(name => {
     const cols = SCHEMA[name], sh = sheet_(name);
     sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
   });
@@ -177,7 +177,7 @@ const ACTIONS = {
     // light product list (names/prices/first image) — used for instant search suggestions; Phase 8/9 extend it
     const products = readAll_('Products').filter(p => on(p.active) && (p.nameAr || p.nameEn))
       .map(p => ({ id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
-        price: Number(p.price) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller),
+        price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller),
         descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight), tags: String(p.tags || '') }));
     return { v: v, ads: ads, slider: slider, categories: categories, products: products };
   },
@@ -523,7 +523,7 @@ const ACTIONS = {
     const yes = x => x === true || String(x).toUpperCase() === 'TRUE';
     const items = readAll_('Products').filter(p => String(p.catId) === String(r.catId)).map(p => ({
       id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''), descAr: String(p.descAr || ''), descEn: String(p.descEn || ''),
-      dims: String(p.dims || ''), weight: p.weight === '' ? '' : Number(p.weight) || String(p.weight), price: Number(p.price) || 0,
+      dims: String(p.dims || ''), weight: p.weight === '' ? '' : Number(p.weight) || String(p.weight), price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0,
       colors: list_(p.colors), images: list_(p.images), threads: list_(p.threads), accessories: list_(p.accessories).map(String),
       bestSeller: yes(p.bestSeller), tags: String(p.tags || ''), active: !(p.active === false || String(p.active).toUpperCase() === 'FALSE') }));
     return { items: items };
@@ -542,6 +542,7 @@ const ACTIONS = {
     const accessories = (Array.isArray(r.accessories) ? r.accessories : []).map(String).filter(id => A[id]);
     const item = upsert_('Products', r.id, { catId: String(r.catId), nameAr: nameAr, nameEn: str(r.nameEn, 80), descAr: str(r.descAr, 600), descEn: str(r.descEn, 600),
       dims: str(r.dims, 80), weight: r.weight === '' || r.weight === null || r.weight === undefined ? '' : Number(r.weight) || 0, price: price,
+      oldPrice: Number(r.oldPrice) > price ? Number(r.oldPrice) : '',
       colors: JSON.stringify(colors), images: JSON.stringify(images), threads: JSON.stringify(threads), accessories: JSON.stringify(accessories),
       bestSeller: r.bestSeller === true, active: r.active !== false, updatedAt: new Date().toISOString(),
       tags: str(r.tags, 300).replace(/[,،|]+/g, ' ').replace(/\s+/g, ' ').trim() });
