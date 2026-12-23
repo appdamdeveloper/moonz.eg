@@ -155,9 +155,26 @@ function doPost(e) {
 }
 
 /* ---------- Actions ---------- */
-const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1 };   // strictly read-only (no sheet writes)
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, shareImages: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
+
+  // Public: photo bytes for sharing. Only images of a product (first one) or a category (covers) can be asked for.
+  shareImages(r) {
+    const v = String(r.target || ''), isCat = v.indexOf('cat:') === 0, id = isCat ? v.slice(4) : v;
+    const row = readAll_(isCat ? 'Categories' : 'Products').find(x => String(x.id) === id);
+    if (!row) return { images: [] };
+    const images = [];
+    list_(isCat ? row.covers : row.images).slice(0, isCat ? 4 : 1).forEach(u => {
+      const m = String(u).match(/[?&]id=([A-Za-z0-9_-]+)/);
+      if (!m) return;
+      try {
+        const b = DriveApp.getFileById(m[1]).getBlob();
+        images.push({ mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) });
+      } catch (e) { console.error(e); }
+    });
+    return { images: images };
+  },
 
   // Phase 7. Public: everything the Home screen needs in ONE call.
   // Client sends its cached version `v`; if it still matches Settings.version we answer { same:true } (nothing to download).
