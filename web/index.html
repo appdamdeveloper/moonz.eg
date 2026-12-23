@@ -134,7 +134,9 @@ body.dopen #overlay{top:calc(var(--h) + env(safe-area-inset-top))}
 .devby{display:flex;align-items:center;justify-content:center;gap:6px;margin:auto auto 0;padding:6px 16px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.06em;
   color:var(--mut);background:color-mix(in srgb,var(--g) 9%,transparent);border:1px dashed color-mix(in srgb,var(--g) 35%,transparent);transition:transform .15s,color .2s,background .2s}
 .devby svg.i{width:13px;height:13px;color:var(--g)}.devby:hover{color:var(--g)}.devby:active{transform:scale(.92)}
-#drawer:not([hidden]){display:flex;flex-direction:column}#drawer>.devby{flex:none;margin:0 auto}#drawer>.dsp{flex:1 0 22px}
+#drawer:not([hidden]){display:flex;flex-direction:column;overflow:hidden}#drawer>.dh{flex:none}
+.dbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain}
+.dbody>*{flex:none}.dbody>.devby{margin:0 auto}.dbody>.dsp{flex:1 0 22px}.dbody>.soc{margin:8px auto 0}
 .role{display:inline-block;padding:3px 12px;border-radius:20px;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);font-size:.8rem;font-weight:600}
 .tile{
   display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border-radius:14px;
@@ -3110,8 +3112,9 @@ async function shareNotif(n){
   return shareLink(n.title, shareUrl(n.productId));          // product, collection or general: straight to the share sheet
 }
 async function shareLink(text, url){
+  if(window.MoonzApp && window.MoonzApp.share){ window.MoonzApp.share(text + '\n' + url); return; }   // Android app: native share sheet
   if(navigator.share){ try{ await navigator.share({ title: text, text, url }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
-  const full = text + '\n' + url;                                          // no share sheet (e.g. inside the Android app)
+  const full = text + '\n' + url;                                          // no share sheet (desktop, or an older Android app)
   Popup.open({ icon: 'share', title: t('ntShare'), html: `<p style="color:var(--mut);white-space:pre-line;overflow-wrap:anywhere" dir="auto">${esc(full)}</p>`, actions: [
     { label: t('ntCopy'), kind: 'ghost', onClick: async () => { try{ await navigator.clipboard.writeText(full); toast(t('ntCopied'), 'ok'); }catch(e){ toast(t('e_server_error'), 'err'); return false; } } },
     { label: t('ntWa'), onClick: () => { window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank'); } } ] });
@@ -3907,14 +3910,14 @@ function buildDrawer(){
   const avatar = s ? (s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : esc(name.trim().charAt(0).toUpperCase())) : ico('user');
   const avHtml = s ? `<button type="button" class="avatar lg" data-act="avatar" aria-label="${t('avChange')}">${avatar}<i class="avb">${ico('camera')}</i></button>` : `<div class="avatar lg">${avatar}</div>`;
   $('#drawer').innerHTML =
-    `<div class="dh">${avHtml}<b>${esc(name)}</b>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div>` +
+    `<div class="dh">${avHtml}<b>${esc(name)}</b>${s ? `<button type="button" class="swbtn" data-act="switch">${ico('login')}<span>${t('dSwitch')}</span></button>` : ''}</div><div class="dbody">` +
     items.map((x, i) => `<a class="tile${p === x[2] ? ' cur' : ''}" style="--i:${i}" href="#${x[2]}">${ico(x[0])}<span>${t(x[1])}</span>${x[2] === '/chats' ? `<i class="bdg inl" id="drawerMsgN"${chatState.n ? '' : ' hidden'}>${chatState.n > 9 ? '9+' : chatState.n}</i>` : ''}</a>`).join('') +
     (inst ? `<button class="tile" style="--i:${items.length}" data-act="install">${ico('install')}<span>${t('dInstall')}</span></button>` : '') +
     (s && Push.canAsk() ? `<button class="tile" style="--i:${items.length}" data-act="push">${ico('bell')}<span>${t('dPush')}</span></button>` : '') +
     (s ? `<button class="tile out" style="--i:${items.length}" data-act="logout">${ico('logout')}<span>${t('dLogout')}</span></button>` : '') +
-    `<span class="dsp"></span>` +
     socialHtml() +
-    `<button type="button" class="devby" data-act="dev" aria-label="WhatsApp">${ico('chat')}<span>by APP|DAM</span></button>`;
+    `<span class="dsp"></span>` +
+    `<button type="button" class="devby" data-act="dev" aria-label="WhatsApp">${ico('chat')}<span>by APP|DAM</span></button></div>`;
 }
 /* developer number: kept from the store settings (Settings.devWhatsapp), cached so the button works at once */
 function refreshDevWa(){ api('settings', {}, { silent: true }).then(x => { if(x && x.devWhatsapp !== undefined) store.set('devWa', String(x.devWhatsapp || '')); }).catch(() => {}); }
