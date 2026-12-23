@@ -1260,7 +1260,7 @@ function pushForMessage_(c, orderId, role, kind, body) {
 }
 
 /* ---------- Share pages on GitHub Pages: p/<id>.html + p/<id>.jpg, so WhatsApp shows the product photo ---------- */
-const GH = { repo: 'appdamdeveloper/moonz.eg', branch: 'main', site: 'https://appdamdeveloper.github.io/moonz.eg/' };
+const GH = { repo: 'appdamdeveloper/moonz.eg', branch: 'main', site: 'https://appdamdeveloper.github.io/moonz.eg/', root: 'web/' };   // pages.yml publishes web/ only
 
 function ghReq_(method, path, payload) {
   const token = PropertiesService.getScriptProperties().getProperty('GH_TOKEN');
@@ -1268,7 +1268,7 @@ function ghReq_(method, path, payload) {
   const opt = { method: method, muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + token.trim(), Accept: 'application/vnd.github+json' } };
   if (payload) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(payload); }
-  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + GH.repo + '/contents/' + path + (method === 'get' ? '?ref=' + GH.branch : ''), opt);
+  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + GH.repo + '/contents/' + GH.root + path + (method === 'get' ? '?ref=' + GH.branch : ''), opt);
   return { code: res.getResponseCode(), text: res.getContentText() };
 }
 
@@ -1337,7 +1337,7 @@ function syncProductPage_(id) {
   const p = readAll_('Products').find(x => String(x.id) === id);
   if (p && String(p.active).toUpperCase() !== 'FALSE' && /[?&]id=/.test(String(p.images))) {
     publishProductPage_(p);
-    if (!props.getProperty(key)) { props.setProperty(key, '1'); bumpVersion_(); }
+    if (props.getProperty(key) !== '2') { props.setProperty(key, '2'); bumpVersion_(); }
     return true;
   }
   ['html', 'jpg', 'png', 'webp'].forEach(ext => ghDelete_('p/' + id + '.' + ext));
@@ -1349,7 +1349,7 @@ function syncProductPage_(id) {
 function publishAllPages() {
   const start = Date.now(), done = PropertiesService.getScriptProperties().getProperties();
   const live = readAll_('Products').filter(p => (p.nameAr || p.nameEn) && String(p.active).toUpperCase() !== 'FALSE' && /[?&]id=/.test(String(p.images))).map(p => String(p.id));
-  const todo = live.filter(id => !done['sp_' + id])
+  const todo = live.filter(id => done['sp_' + id] !== '2')
     .concat(Object.keys(done).filter(k => k.indexOf('sp_') === 0).map(k => k.slice(3)).filter(id => live.indexOf(id) < 0));
   let n = 0, failed = 0;
   for (; n < todo.length && Date.now() - start < 270000; n++) {
