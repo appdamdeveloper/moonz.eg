@@ -637,6 +637,9 @@ button.avatar{padding:0;cursor:pointer}
 .ntc .binb{position:absolute;top:10px;inset-inline-end:10px;width:32px;height:32px}
 .ntc .binb svg.i{width:18px;height:18px}
 .ntc b{padding-inline-end:40px}
+.ntc.adm b{padding-inline-end:80px}
+.shrb{position:absolute;top:10px;inset-inline-end:48px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--g) 35%,transparent);background:color-mix(in srgb,var(--g) 12%,var(--card));color:var(--g);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.shrb svg.i{width:18px;height:18px;stroke-width:1.7}.shrb:hover svg.i,.shrb:focus-visible svg.i{animation:binwig .55s ease}.shrb:active{transform:scale(.86)}
 .ntc.gone,.chrow.gone{animation:poof .32s ease forwards;pointer-events:none}
 /* delete-in-progress on an order row */
 .arow.deleting{pointer-events:none}
@@ -1171,7 +1174,7 @@ const root = document.documentElement;
 const I18N = {
   ar: {
     slFrame:'اختاري الجزء اللي هيظهر من الصورة', slFrameHint:'اسحبي الصورة لتحريكها، واستخدمي الشريط للتقريب. اللي جوه الإطار هو اللي هيظهر في السلايدر', slDrag:'اسحبي لتحريك الصورة', slReset:'إعادة ضبط',
-    ntClear:'مسح كل الإشعارات', ntClearAsk:'هيتمسحوا كل الإشعارات اللي عندك. متأكدة؟', ntClearOk:'امسحي', ntDelOne:'مسح الإشعار',
+    ntShare:'مشاركة الإشعار', ntCopy:'نسخ الرابط', ntCopied:'اتنسخ', ntWa:'واتساب', ntClearAskAdm:'الإشعارات العامة هتتمسح من عندك ومش هتظهر لأي حساب جديد. متأكدة؟', ntClear:'مسح كل الإشعارات', ntClearAsk:'هيتمسحوا كل الإشعارات اللي عندك. متأكدة؟', ntClearOk:'امسحي', ntDelOne:'مسح الإشعار',
     chClear:'مسح المحادثة', chClearAsk:'الرسايل هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. ولو جت رسالة جديدة المحادثة هترجع تظهر.', chClearOk:'امسحي', chClearAll:'مسح كل الرسايل', chClearAllAsk:'كل المحادثات هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. متأكدة؟', cleared:'تم المسح 🧹', chPeerAdmin:'من فريق Moonz 💕',
     pushTitle:'تابعي طلبك أول بأول 🔔', pushBody:'فعّلي الإشعارات عشان يوصلك كل تحديث على حالة طلبك (اتجهز · اتشحن · اتسلّم) ورسايل الشات والعروض، حتى لو التطبيق مقفول.', pushYes:'تفعيل', pushLater:'مش دلوقتي', pushOn:'تم تفعيل الإشعارات 🎉', pushDenied:'الإشعارات متقفلة من إعدادات المتصفح. فعّليها من هناك', pushNoSup:'المتصفح ده مبيدعمش الإشعارات', pushIos:'على iPhone ثبّتي Moonz على الشاشة الرئيسية الأول وبعدين فعّلي الإشعارات', pushFail:'مقدرناش نفعّل الإشعارات، حاولي تاني', dPush:'تفعيل الإشعارات',
     dMessages:'الرسايل', ordChat:'فتح الشات', ordDel:'مسح الطلب', ordDelAsk:'الطلب والشات بتاعه هيتمسحوا نهائيًا ومن الحسابات كمان. متأكدة؟', ordDelOk:'امسحي', ordDeleted:'اتمسح الطلب', trkNew:'تم الاستلام', trkBtn:'تابع الطلب من هنا', okMsg:'هنتواصل معاكي في أقرب وقت 💕', okSub:'تقدري تتابعي طلبك وتكلمينا من الشات', trkCan:'تم إلغاء الطلب', ordNo:'رقم الطلب', zoneT:'منطقة الشحن', zoneAlex:'إسكندرية', zoneCairo:'القاهرة والدلتا', zoneUpper:'خط الصعيد', zoneCanal:'مدن القناة', errZone:'اختاري منطقة الشحن', e_zone_required:'اختاري منطقة الشحن', shipAtCk:'بتتحدد حسب المنطقة', stShipT:'مصاريف الشحن حسب المنطقة', ordZone:'منطقة الشحن', chOffline:'مفيش نت — الرسايل هتتبعت لما يرجع (اضغطي على الفاشلة للإعادة)', msgTitle:'الرسايل', msgNone:'مفيش رسايل لسه 💌', msgOrder:'أوردر', msgPh:'اكتبي رسالتك…', msgSend:'إرسال', msgPhoto:'صورة', msgVoice:'رسالة صوتية', msgOrderSent:'تفاصيل الأوردر', msgStatus:'حالة الأوردر', msgFailed:'فشل الإرسال، اضغطي للإعادة', msgDetails:'بيانات الأوردر', chToday:'النهارده', chYest:'امبارح', chDown:'نزّلي لتحت', chToggle:'تفاصيل الأوردر', chAttach:'إرفاق صورة', chCap:'أضيفي تعليق (اختياري)…', chRemove:'شيلي الصورة', vcMic:'تسجيل رسالة صوتية', vcCancel:'إلغاء التسجيل', vcPlay:'تشغيل', vcSpeed:'سرعة التشغيل', vcDenied:'مفيش إذن للمايك. فعّليه من إعدادات المتصفح', vcUnsupported:'المتصفح ده مبيدعمش التسجيل الصوتي', vcShort:'التسجيل قصير قوي', vcFail:'مقدرناش نشغّل الرسالة الصوتية', msgPhone:'الموبايل', msgCust:'العميل', chPayNote:'هنبدأ تجهيز الأوردر بعد تحويل *نص المبلغ* وإرسال *صورة التحويل* هنا، وباقي المبلغ بيتم تحويله بعد إرسال *بوليصة الشحن*.', chPayQ:'ايه طرق الدفع؟',
@@ -1227,7 +1230,7 @@ const I18N = {
   },
   en: {
     slFrame:'Choose which part of the photo shows', slFrameHint:'Drag the photo to move it and use the slider to zoom. What is inside the frame is what the slider shows', slDrag:'Drag to move the photo', slReset:'Reset',
-    ntClear:'Clear all notifications', ntClearAsk:'All your notifications will be deleted. Are you sure?', ntClearOk:'Clear', ntDelOne:'Delete notification',
+    ntShare:'Share notification', ntCopy:'Copy link', ntCopied:'Copied', ntWa:'WhatsApp', ntClearAskAdm:'Announcements will be removed for you and will not appear for any new account. Are you sure?', ntClear:'Clear all notifications', ntClearAsk:'All your notifications will be deleted. Are you sure?', ntClearOk:'Clear', ntDelOne:'Delete notification',
     chClear:'Clear chat', chClearAsk:'The messages are removed for you only; the other side keeps them. If a new message arrives the chat shows up again.', chClearOk:'Clear', chClearAll:'Clear all messages', chClearAllAsk:'All chats are removed for you only; the other side keeps them. Are you sure?', cleared:'Cleared 🧹', chPeerAdmin:'Moonz team 💕',
     pushTitle:'Track your order 🔔', pushBody:'Turn on notifications to follow every update on your order status (preparing · shipped · delivered), plus chat messages and offers, even when the app is closed.', pushYes:'Enable', pushLater:'Not now', pushOn:'Notifications are on 🎉', pushDenied:'Notifications are blocked in your browser settings. Enable them there', pushNoSup:'This browser does not support notifications', pushIos:'On iPhone, add Moonz to your Home Screen first, then enable notifications', pushFail:'Could not enable notifications, please try again', dPush:'Enable notifications',
     dMessages:'Messages', ordChat:'Open chat', ordDel:'Delete order', ordDelAsk:'The order and its chat will be deleted for good, and removed from the accounts too. Are you sure?', ordDelOk:'Delete', ordDeleted:'Order deleted', trkNew:'Received', trkBtn:'Track your order here', okMsg:'We will contact you as soon as possible 💕', okSub:'Follow your order and chat with us anytime', trkCan:'Order cancelled', ordNo:'Order no.', zoneT:'Shipping region', zoneAlex:'Alexandria', zoneCairo:'Cairo & Delta', zoneUpper:'Upper Egypt', zoneCanal:'Canal cities', errZone:'Choose your shipping region', e_zone_required:'Choose your shipping region', shipAtCk:'Set by region at checkout', stShipT:'Shipping fee by region', ordZone:'Shipping region', chOffline:'You are offline. Tap a failed message to retry once you are back', msgTitle:'Messages', msgNone:'No messages yet 💌', msgOrder:'Order', msgPh:'Write a message…', msgSend:'Send', msgPhoto:'Photo', msgVoice:'Voice message', msgOrderSent:'Order details', msgStatus:'Order status', msgFailed:'Not sent, tap to retry', msgDetails:'Order details', chToday:'Today', chYest:'Yesterday', chDown:'Jump to latest', chToggle:'Order details', chAttach:'Attach a photo', chCap:'Add a caption (optional)…', chRemove:'Remove photo', vcMic:'Record a voice message', vcCancel:'Cancel recording', vcPlay:'Play', vcSpeed:'Playback speed', vcDenied:'Microphone access is blocked. Allow it in your browser settings', vcUnsupported:'This browser cannot record audio', vcShort:'The recording is too short', vcFail:'Could not play the voice message', msgPhone:'Phone', msgCust:'Customer', chPayNote:'We start preparing your order after you transfer *half the amount* and send the *transfer screenshot* here. The rest is transferred after we send the *shipping waybill*.', chPayQ:'What are the payment methods?',
@@ -1345,6 +1348,7 @@ const ICONS = {
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   ppdown:'<path d="M6 9l6 6 6-6"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  share:'<circle cx="18" cy="5.5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="M8.5 10.7l7-3.9M8.5 13.3l7 3.9"/>',
   bin:'<path d="M4.5 7h15"/><path d="M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.2 7l.8 11.3A2 2 0 0 0 9 20.2h6a2 2 0 0 0 2-1.9L17.8 7"/><path d="M9.8 11.6h.01M14.2 11.6h.01"/><path d="M10.2 14.6c1 .9 2.6.9 3.6 0"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2963,7 +2967,7 @@ async function loadNotifs(silent = true){
   if(!session() || !CONFIG.API_URL){ notif.items = []; notif.unread = 0; paintBell(); return; }
   try{ notif.items = (await api('myNotifications', {}, { silent })).items; }catch(e){ paintBell(); return; }
   const hid = store.get('annHidden', []);                           // announcements this device deleted
-  notif.items = notif.items.filter(n => !(n.toUser === '*' && hid.includes(n.id)));
+  if(role() !== 'admin') notif.items = notif.items.filter(n => !(n.toUser === '*' && hid.includes(n.id)));   // the admin must see them all to remove them for new accounts
   const ar = store.get('annRead', []);
   notif.unread = notif.items.filter(n => n.toUser === '*' ? !ar.includes(n.id) : !n.read).length;
   paintBell();
@@ -3050,12 +3054,27 @@ async function cuteArrive(v){
   const tg = await ensureTarget(v); if(!tg || hopping) return;
   hopTo(tg, innerWidth / 2, innerHeight / 2, null);
 }
-/* deletes notifications: private ones in the Sheet, announcements (shared row) only hidden on this device */
+/* deletes notifications: private ones in the Sheet; announcements (shared row) are hidden on this device, or removed for all new accounts when the admin does it */
 async function delNotifs(list, all){
   const pub = list.filter(n => n.toUser === '*').map(n => n.id), priv = list.filter(n => n.toUser !== '*').map(n => n.id);
-  if(priv.length) await api('deleteNotifications', all ? { all: true } : { ids: priv }, { silent: true });
-  if(pub.length) store.set('annHidden', Array.from(new Set(store.get('annHidden', []).concat(pub))).slice(-300));
+  const adm = role() === 'admin', ids = adm ? priv.concat(pub) : priv;
+  if(ids.length) await api('deleteNotifications', all ? { all: true } : { ids }, { silent: true });
+  if(pub.length && !adm) store.set('annHidden', Array.from(new Set(store.get('annHidden', []).concat(pub))).slice(-300));
   notif.items = notif.items.filter(n => !list.includes(n));
+}
+/* admin: share a notification (title + link to its product / category) */
+function ntLink(v){
+  const base = location.origin + location.pathname.replace(/index\.html$/, '');
+  if(!v) return base;
+  return base + '#' + (isCatLink(v) ? catPath(String(v).slice(CAT_LINK.length)) : '/product/' + encodeURIComponent(v));
+}
+async function shareNotif(n){
+  const url = ntLink(n.productId), text = n.title;
+  if(navigator.share){ try{ await navigator.share({ title: n.title, text, url }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+  const full = text + '\n' + url;                                          // no share sheet (e.g. inside the Android app)
+  Popup.open({ icon: 'share', title: t('ntShare'), html: `<p style="color:var(--mut);white-space:pre-line;overflow-wrap:anywhere" dir="auto">${esc(full)}</p>`, actions: [
+    { label: t('ntCopy'), kind: 'ghost', onClick: async () => { try{ await navigator.clipboard.writeText(full); toast(t('ntCopied'), 'ok'); }catch(e){ toast(t('e_server_error'), 'err'); return false; } } },
+    { label: t('ntWa'), onClick: () => { window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank'); } } ] });
 }
 const byeCard = (card, delay = 0) => new Promise(done => {
   if(!card || !card.isConnected){ done(); return; }
@@ -3078,11 +3097,13 @@ async function initNotifs(){
   const paintList = () => {
     host.innerHTML = notif.items.length
       ? `<div class="clrbar"><button type="button" class="clrb" id="ntClr">${ico('bin')}${t('ntClear')}</button></div>` + snap.filter(x => notif.items.includes(x.n)).map(x =>
-        `<div class="ntc${x.isNew ? ' new' : ''}${x.n.productId ? ' go' : ''}" data-id="${esc(x.n.id)}" data-prod="${esc(x.n.productId || '')}"><button type="button" class="binb" data-del="${esc(x.n.id)}" aria-label="${t('ntDelOne')}">${ico('bin')}</button><b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small><div>${ntChip(x.n.productId)}</div></div>`).join('')
+        `<div class="ntc${x.isNew ? ' new' : ''}${x.n.productId ? ' go' : ''}${role() === 'admin' ? ' adm' : ''}" data-id="${esc(x.n.id)}" data-prod="${esc(x.n.productId || '')}"><button type="button" class="binb" data-del="${esc(x.n.id)}" aria-label="${t('ntDelOne')}">${ico('bin')}</button>${role() === 'admin' ? `<button type="button" class="shrb" data-share="${esc(x.n.id)}" aria-label="${t('ntShare')}">${ico('share')}</button>` : ''}<b>${esc(x.n.title)}${x.isNew ? `<span class="rolebadge">${t('ntNew')}</span>` : ''}</b><p>${esc(x.n.body)}</p><small>${fmtDate(x.n.createdAt)}</small><div>${ntChip(x.n.productId)}</div></div>`).join('')
       : `<p class="lochint" style="text-align:center">${t('ntNone')}</p>`;
   };
   paintList();
   host.onclick = async e => {
+    const sh = e.target.closest('[data-share]');
+    if(sh){ const n = notif.items.find(x => x.id === sh.dataset.share); if(n) shareNotif(n); return; }
     const b = e.target.closest('[data-del]');
     const pc = !b && e.target.closest('[data-prod]');
     if(pc && pc.dataset.prod){
@@ -3095,7 +3116,7 @@ async function initNotifs(){
       byeCard(card).then(() => { if($('#ntList') && !notif.items.length) paintList(); }); return;
     }
     if(e.target.closest('#ntClr')){
-      if(!await Popup.confirm({ icon: 'bin', title: t('ntClear'), msg: `<p style="color:var(--mut)">${t('ntClearAsk')}</p>`, danger: true, okLabel: t('ntClearOk') })) return;
+      if(!await Popup.confirm({ icon: 'bin', title: t('ntClear'), msg: `<p style="color:var(--mut)">${t(role() === 'admin' ? 'ntClearAskAdm' : 'ntClearAsk')}</p>`, danger: true, okLabel: t('ntClearOk') })) return;
       try{ await delNotifs(notif.items.slice(), true); }catch(err){ toast(errMsg(err), 'err'); return; }
       toast(t('cleared'), 'ok');
       const cards = Array.from(host.querySelectorAll('.ntc')), step = Math.min(70, 700 / Math.max(1, cards.length));
