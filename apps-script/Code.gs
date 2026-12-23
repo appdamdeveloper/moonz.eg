@@ -155,26 +155,9 @@ function doPost(e) {
 }
 
 /* ---------- Actions ---------- */
-const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, shareImages: 1 };   // strictly read-only (no sheet writes)
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, syncPage: 1, catPage: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
-
-  // Public: photo bytes for sharing. Only images of a product (first one) or a category (covers) can be asked for.
-  shareImages(r) {
-    const v = String(r.target || ''), isCat = v.indexOf('cat:') === 0, id = isCat ? v.slice(4) : v;
-    const row = readAll_(isCat ? 'Categories' : 'Products').find(x => String(x.id) === id);
-    if (!row) return { images: [] };
-    const images = [];
-    list_(isCat ? row.covers : row.images).slice(0, isCat ? 4 : 1).forEach(u => {
-      const m = String(u).match(/[?&]id=([A-Za-z0-9_-]+)/);
-      if (!m) return;
-      try {
-        const b = DriveApp.getFileById(m[1]).getBlob();
-        images.push({ mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) });
-      } catch (e) { console.error(e); }
-    });
-    return { images: images };
-  },
 
   // Phase 7. Public: everything the Home screen needs in ONE call.
   // Client sends its cached version `v`; if it still matches Settings.version we answer { same:true } (nothing to download).
@@ -188,14 +171,15 @@ const ACTIONS = {
     const slider = readAll_('Slider').filter(x => x.imageUrl)
       .map(x => ({ id: String(x.id), imageUrl: String(x.imageUrl), link: String(x.link || ''), order: Number(x.order) || 0, fx: pct_(x.fx, 50, 0, 100), fy: pct_(x.fy, 50, 0, 100), zoom: pct_(x.zoom, 1, 1, 3) }))
       .sort((a, b) => a.order - b.order);
+    const pages = PropertiesService.getScriptProperties().getProperties();   // products / categories that already have a share page
     const categories = readAll_('Categories').filter(c => c.nameAr || c.nameEn)
-      .map(c => ({ id: String(c.id), nameAr: String(c.nameAr || ''), nameEn: String(c.nameEn || ''), covers: list_(c.covers), order: Number(c.order) || 0 }))
+      .map(c => ({ id: String(c.id), nameAr: String(c.nameAr || ''), nameEn: String(c.nameEn || ''), covers: list_(c.covers), order: Number(c.order) || 0, pg: !!pages['sc_' + c.id] }))
       .sort((a, b) => a.order - b.order);
     // light product list (names/prices/first image) — used for instant search suggestions; Phase 8/9 extend it
     const products = readAll_('Products').filter(p => on(p.active) && (p.nameAr || p.nameEn))
       .map(p => ({ id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
         price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller),
-        descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight), tags: String(p.tags || '') }));
+        descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight), tags: String(p.tags || ''), pg: !!pages['sp_' + p.id] }));
     return { v: v, ads: ads, slider: slider, categories: categories, products: products };
   },
 
@@ -533,6 +517,31 @@ const ACTIONS = {
     deleteRows_('Products', 'catId', r.id);
     const d = del_('Categories', r.id); bumpVersion_(); return d;
   },
+  // Admin: called after a product is saved / deleted, so a slow GitHub never blocks the save itself.
+  syncPage(r) { auth_(r, 'admin'); return { page: syncProductPage_(String(r.id || '')) }; },
+
+  // Admin. Without `data`: returns the cover photos (the browser builds the collage). With `data`: publishes it.
+  catPage(r) {
+    auth_(r, 'admin');
+    const id = String(r.id || '');
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) throw E_('not_found');
+    const props = PropertiesService.getScriptProperties(), key = 'sc_' + id;
+    const cat = readAll_('Categories').find(x => String(x.id) === id);
+    const ids = cat ? list_(cat.covers).slice(0, 4).map(u => (String(u).match(/[?&]id=([A-Za-z0-9_-]+)/) || [])[1]).filter(Boolean) : [];
+    if (!ids.length) {
+      ['html', 'jpg'].forEach(ext => ghDelete_('c/' + id + '.' + ext));
+      if (props.getProperty(key)) { props.deleteProperty(key); bumpVersion_(); }
+      return { images: [] };
+    }
+    if (!r.data) return { images: ids.map(f => { const b = DriveApp.getFileById(f).getBlob(); return { mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) }; }) };
+    const bytes = Utilities.base64Decode(String(r.data));
+    if (bytes.length > 600 * 1024) throw E_('image_too_big');
+    const ver = ghPut_('c/' + id + '.jpg', bytes).slice(0, 8);
+    writeSharePage_('c/' + id, String(cat.nameAr || cat.nameEn), 'كولكشن من Moonz', GH.site + 'c/' + id + '.jpg?v=' + ver, '../#/category/' + id);
+    if (!props.getProperty(key)) { props.setProperty(key, '1'); bumpVersion_(); }
+    return { images: [] };
+  },
+
   deleteProduct(r) { auth_(r, 'admin'); const d = del_('Products', r.id); bumpVersion_(); return d; },
 
   // Phase 11b (admin). Full product list of one category (incl. cancelled ones) + create/update.
@@ -1248,4 +1257,110 @@ function pushForMessage_(c, orderId, role, kind, body) {
     if (kind === 'order') pushTo_('admins', '🛍️ طلب جديد', nm + ' · #' + orderId, { type: 'order', orderId: String(orderId), url: url, tag: 'order-' + orderId });
     else pushTo_('admins', '💬 ' + nm, txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag });
   } catch (e) { console.error('pushForMessage_', e && e.stack || e); }
+}
+
+/* ---------- Share pages on GitHub Pages: p/<id>.html + p/<id>.jpg, so WhatsApp shows the product photo ---------- */
+const GH = { repo: 'appdamdeveloper/moonz.eg', branch: 'main', site: 'https://appdamdeveloper.github.io/moonz.eg/' };
+
+function ghReq_(method, path, payload) {
+  const token = PropertiesService.getScriptProperties().getProperty('GH_TOKEN');
+  if (!token) throw new Error('GH_TOKEN is missing in Script Properties');
+  const opt = { method: method, muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token.trim(), Accept: 'application/vnd.github+json' } };
+  if (payload) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(payload); }
+  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + GH.repo + '/contents/' + path + (method === 'get' ? '?ref=' + GH.branch : ''), opt);
+  return { code: res.getResponseCode(), text: res.getContentText() };
+}
+
+// creates the file, or updates it only when its bytes changed. Returns the git hash of the content.
+function ghPut_(path, bytes) {
+  const head = Utilities.newBlob('blob ' + bytes.length + '\u0000').getBytes();
+  const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_1, head.concat(bytes))
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+  const cur = ghReq_('get', path);
+  if (cur.code !== 200 && cur.code !== 404) throw new Error('GitHub ' + cur.code + ': ' + cur.text);
+  const old = cur.code === 200 ? JSON.parse(cur.text).sha : null;
+  if (old === sha) return sha;
+  const body = { message: 'share page: ' + path, content: Utilities.base64Encode(bytes), branch: GH.branch };
+  if (old) body.sha = old;
+  const res = ghReq_('put', path, body);
+  if (res.code !== 200 && res.code !== 201) throw new Error('GitHub ' + res.code + ': ' + res.text);
+  return sha;
+}
+
+function esc_(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+function publishProductPage_(p) {
+  const id = String(p.id);
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error('bad product id: ' + id);
+  const m = String(list_(p.images)[0] || '').match(/[?&]id=([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('product has no image: ' + id);
+  const blob = DriveApp.getFileById(m[1]).getBlob(), mime = blob.getContentType();
+  const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+  const ver = ghPut_('p/' + id + '.' + ext, blob.getBytes()).slice(0, 8);
+
+  const name = String(p.nameAr || p.nameEn || 'Moonz');
+  const desc = [Number(p.price) ? p.price + ' ج.م' : '', String(p.descAr || p.descEn || '')].filter(Boolean).join(' · ').slice(0, 160);
+  return writeSharePage_('p/' + id, name, desc, GH.site + 'p/' + id + '.' + ext + '?v=' + ver, '../#/product/' + id);
+}
+
+// path without extension, e.g. p/123 or c/45
+function writeSharePage_(path, name, desc, img, app) {
+  const url = GH.site + path + '.html';
+  const html = '<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<title>' + esc_(name) + ' | Moonz</title>\n' +
+    '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Moonz">\n' +
+    '<meta property="og:title" content="' + esc_(name) + '">\n' +
+    '<meta property="og:description" content="' + esc_(desc) + '">\n' +
+    '<meta property="og:url" content="' + url + '">\n' +
+    '<meta property="og:image" content="' + img + '">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<script>location.replace("' + app + '")</script>\n' +
+    '</head><body><a href="' + app + '">' + esc_(name) + '</a></body></html>\n';
+  ghPut_(path + '.html', Utilities.newBlob(html).getBytes());
+  return url;
+}
+
+function ghDelete_(path) {
+  const cur = ghReq_('get', path);
+  if (cur.code === 404) return;
+  if (cur.code !== 200) throw new Error('GitHub ' + cur.code + ': ' + cur.text);
+  const res = ghReq_('delete', path, { message: 'remove share page: ' + path, sha: JSON.parse(cur.text).sha, branch: GH.branch });
+  if (res.code !== 200) throw new Error('GitHub ' + res.code + ': ' + res.text);
+}
+
+// publishes the page of an active product, or removes it when the product is gone / hidden / has no photo
+function syncProductPage_(id) {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return false;
+  const props = PropertiesService.getScriptProperties(), key = 'sp_' + id;
+  const p = readAll_('Products').find(x => String(x.id) === id);
+  if (p && String(p.active).toUpperCase() !== 'FALSE' && /[?&]id=/.test(String(p.images))) {
+    publishProductPage_(p);
+    if (!props.getProperty(key)) { props.setProperty(key, '1'); bumpVersion_(); }
+    return true;
+  }
+  ['html', 'jpg', 'png', 'webp'].forEach(ext => ghDelete_('p/' + id + '.' + ext));
+  if (props.getProperty(key)) { props.deleteProperty(key); bumpVersion_(); }
+  return false;
+}
+
+// RUN FROM THE EDITOR (again if it says some are left): pages for old products + removes pages of deleted ones.
+function publishAllPages() {
+  const start = Date.now(), done = PropertiesService.getScriptProperties().getProperties();
+  const live = readAll_('Products').filter(p => (p.nameAr || p.nameEn) && String(p.active).toUpperCase() !== 'FALSE' && /[?&]id=/.test(String(p.images))).map(p => String(p.id));
+  const todo = live.filter(id => !done['sp_' + id])
+    .concat(Object.keys(done).filter(k => k.indexOf('sp_') === 0).map(k => k.slice(3)).filter(id => live.indexOf(id) < 0));
+  let n = 0, failed = 0;
+  for (; n < todo.length && Date.now() - start < 270000; n++) {
+    try { syncProductPage_(todo[n]); } catch (e) { failed++; Logger.log(todo[n] + ': ' + e.message); }
+  }
+  Logger.log('processed ' + n + ', failed ' + failed + ', left ' + (todo.length - n));
+}
+
+// RUN FROM THE EDITOR: publishes one product as a test and logs its link.
+function testSharePage() {
+  const p = readAll_('Products').find(x => (x.nameAr || x.nameEn) && String(x.active).toUpperCase() !== 'FALSE' && /[?&]id=/.test(String(x.images)));
+  if (!p) throw new Error('no active product with an image');
+  Logger.log(publishProductPage_(p));
 }
