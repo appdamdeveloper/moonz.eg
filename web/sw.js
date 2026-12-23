@@ -1,6 +1,6 @@
 /* Moonz service worker — instant open: the app shell and photos are served from the device, then refreshed in the background.
    Bump VERSION to force every device to drop its old copies. The Apps Script API (POST) is never touched. */
-const VERSION = 'moonz-v42';
+const VERSION = 'moonz-v48';
 const SHELL = 'shell-' + VERSION, RUNTIME = 'rt-' + VERSION, IMG = 'img-v1';
 const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 const IMG_HOSTS = ['drive.google.com', 'lh3.googleusercontent.com', 'drive.usercontent.google.com'];
@@ -21,6 +21,9 @@ const trim = async (name, max) => { const c = await caches.open(name), ks = awai
 self.addEventListener('fetch', e => {
   const req = e.request; if(req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // share pages (p/…, c/…) carry their own preview tags: never answer them with the app shell
+  if(/\/[pc]\/[^/]*$/.test(url.pathname) && url.origin === location.origin) return;
 
   // 1) the page itself: open from the device at once, refresh the copy for next time
   if(req.mode === 'navigate'){
