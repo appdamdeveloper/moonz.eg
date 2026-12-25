@@ -28,7 +28,7 @@ const SCHEMA = {
   Users: ['id', 'name', 'passHash', 'role', 'avatarUrl', 'address', 'lat', 'lng', 'mustChange', 'createdAt'],
   ResetCodes: ['phone', 'code', 'used', 'createdAt'],
   Categories: ['id', 'nameAr', 'nameEn', 'covers', 'order', 'updatedAt'],
-  Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt', 'tags', 'oldPrice'],   // tags = admin's search words, space separated · oldPrice = price before discount (both added later, keep at the end)
+  Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt', 'tags', 'oldPrice', 'outOfStock'],   // outOfStock = TRUE: shown as unavailable, cannot be ordered · tags = admin's search words, space separated · oldPrice = price before discount (both added later, keep at the end)
   Materials_Threads: ['id', 'type', 'spoolPrice', 'color', 'weight'],
   Materials_Accessories: ['id', 'name', 'price'],
   Orders: ['id', 'userId', 'items', 'subtotal', 'shipping', 'total', 'cost', 'profit', 'status', 'createdAt', 'zone'],   // zone: alex | cairo | upper | canal (shipping region chosen at checkout)
@@ -37,9 +37,10 @@ const SCHEMA = {
   Notifications: ['id', 'toUser', 'title', 'body', 'read', 'createdAt', 'productId', 'removedAt'],   // removedAt = epoch ms: admin removed this announcement, accounts created after that never see it
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
   // Chat (C1). One chat per order (chat id = order id). `at` / `lastAt` / `createdAt` are epoch milliseconds (numbers).
-  // Messages.kind: text | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
-  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt', 'custClearedAt', 'adminClearedAt'],   // *ClearedAt = epoch ms: that side no longer sees messages up to then (added later)
-  Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at'],   // audio: mediaUrl = Media id (C5)
+  // Messages.kind: text | product (stock request, body = JSON) | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
+  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt', 'custClearedAt', 'adminClearedAt', 'custGotAt', 'custReadAt', 'adminGotAt', 'adminReadAt'],   // *GotAt / *ReadAt = epoch ms up to which that side received / read (✓✓ and blue ✓✓) · *ClearedAt = epoch ms: that side no longer sees messages up to then (added later)
+  Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at', 'cid'],   // cid = id given by the sender's device (a retry never posts twice)
+    // audio: mediaUrl = Media id (C5)
   // Voice notes (C5): base64 in chunks of <= 45k chars (a cell holds 50k). One note = rows with the same id, ordered by seq.
   Media: ['id', 'orderId', 'seq', 'mime', 'data'],
   // Push: one row per device (FCM token). A device always belongs to the LAST account that signed in on it. role is copied from the server at sign-in.
@@ -96,10 +97,10 @@ function setup() {
 }
 
 /**
- * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt · Products: oldPrice · Notifications: removedAt). Safe to re-run.
+ * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt custGotAt custReadAt adminGotAt adminReadAt · Messages: cid · Products: oldPrice outOfStock · Notifications: removedAt). Safe to re-run.
  */
 function addNewColumns() {
-  ['Slider', 'Chats', 'Products', 'Notifications'].forEach(name => {
+  ['Slider', 'Chats', 'Messages', 'Products', 'Notifications'].forEach(name => {
     const cols = SCHEMA[name], sh = sheet_(name);
     sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
   });
@@ -142,22 +143,35 @@ function doPost(e) {
   catch (err) { return json_({ ok: false, error: 'bad_json' }); }
 
   const lock = LockService.getScriptLock();
+  let out, locked = false;
+  IN_REQ_ = true;
   try {
     const fn = ACTIONS[req.action];
     if (!fn) return json_({ ok: false, error: 'unknown_action' });
-    if (!NO_LOCK[req.action]) lock.waitLock(20000);     // read-only polling actions skip the global lock so they never queue behind writers
-    return json_({ ok: true, data: fn(req) });
+    if (!noLock_(req)) { lock.waitLock(20000); locked = true; }     // read-only polling actions skip the global lock so they never queue behind writers
+    out = { ok: true, data: fn(req) };
+    if (locked) SpreadsheetApp.flush();                             // everything is really saved before the next writer gets the lock
   } catch (err) {
     const code = (err && err.code) || 'server_error';
     if (!err.code) console.error(err && err.stack || err);
-    return json_({ ok: false, error: code });
+    out = { ok: false, error: code };
   } finally {
-    try { lock.releaseLock(); } catch (x) {}
+    if (locked) try { lock.releaseLock(); } catch (x) {}
   }
+  runAfter_();      // push / realtime signals go out AFTER the lock is free, so a slow network call never blocks the other users
+  return json_(out);
 }
+// Work queued by an action, done once the lock is released (live signal first, then push notifications).
+let IN_REQ_ = false; const AFTER_ = [], RT_PATCH_ = {};
+function runAfter_() {
+  IN_REQ_ = false;
+  if (Object.keys(RT_PATCH_).length) rtSend_(RT_PATCH_);
+  AFTER_.forEach(f => { try { f(); } catch (e) { console.error('after', e && e.stack || e); } });
+}
+function noLock_(r) { return !!NO_LOCK[r.action] || (r.action === 'uploadImage' && r.kind !== 'avatar'); }   // photos only touch Drive (an avatar is also saved in Users)
 
 /* ---------- Actions ---------- */
-const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, listReviews: 1, syncPage: 1, catPage: 1 };   // strictly read-only (no sheet writes)
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, listReviews: 1, syncPage: 1, catPage: 1, rtToken: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
 
@@ -230,7 +244,7 @@ const ACTIONS = {
     const products = readAll_('Products').filter(p => on(p.active) && (p.nameAr || p.nameEn))
       .map(p => ({ rCnt: rate[p.id] ? rate[p.id].n : 0, rAvg: rate[p.id] ? Math.round(rate[p.id].sum / rate[p.id].n * 10) / 10 : 0,
         id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
-        price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller),
+        price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0, colors: list_(p.colors), image: list_(p.images)[0] || '', images: list_(p.images).slice(0, 4), bestSeller: yes(p.bestSeller), oos: yes(p.outOfStock),
         descAr: String(p.descAr || ''), descEn: String(p.descEn || ''), dims: String(p.dims || ''), weight: String(p.weight === undefined ? '' : p.weight), tags: String(p.tags || ''), pg: !!pages['sp_' + p.id] }));
     return { v: v, ads: ads, slider: slider, categories: categories, products: products };
   },
@@ -294,9 +308,9 @@ const ACTIONS = {
     if (!u) throw E_('user_not_found');
     if (u.role === 'admin') throw E_('forbidden');
     const codes = readAll_('ResetCodes').filter(c => String(c.phone) === String(u.id)).map(c => c._row).sort((a, b) => b - a);
-    codes.forEach(row => sheet_('ResetCodes').deleteRow(row));
+    codes.forEach(row => delRow_('ResetCodes', row));
     if (sheet_('Tokens')) deleteRows_('Tokens', 'userId', u.id);
-    sheet_('Users').deleteRow(u._row);
+    delRow_('Users', u._row);
     return { deleted: true };
   },
   // The new admin must change the password on first login (same rule as the seed admin).
@@ -509,6 +523,7 @@ const ACTIONS = {
     const lines = items.map(i => {
       const p = prods[String(i.id)], qty = Math.max(1, Math.min(99, Math.floor(Number(i.qty) || 0)));
       if (!p || !qty) throw E_('product_missing');
+      if (String(p.outOfStock).toUpperCase() === 'TRUE') throw E_('out_of_stock');
       const price = Number(p.price) || 0;
       sub += price * qty; cost += costOf_(p, TM, AM) * qty;
       return { id: String(p.id), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''), color: String(i.color || '').slice(0, 80), qty: qty, price: price };
@@ -609,7 +624,7 @@ const ACTIONS = {
       id: String(p.id), catId: String(p.catId), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''), descAr: String(p.descAr || ''), descEn: String(p.descEn || ''),
       dims: String(p.dims || ''), weight: p.weight === '' ? '' : Number(p.weight) || String(p.weight), price: Number(p.price) || 0, oldPrice: Number(p.oldPrice) || 0,
       colors: list_(p.colors), images: list_(p.images), threads: list_(p.threads), accessories: list_(p.accessories).map(String),
-      bestSeller: yes(p.bestSeller), tags: String(p.tags || ''), active: !(p.active === false || String(p.active).toUpperCase() === 'FALSE') }));
+      bestSeller: yes(p.bestSeller), outOfStock: yes(p.outOfStock), tags: String(p.tags || ''), active: !(p.active === false || String(p.active).toUpperCase() === 'FALSE') }));
     return { items: items };
   },
   saveProduct(r) {
@@ -624,12 +639,14 @@ const ACTIONS = {
     readAll_('Materials_Threads').forEach(x => T[String(x.id)] = 1); readAll_('Materials_Accessories').forEach(x => A[String(x.id)] = 1);
     const threads = (Array.isArray(r.threads) ? r.threads : []).filter(x => x && T[String(x.id)] && Number(x.g) > 0).map(x => ({ id: String(x.id), g: Number(x.g) }));
     const accessories = (Array.isArray(r.accessories) ? r.accessories : []).map(String).filter(id => A[id]);
-    const item = upsert_('Products', r.id, { catId: String(r.catId), nameAr: nameAr, nameEn: str(r.nameEn, 80), descAr: str(r.descAr, 600), descEn: str(r.descEn, 600),
+    const patch = { catId: String(r.catId), nameAr: nameAr, nameEn: str(r.nameEn, 80), descAr: str(r.descAr, 600), descEn: str(r.descEn, 600),
       dims: str(r.dims, 80), weight: r.weight === '' || r.weight === null || r.weight === undefined ? '' : Number(r.weight) || 0, price: price,
       oldPrice: Number(r.oldPrice) > price ? Number(r.oldPrice) : '',
       colors: JSON.stringify(colors), images: JSON.stringify(images), threads: JSON.stringify(threads), accessories: JSON.stringify(accessories),
       bestSeller: r.bestSeller === true, active: r.active !== false, updatedAt: new Date().toISOString(),
-      tags: str(r.tags, 300).replace(/[,،|]+/g, ' ').replace(/\s+/g, ' ').trim() });
+      tags: str(r.tags, 300).replace(/[,،|]+/g, ' ').replace(/\s+/g, ' ').trim() };
+    if (typeof r.outOfStock === 'boolean') patch.outOfStock = r.outOfStock;   // an old app version does not send it: keep what is saved
+    const item = upsert_('Products', r.id, patch);
     bumpVersion_();
     return { id: item.id };
   },
@@ -675,6 +692,7 @@ const ACTIONS = {
     auth_(r, 'admin');
     const id = String(r.id || '');
     if (!readAll_('Orders').some(x => String(x.id) === id)) throw E_('not_found');
+    const oc = findChat_(id); if (oc) rtPatch_({ ['c/' + chatOwner_(oc) + '/' + id]: null });
     ['Messages', 'Media', 'Chats'].forEach(tab => deleteRows_(tab, 'orderId', id));
     deleteRows_('Orders', 'id', id);
     return { id: id, deleted: true };
@@ -719,7 +737,7 @@ const ACTIONS = {
     deleteChatsOf_(u.id);
     deleteRows_('Reviews', 'userId', u.id);
     bumpVersion_();
-    sheet_('Users').deleteRow(u._row);
+    delRow_('Users', u._row);
     return { deleted: true };
   },
   privacy() { return { ar: sitePrivacy_(), en: '' }; },   // the page is Arabic only; the app falls back to ar
@@ -759,7 +777,7 @@ const ACTIONS = {
       const now = Date.now();
       readAll_('Notifications').forEach(n => { if (String(n.toUser) === '*' && !Number(n.removedAt) && (all || ids[String(n.id)])) updateRow_('Notifications', n._row, { removedAt: now }); });
     }
-    rows.forEach(row => sheet_('Notifications').deleteRow(row));
+    rows.forEach(row => delRow_('Notifications', row));
     return { deleted: rows.length };
   },
   myOrders(r) {
@@ -786,17 +804,44 @@ const ACTIONS = {
     const chat = ensureChat_(o);
     markRead_(chat, u);
     const msgs = withSenders_(msgsOf_(String(o.id), clearedOf_(chat, u)));
-    return { me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgs, peer: peerOf_(o, u, msgs) };
+    return Object.assign({ me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgs, peer: peerOf_(o, u, msgs) }, chatLive_(String(o.id), String(o.userId), u, r, chat));
   },
+  // Also carries the live state for devices without the realtime channel: w = what the other side got / read, on = online, ty = typing.
   chatMessages(r) {
-    const u = auth_(r), o = orderFor_(u, r.orderId), since = Number(r.since) || 0, id = String(o.id);
-    const hint = CacheService.getScriptCache().get('cm_' + id);
-    if (since && hint && Number(hint) <= since) return { items: [], last: since };
+    const g = chatGate_(r), u = g.u, id = g.id, since = Number(r.since) || 0, cache = CacheService.getScriptCache();
+    const hint = cache.get('cm_' + id);
+    if (since && hint && Number(hint) <= since) return Object.assign({ items: [], last: since }, chatLive_(id, g.owner, u, r, null));
     const ch = findChat_(id), eff = Math.max(since, ch ? clearedOf_(ch, u) : 0);   // never show what this side cleared
     const items = withSenders_(msgsOf_(id, eff));
-    const out = { items: items, last: items.length ? items[items.length - 1].at : eff };
-    if (items.length && u.role !== 'admin' && items.some(m => m.role === 'admin')) out.peer = peerOf_(o, u, items);   // another admin may have answered
+    const out = Object.assign({ items: items, last: items.length ? items[items.length - 1].at : eff }, chatLive_(id, g.owner, u, r, ch));
+    if (!hint && ch) cache.put('cm_' + id, String(Number(ch.lastAt) || 0), 20);    // short life: a message written at this very moment is only delayed, never missed
+    if (items.length && u.role !== 'admin' && items.some(m => m.role === 'admin')) out.peer = peerOf_({ userId: g.owner }, u, items);   // another admin may have answered
     return out;
+  },
+  // Realtime channel: a short-lived Firebase sign-in for this user. { off:true } = not set up yet, the app keeps polling.
+  rtToken(r) {
+    const u = auth_(r), p = PropertiesService.getScriptProperties(), url = rtUrl_();
+    if (!url || !p.getProperty('FCM_SERVICE_ACCOUNT')) return { off: true };
+    const until = Date.now() + 48 * 3600 * 1000;
+    return { url: url, until: until, token: rtMint_(String(u.id), { s: u.role === 'admin' ? 'a' : 'c', until: until }) };
+  },
+  // "Request this product" (out of stock): posts the product card + the ready message in the customer's inquiry chat.
+  stockRequest(r) {
+    const u = auth_(r);
+    if (u.role === 'admin') throw E_('forbidden');
+    const p = readAll_('Products').find(x => String(x.id) === String(r.productId));
+    if (!p) throw E_('not_found');
+    const msg = String(r.msg || '').trim().slice(0, 300);
+    if (!msg) throw E_('missing_fields');
+    const o = orderFor_(u, 'IQ-' + u.id), cache = CacheService.getScriptCache(), key = 'rq_' + u.id + '_' + p.id, nk = 'rn_' + u.id, n = Number(cache.get(nk) || 0);
+    ensureChat_(o);
+    if (cache.get(key)) return { orderId: String(o.id), sent: false };          // pressed again within 10 minutes: just reopen the chat
+    if (n >= 10) throw E_('too_many_attempts');
+    cache.put(nk, String(n + 1), 600);
+    addMessage_(String(o.id), String(u.id), 'customer', 'product', JSON.stringify({ id: String(p.id), nameAr: String(p.nameAr || ''), nameEn: String(p.nameEn || ''),
+      price: Number(p.price) || 0, image: String(list_(p.images)[0] || ''), msg: msg }), '', 0, false);
+    cache.put(key, '1', 600);
+    return { orderId: String(o.id), sent: true };
   },
   // Home screen "custom order" button: opens (or creates) the customer's direct chat with the admin and posts the ready message
   // (only when the chat is new or has been idle for 6 hours, so pressing the button again just reopens the chat).
@@ -825,11 +870,13 @@ const ACTIONS = {
       media = String(r.mediaUrl || '');
       if (media.length > 300 || !/^https:\/\/drive\.google\.com\/[A-Za-z0-9_\-\/?=&.%]+$/.test(media)) throw E_('image_invalid');
     } else if (!body) throw E_('missing_fields');
+    const cid = cid_(r.cid), dup = cidHit_(u, String(o.id), cid, r.retry);
+    if (dup) return { message: dup };                                 // the first try did arrive, only its answer was lost
     const cache = CacheService.getScriptCache(), key = 'cs_' + u.id, n = Number(cache.get(key) || 0);
     if (n >= 30) throw E_('too_many_attempts');                       // 30 messages / minute / user
     cache.put(key, String(n + 1), 60);
     ensureChat_(o);
-    return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', kind, body, media, 0, false) };
+    return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', kind, body, media, 0, false, cid) };
   },
   // C5. Voice note: stores the audio (private, inside the sheet) AND posts the message in one call.
   // req: { token, orderId, mime:'audio/webm;codecs=opus'|'audio/mp4'|..., data:<base64>, dur:seconds } -> { message }  (message.mediaUrl = media id)
@@ -840,6 +887,8 @@ const ACTIONS = {
     const data = String(r.data || '');
     if (!data || !/^[A-Za-z0-9+\/]+={0,2}$/.test(data)) throw E_('audio_invalid');
     if (data.length > Math.ceil(CFG.AUDIO_MAX_BYTES / 3) * 4) throw E_('audio_too_big');
+    const cid = cid_(r.cid), dup = cidHit_(u, String(o.id), cid, r.retry);
+    if (dup) return { message: dup };
     const cache = CacheService.getScriptCache(), key = 'ca_' + u.id, n = Number(cache.get(key) || 0);
     if (n >= 10) throw E_('too_many_attempts');                       // 10 voice notes / minute / user
     cache.put(key, String(n + 1), 60);
@@ -847,7 +896,7 @@ const ACTIONS = {
     ensureChat_(o);
     const id = 'a' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     mediaPut_(id, String(o.id), mime, data);
-    return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', 'audio', '', id, dur, false) };
+    return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', 'audio', '', id, dur, false, cid) };
   },
   // req: { token, orderId, id } -> { mime, data:<base64> }   (read-only, no lock)
   chatMedia(r) {
@@ -875,20 +924,40 @@ const ACTIONS = {
     const now = Date.now();
     list.forEach(c => {
       const patch = {}; patch[admin ? 'adminClearedAt' : 'custClearedAt'] = Math.max(now, Number(c.lastAt) || 0); patch[admin ? 'adminUnread' : 'custUnread'] = 0;
-      updateRow_('Chats', c._row, patch);
+      if ((Number(admin ? c.adminUnread : c.custUnread) || 0) > 0) patch[admin ? 'adminReadAt' : 'custReadAt'] = Number(c.lastAt) || 0;
+      updateRow_('Chats', c._row, patch); wmPublish_(Object.assign(c, patch));
     });
     return { cleared: list.length };
   },
   chatUnread(r) {
     const u = auth_(r), admin = u.role === 'admin', by = {};
-    let n = 0, last = 0;
+    let n = 0, last = 0, g = 0;                                       // g = 1: something reached this device that is not marked delivered yet -> the app calls chatGot
+    seen_(u);
     readAll_('Chats').forEach(c => {
       if (!admin && String(c.userId) !== String(u.id)) return;
       const k = Number(admin ? c.adminUnread : c.custUnread) || 0;
-      if (k > 0) { by[String(c.orderId)] = k; n += k; }
+      if (k > 0) { by[String(c.orderId)] = k; n += k; if (wmOf_(c, admin ? 'a' : 'c').g < (Number(c.lastAt) || 0)) g = 1; }
       last = Math.max(last, Number(c.lastAt) || 0);
     });
-    return { n: n, by: by, last: last };
+    return { n: n, by: by, last: last, g: g };
+  },
+  // My app received everything waiting for me (chat not opened yet) -> ✓✓ for the senders.
+  chatGot(r) {
+    const u = auth_(r), side = u.role === 'admin' ? 'a' : 'c';
+    readAll_('Chats').forEach(c => {
+      if ((side === 'a' || String(c.userId) === String(u.id)) && (Number(side === 'a' ? c.adminUnread : c.custUnread) || 0) > 0) markGot_(c, side, Number(c.lastAt) || 0);
+    });
+    return { ok: true };
+  },
+  // Sent by sw.js when a push arrives while the app is closed. `ack` was signed by us, so no session is needed; it can only mark ONE chat as delivered.
+  chatAck(r) {
+    const x = String(r.ack || '').split('.');
+    if (x.length !== 2 || !x[0] || sign_(x[0]) !== x[1]) throw E_('unauthorized');
+    let d; try { d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(x[0])).getDataAsString()); } catch (e) { throw E_('unauthorized'); }
+    if (!d || !d.c || (d.s !== 'a' && d.s !== 'c')) throw E_('unauthorized');
+    const c = findChat_(d.c);
+    if (c) markGot_(c, d.s, Number(d.at) || 0);
+    return { ok: true };
   },
 
   changePassword(r) {
@@ -936,8 +1005,9 @@ function sign_(p) {
   const secret = PropertiesService.getScriptProperties().getProperty('TOKEN_SECRET');
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(p, secret));
 }
-// Verifies token, re-reads user from sheet (role is always taken from the server, never the client).
-function auth_(r, needRole) {
+// Checks the signature + expiry only.
+// auth_: verifies token, re-reads user from sheet (role is always taken from the server, never the client).
+function tokenId_(r) {
   const tk = String(r.token || '');
   const [p, sig] = tk.split('.');
   if (!p || !sig || sign_(p) !== sig) throw E_('unauthorized');
@@ -945,7 +1015,11 @@ function auth_(r, needRole) {
   try { pl = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(p)).getDataAsString()); }
   catch (e) { throw E_('unauthorized'); }
   if (!pl.exp || pl.exp < Date.now()) throw E_('token_expired');
-  const u = findUser_(pl.id);
+  if (!pl.id) throw E_('unauthorized');
+  return String(pl.id);
+}
+function auth_(r, needRole) {
+  const u = findUser_(tokenId_(r));
   if (!u) throw E_('unauthorized');
   if (needRole && u.role !== needRole) throw E_('forbidden');
   return u;
@@ -957,9 +1031,12 @@ function publicUser_(u) {
 
 /* ---------- Sheet helpers ---------- */
 const TEXT_COLS = { Chats: [2], Messages: [3], Tokens: [2], Reviews: [3] };
-function sheet_(name) { return SpreadsheetApp.openById(CFG.SHEET_ID).getSheetByName(name); }
+let SS_ = null; const MEMO_ = {};      // live for ONE request only: the file is opened once and every tab is read at most once until it changes
+function sheet_(name) { return (SS_ || (SS_ = SpreadsheetApp.openById(CFG.SHEET_ID))).getSheetByName(name); }
+function delRow_(name, row) { delete MEMO_[name]; sheet_(name).deleteRow(row); }
 
-function readAll_(name) {
+function readAll_(name) { return (MEMO_[name] || (MEMO_[name] = readSheet_(name))).slice(); }
+function readSheet_(name) {
   const sh = sheet_(name), cols = SCHEMA[name];
   const n = sh.getLastRow() - 1;
   if (n < 1) return [];
@@ -970,6 +1047,7 @@ function readAll_(name) {
   });
 }
 function addRow_(name, obj) {
+  delete MEMO_[name];
   const sh = sheet_(name), cols = SCHEMA[name];
   const row = sh.getLastRow() + 1;
   if (name === 'Users') sh.getRange(row, 1).setNumberFormat('@');
@@ -978,6 +1056,7 @@ function addRow_(name, obj) {
   return row;
 }
 function updateRow_(name, row, patch) {
+  delete MEMO_[name];
   const sh = sheet_(name), cols = SCHEMA[name];
   Object.keys(patch).forEach(k => {
     const idx = cols.indexOf(k);
@@ -1008,12 +1087,12 @@ function upsert_(tab, id, patch) {
 function del_(tab, id) {
   const cur = readAll_(tab).find(x => String(x.id) === String(id));
   if (!cur) throw E_('not_found');
-  sheet_(tab).deleteRow(cur._row); return { deleted: true };
+  delRow_(tab, cur._row); return { deleted: true };
 }
 
 // Material cost of ONE unit: Σ spoolPrice·grams/spoolWeight + Σ accessory prices. T/A = maps id -> row.
 function deleteRows_(tab, col, val) {
-  readAll_(tab).filter(x => String(x[col]) === String(val)).map(x => x._row).sort((a, b) => b - a).forEach(row => sheet_(tab).deleteRow(row));
+  readAll_(tab).filter(x => String(x[col]) === String(val)).map(x => x._row).sort((a, b) => b - a).forEach(row => delRow_(tab, row));
 }
 function costOf_(p, T, A) {
   let c = 0;
@@ -1089,6 +1168,7 @@ function welcomeChat_(u) {
     const m = addMessage_(id, String(admin.id), 'admin', 'text', WELCOME_MSG, '', 0, true);   // quiet: no push
     // 1 unread for her; hidden from the admin's chat list until she actually writes
     updateRow_('Chats', findChat_(id)._row, { custUnread: 1, adminClearedAt: m.at });
+    wmCache_(findChat_(id));
   } catch (e) { console.error('welcomeChat_', e && e.stack || e); }
 }
 // The order must exist; a customer may only touch their own order, any admin may touch all.
@@ -1162,26 +1242,100 @@ function ensureChat_(o) {
   return findChat_(o.id);
 }
 // Appends a message, keeps the chat row (preview / unread of the OTHER side) in sync, and refreshes the poll-hint cache. `at` is strictly increasing per chat.
-function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet) {
+function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet, cid) {
   const c = findChat_(orderId);
   const at = Math.max(Date.now(), (c ? Number(c.lastAt) || 0 : 0) + 1);
   const m = { id: 'g' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), orderId: String(orderId), from: String(from), role: role, kind: kind,
-    body: kind === 'order' ? body : String(body), mediaUrl: mediaUrl || '', dur: dur || 0, at: at };
+    body: kind === 'order' ? body : String(body), mediaUrl: mediaUrl || '', dur: dur || 0, at: at, cid: cid || '' };
   addRow_('Messages', m);
   if (c) {
-    const patch = { lastKind: kind, lastAt: at, lastMsg: kind === 'text' ? String(body).slice(0, 80) : '' };
+    const patch = { lastKind: kind, lastAt: at, lastMsg: kind === 'text' ? String(body).slice(0, 80) : kind === 'product' ? String(JSON.parse(body).nameAr || JSON.parse(body).nameEn).slice(0, 80) : '' };
     if (!quiet) {
       if (role === 'admin') patch.custUnread = (Number(c.custUnread) || 0) + 1; else patch.adminUnread = (Number(c.adminUnread) || 0) + 1;
+      const other = role === 'admin' ? 'c' : 'a';      // they had read everything so far: remember up to where, before this new message
+      if (!(Number(other === 'c' ? c.custUnread : c.adminUnread) || 0)) patch[other === 'c' ? 'custReadAt' : 'adminReadAt'] = Number(c.lastAt) || 0;
     }
     updateRow_('Chats', c._row, patch);
+    Object.assign(c, patch); wmCache_(c);
   }
-  CacheService.getScriptCache().put('cm_' + orderId, String(at), 21600);
-  if (!quiet && c && kind !== 'system') pushForMessage_(c, orderId, role, kind, body);   // push to the OTHER side
+  const cache = CacheService.getScriptCache();
+  cache.put('cm_' + orderId, String(at), 21600);
+  cache.remove('ty_' + orderId + '_' + (role === 'admin' ? 'a' : 'c'));      // sent = not typing any more
+  if (cid) cache.put('cid_' + from + '_' + cid, JSON.stringify(m), 21600);
+  if (c) {                                             // realtime: tell both open chats (and the other side's app, wherever it is) that something was saved
+    const own = chatOwner_(c), base = 'c/' + own + '/' + orderId + '/', up = {};
+    up[base + 'last'] = at;
+    if (cid) up[base + 'live/' + cid] = null;          // the instant copy is not needed any more
+    if (!quiet && kind !== 'system') up[role === 'admin' ? 'in/u/' + own : 'in/a/' + own] = { chat: String(orderId), cid: cid || '', t: at, at: at };
+    rtPatch_(up);
+  }
+  if (!quiet && c && kind !== 'system') pushForMessage_(c, orderId, role, kind, body, at);   // push to the OTHER side
   return m;
 }
 function markRead_(c, u) {
   const admin = u.role === 'admin';
-  if ((Number(admin ? c.adminUnread : c.custUnread) || 0) > 0) updateRow_('Chats', c._row, admin ? { adminUnread: 0 } : { custUnread: 0 });
+  if (!((Number(admin ? c.adminUnread : c.custUnread) || 0) > 0)) return;
+  const at = Number(c.lastAt) || 0, patch = admin ? { adminUnread: 0, adminReadAt: at } : { custUnread: 0, custReadAt: at };
+  updateRow_('Chats', c._row, patch);
+  wmPublish_(Object.assign(c, patch), admin ? 'a' : 'c');
+}
+
+/* ---------- Chat live state (ticks · online · typing). Sides: a = admin(s), c = customer ---------- */
+// Whose chat it is, for the realtime paths (must match who may open it, see orderFor_).
+function chatOwner_(c) { const id = String(c.orderId); return /^(CU|IQ)-/.test(id) ? id.slice(3) : String(c.userId); }
+// Up to which message (epoch ms) this side RECEIVED (g) and READ (r). Nothing unread = read to the end (also covers chats older than these columns).
+function wmOf_(c, side) {
+  const a = side === 'a', last = Number(c.lastAt) || 0, un = Number(a ? c.adminUnread : c.custUnread) || 0;
+  const r = un ? Number(a ? c.adminReadAt : c.custReadAt) || 0 : last;
+  return { g: Math.max(r, Number(a ? c.adminGotAt : c.custGotAt) || 0), r: r };
+}
+function wmCache_(c, ttl) {
+  const w = { a: wmOf_(c, 'a'), c: wmOf_(c, 'c') };
+  CacheService.getScriptCache().put('cw_' + c.orderId, JSON.stringify(w), ttl || 21600);
+  return w;
+}
+function wmPublish_(c, readBy) {
+  const w = wmCache_(c), base = 'c/' + chatOwner_(c) + '/' + c.orderId + '/', up = {};
+  up[base + 'st'] = w;
+  if (readBy) up[base + 'ack/' + readBy] = null;       // the per-message receipts are covered by the saved position now
+  rtPatch_(up);
+}
+function markGot_(c, side, at) {
+  at = Math.min(at, Number(c.lastAt) || 0);
+  if (wmOf_(c, side).g >= at) return;
+  const patch = side === 'a' ? { adminGotAt: at } : { custGotAt: at };
+  updateRow_('Chats', c._row, patch);
+  wmPublish_(Object.assign(c, patch));
+}
+// "I am in the app right now" (lasts 30 s; the app polls more often than that while it is visible)
+function seen_(u) { CacheService.getScriptCache().put(u.role === 'admin' ? 'on_a' : 'on_u_' + u.id, '1', 30); }
+// { w: what the OTHER side got / read, on: other side online, ty: other side typing }. r.ty = 1 when the caller is typing now. `c` = chat row if already loaded.
+function chatLive_(id, owner, u, r, c) {
+  const admin = u.role === 'admin', cache = CacheService.getScriptCache(), me = admin ? 'a' : 'c', pe = admin ? 'c' : 'a';
+  seen_(u);
+  if (r.ty) cache.put('ty_' + id + '_' + me, '1', 5);
+  const kw = 'cw_' + id, ko = admin ? 'on_u_' + owner : 'on_a', kt = 'ty_' + id + '_' + pe, got = cache.getAll([kw, ko, kt]);
+  let w = null;
+  if (got[kw]) w = JSON.parse(got[kw]);
+  else { c = c || findChat_(id); if (c) w = wmCache_(c, 20); }
+  return { w: w ? w[pe] : { g: 0, r: 0 }, on: !!got[ko], ty: !!got[kt] };
+}
+// Cheap gate for the polling action: the full permission check runs once, then its result is remembered for 2 minutes.
+function chatGate_(r) {
+  const uid = tokenId_(r), id = String(r.orderId || '').slice(0, 60), cache = CacheService.getScriptCache(), key = 'cg_' + uid + '_' + id;
+  const hit = cache.get(key);
+  if (hit) { const h = JSON.parse(hit); return { u: { id: uid, role: h.role }, id: id, owner: h.owner }; }
+  const u = auth_(r), o = orderFor_(u, id);
+  cache.put(key, JSON.stringify({ role: String(u.role), owner: String(o.userId) }), 120);
+  return { u: u, id: String(o.id), owner: String(o.userId) };
+}
+function cid_(v) { v = String(v || ''); return /^[A-Za-z0-9_-]{6,40}$/.test(v) ? v : ''; }
+// The message this device already posted with the same cid (null = never arrived). The sheet is searched only on a retry.
+function cidHit_(u, orderId, cid, retry) {
+  if (!cid) return null;
+  const hit = CacheService.getScriptCache().get('cid_' + u.id + '_' + cid);
+  if (hit) { const m = JSON.parse(hit); return m.orderId === orderId ? m : null; }
+  return retry ? msgsOf_(orderId, 0).find(m => m.cid === cid && m.from === String(u.id)) || null : null;
 }
 // Messages of one order with at > since, oldest first. Uses TextFinder on the orderId column, then ONE block read (not one read per message).
 function msgsOf_(orderId, since) {
@@ -1192,7 +1346,7 @@ function msgsOf_(orderId, since) {
   const rows = hits.map(h => h.getRow()), lo = Math.min.apply(null, rows), hi = Math.max.apply(null, rows);
   return sh.getRange(lo, 1, hi - lo + 1, cols.length).getValues().map(row => { const o = {}; cols.forEach((c, j) => o[c] = row[j]); return o; })
     .filter(m => String(m.orderId) === String(orderId) && Number(m.at) > since)
-    .map(m => ({ id: String(m.id), from: String(m.from), role: String(m.role), kind: String(m.kind), body: String(m.body), mediaUrl: String(m.mediaUrl || ''), dur: Number(m.dur) || 0, at: Number(m.at) }))
+    .map(m => ({ id: String(m.id), from: String(m.from), role: String(m.role), kind: String(m.kind), body: String(m.body), mediaUrl: String(m.mediaUrl || ''), dur: Number(m.dur) || 0, at: Number(m.at), cid: String(m.cid || '') }))
     .sort((a, b) => a.at - b.at);
 }
 const MEDIA_CHUNK = 45000;
@@ -1250,34 +1404,38 @@ function testPushAuth() { Logger.log(fcmAccessToken_() ? 'OK: access token gener
 /** Test 2 (editor): sends a test notification to every ADMIN device that is registered. */
 function testPushSend() { pushTo_('admins', 'Moonz 🔔', 'تجربة إشعار — لو وصلتك يبقى كله تمام ✅', { type: 'test', url: '#/', tag: 'test' }); Logger.log('sent (check the device)'); }
 
-// OAuth access token for FCM, from the service account (cached ~50 min)
-function fcmAccessToken_() {
+// OAuth access tokens from the service account (cached ~50 min)
+function fcmAccessToken_() { return googleToken_('fcm_at', 'https://www.googleapis.com/auth/firebase.messaging'); }
+function googleToken_(key, scope) {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('fcm_at'); if (hit) return hit;
+  const hit = cache.get(key); if (hit) return hit;
   const raw = PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT');
   if (!raw) throw new Error('FCM_SERVICE_ACCOUNT is missing in Script Properties');
   const sa = JSON.parse(raw);
   const now = Math.floor(Date.now() / 1000);
-  const enc = o => Utilities.base64EncodeWebSafe(JSON.stringify(o)).replace(/=+$/, '');
-  const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({
-    iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
-    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
-  });
-  const sig = Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(unsigned, sa.private_key)).replace(/=+$/, '');
+  const jwt = jwt_(sa, { iss: sa.client_email, scope: scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
   const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
     method: 'post', muteHttpExceptions: true,
-    payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: unsigned + '.' + sig }
+    payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }
   });
   const tok = JSON.parse(res.getContentText()).access_token;
   if (!tok) throw new Error('fcm auth failed: ' + res.getContentText().slice(0, 200));
-  cache.put('fcm_at', tok, 3000);
+  cache.put(key, tok, 3000);
   return tok;
+}
+function jwt_(sa, claims) {
+  const enc = o => Utilities.base64EncodeWebSafe(JSON.stringify(o), Utilities.Charset.UTF_8).replace(/=+$/, '');
+  const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc(claims);
+  return unsigned + '.' + Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(unsigned, sa.private_key)).replace(/=+$/, '');
 }
 
 // target: '*' = every device | 'customers' = every NON-admin device | 'admins' = every admin device | '<phone>' = that customer's devices.
 // Data-only message + HIGH priority (Android) + Urgency:high (web push) so it wakes the device at once; sw.js shows it.
 // Never throws: a push problem must not break the action that triggered it.
 function pushTo_(target, title, body, data) {
+  if (IN_REQ_) AFTER_.push(() => pushNow_(target, title, body, data)); else pushNow_(target, title, body, data);   // inside a request: sent once the lock is free
+}
+function pushNow_(target, title, body, data) {
   try {
     if (!PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT')) return;   // push not set up yet
     let rows = readAll_('Tokens');
@@ -1315,18 +1473,94 @@ function pushTo_(target, title, body, data) {
 }
 function dropTokens_(list) {
   const set = {}; list.forEach(t => { set[t] = 1; });
-  readAll_('Tokens').filter(x => set[String(x.token)]).map(x => x._row).sort((a, b) => b - a).forEach(row => sheet_('Tokens').deleteRow(row));
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);     // runs after the request's own lock was released
+  try {
+  delete MEMO_.Tokens;
+  readAll_('Tokens').filter(x => set[String(x.token)]).map(x => x._row).sort((a, b) => b - a).forEach(row => delRow_('Tokens', row));
+  SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
 }
 // A chat message goes to the OTHER side: admin -> that customer, customer -> all admins.
-function pushForMessage_(c, orderId, role, kind, body) {
+function pushForMessage_(c, orderId, role, kind, body, at) {
   try {
+    const p = Utilities.base64EncodeWebSafe(JSON.stringify({ c: String(orderId), s: role === 'admin' ? 'c' : 'a', at: at || 0 })), ack = p + '.' + sign_(p);   // see chatAck
     const url = '#/chat/' + encodeURIComponent(orderId), tag = 'chat-' + orderId;
-    const txt = kind === 'image' ? '📷 صورة' + (body ? ' · ' + String(body).slice(0, 80) : '') : kind === 'audio' ? '🎤 رسالة صوتية' : String(body || '').slice(0, 140);
-    if (role === 'admin') { pushTo_(String(c.userId), 'Moonz 💬', txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag }); return; }
+    const txt = kind === 'image' ? '📷 صورة' + (body ? ' · ' + String(body).slice(0, 80) : '') : kind === 'audio' ? '🎤 رسالة صوتية' : kind === 'product' ? '🧶 ' + (JSON.parse(body).nameAr || JSON.parse(body).nameEn) + ' · ' + JSON.parse(body).msg : String(body || '').slice(0, 140);
+    if (role === 'admin') { pushTo_(String(c.userId), 'Moonz 💬', txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag, ack: ack }); return; }
     const u = findUser_(String(c.userId)), nm = u ? String(u.name) : 'عميلة';
-    if (kind === 'order') pushTo_('admins', '🛍️ طلب جديد', nm + ' · #' + orderId, { type: 'order', orderId: String(orderId), url: url, tag: 'order-' + orderId });
-    else pushTo_('admins', '💬 ' + nm, txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag });
+    if (kind === 'order') pushTo_('admins', '🛍️ طلب جديد', nm + ' · #' + orderId, { type: 'order', orderId: String(orderId), url: url, tag: 'order-' + orderId, ack: ack });
+    else pushTo_('admins', '💬 ' + nm, txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag, ack: ack });
   } catch (e) { console.error('pushForMessage_', e && e.stack || e); }
+}
+
+/* =====================================================================
+   REALTIME CHAT — Firebase Realtime Database (same Firebase project as the push notifications)
+   The sheet stays the only saved copy. The database only carries what is happening NOW: the message on its way, typing, online, ticks.
+   Set-up (once): Firebase console > create Realtime Database + press "Get started" in Authentication,
+   put the database address in Script Property RTDB_URL, then Run > setupRealtime. Without it the chat still works, by polling.
+   ===================================================================== */
+const RT_WEB_KEY = 'AIzaSyAJNOdOjYhrnyrGNHBk8upP0g_hiaihdsA';     // public web key (the same one as in index.html), used by the set-up test only
+function rtUrl_() { return String(PropertiesService.getScriptProperties().getProperty('RTDB_URL') || '').trim().replace(/\/+$/, ''); }
+function rtAuth_() { return { Authorization: 'Bearer ' + googleToken_('rtdb_at', 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email') }; }
+// Firebase custom sign-in token. uid = phone, s = side, until = after this moment the rules refuse it (the app renews it by itself).
+function rtMint_(uid, claims) {
+  const sa = JSON.parse(PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT')), now = Math.floor(Date.now() / 1000);
+  return jwt_(sa, { iss: sa.client_email, sub: sa.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat: now, exp: now + 3600, uid: uid, claims: claims });
+}
+// Queues realtime changes { 'path/to/node': value | null }; one request sends them all after the lock is released. Never breaks the action.
+function rtPatch_(up) {
+  if (Object.keys(up).some(k => /[.#$\[\]]/.test(k))) return;          // characters the database does not accept in a path
+  if (IN_REQ_) Object.assign(RT_PATCH_, up); else rtSend_(up);
+}
+function rtSend_(up) {
+  try {
+    const url = rtUrl_(); if (!url) return;
+    // a deleted chat and something inside it cannot be in the same update
+    const keys = Object.keys(up), body = {};
+    keys.forEach(k => { if (!keys.some(p => k.indexOf(p + '/') === 0)) body[k] = up[k]; });
+    const res = UrlFetchApp.fetch(url + '/.json?print=silent', { method: 'patch', contentType: 'application/json', headers: rtAuth_(), payload: JSON.stringify(body), muteHttpExceptions: true });
+    if (res.getResponseCode() >= 300) console.error('rtdb ' + res.getResponseCode(), res.getContentText().slice(0, 300));
+  } catch (e) { console.error('rtSend_', e && e.stack || e); }
+}
+// c/<customer>/<chat>: live (message on its way) · ack (per-message receipts) · typ (typing) · st (saved got / read positions) · last — in: "something new for you" — on: who is online
+function rtRules_() {
+  const me = "auth != null && auth.token.until > now", admin = me + " && auth.token.s === 'a'", mine = me + " && (auth.uid === $o || auth.token.s === 'a')";
+  return { rules: {
+    c: { $o: { '.read': mine, $c: {
+      live: { $m: { '.write': mine + " && (newData.exists() ? newData.child('from').val() === auth.uid && newData.child('s').val() === auth.token.s : data.child('from').val() === auth.uid)",
+        '.validate': "newData.child('kind').isString() && newData.child('kind').val().length < 10 && newData.child('body').isString() && newData.child('body').val().length <= 1000 && (!newData.child('mediaUrl').exists() || (newData.child('mediaUrl').isString() && newData.child('mediaUrl').val().length <= 300))" } },
+      ack: { $s: { '.write': mine + ' && auth.token.s === $s', $m: { '.validate': 'newData.val() === 1 || newData.val() === 2' } } },
+      typ: { $s: { '.write': mine + ' && auth.token.s === $s', '.validate': 'newData.isNumber()' } }
+    } } },
+    in: {
+      a: { '.read': admin, '.indexOn': ['t'], $o: { '.write': me + ' && auth.uid === $o', '.validate': "newData.child('chat').isString() && newData.child('chat').val().length < 60 && newData.child('t').isNumber()" } },
+      u: { $o: { '.read': me + ' && auth.uid === $o', '.write': admin, '.validate': "newData.child('chat').isString() && newData.child('t').isNumber()" } }
+    },
+    on: {
+      a: { '.read': me, $k: { '.write': admin, '.validate': 'newData.isNumber()' } },
+      u: { $o: { '.read': mine, $k: { '.write': me + ' && auth.uid === $o', '.validate': 'newData.isNumber()' } } }
+    }
+  } };
+}
+/** RUN from the editor after adding RTDB_URL (and again after pasting a new version of this file): writes the security rules and tests everything. */
+function setupRealtime() {
+  const url = rtUrl_();
+  if (!/^https:\/\/[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(url)) throw new Error('1) Script Property RTDB_URL is missing or wrong. Copy the address shown at the top of Firebase > Realtime Database.');
+  const put = (path, body) => UrlFetchApp.fetch(url + path, { method: 'put', contentType: 'application/json', headers: rtAuth_(), payload: JSON.stringify(body), muteHttpExceptions: true });
+  let res = put('/.settings/rules.json', rtRules_());
+  if (res.getResponseCode() !== 200) throw new Error('2) Could not write the rules (' + res.getResponseCode() + '): ' + res.getContentText().slice(0, 300));
+  Logger.log('OK: security rules saved');
+  res = put('/test.json', Date.now());
+  if (res.getResponseCode() !== 200) throw new Error('3) Could not write to the database: ' + res.getContentText().slice(0, 300));
+  UrlFetchApp.fetch(url + '/test.json', { method: 'delete', headers: rtAuth_(), muteHttpExceptions: true });
+  Logger.log('OK: database works');
+  res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=' + RT_WEB_KEY, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ token: rtMint_('setup-test', { s: 'c', until: Date.now() + 60000 }), returnSecureToken: true }) });
+  const txt = res.getContentText();
+  if (/CONFIGURATION_NOT_FOUND/.test(txt)) throw new Error('4) Open Firebase > Authentication and press "Get started", then run this again.');
+  if (/referer|referrer/i.test(txt)) { Logger.log('Sign-in could not be tested from here (the web key only works from your site). Check it in the app.'); return; }
+  if (res.getResponseCode() !== 200) throw new Error('4) Sign-in test failed: ' + txt.slice(0, 300));
+  Logger.log('OK: sign-in works. Realtime chat is ON.');
 }
 
 /* ---------- Share pages on GitHub Pages: p/<id>.html + p/<id>.jpg, so WhatsApp shows the product photo ---------- */
