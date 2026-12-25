@@ -1,10 +1,10 @@
 /* Moonz service worker — instant open: the app shell and photos are served from the device, then refreshed in the background.
    Bump VERSION to force every device to drop its old copies. The Apps Script API (POST) is never touched. */
-const VERSION = 'moonz-v58';
-const SHELL = 'shell-' + VERSION, RUNTIME = 'rt-' + VERSION, IMG = 'img-v1';
+const VERSION = 'moonz-v59';
+const SHELL = 'shell-' + VERSION, RUNTIME = 'rt-' + VERSION, IMG = 'img-v1', CFG = 'cfg-v1';   // CFG: the API address, saved by the page (used by the push receipt below)
 const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 const IMG_HOSTS = ['drive.google.com', 'lh3.googleusercontent.com', 'drive.usercontent.google.com'];
-const LIB_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdnjs.cloudflare.com'];
+const LIB_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cdnjs.cloudflare.com', 'www.gstatic.com'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(async c => {
@@ -13,7 +13,7 @@ self.addEventListener('install', e => {
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== RUNTIME && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== RUNTIME && k !== IMG && k !== CFG).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const trim = async (name, max) => { const c = await caches.open(name), ks = await c.keys(); for(let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); };
@@ -62,16 +62,26 @@ self.addEventListener('fetch', e => {
 /* ---------- Push notifications (Firebase Cloud Messaging, web push) ----------
    The server sends DATA-ONLY messages { title, body, url, tag }, so we draw the notification ourselves (works with the app closed).
    If the app is open and visible we hand the message to the page (toast + refresh) instead of notifying. */
+// chat message received while the app is closed -> tells the server, so the sender sees ✓✓
+async function sendAck(ack){
+  try{
+    const r = await (await caches.open(CFG)).match('https://cfg.local/api'), api = r && await r.text();
+    if(api) await fetch(api, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'chatAck', ack }) });
+  }catch(err){}
+}
 self.addEventListener('push', e => {
+  let acked = null; const delivered = ack => { acked = sendAck(ack); };
   let j = {}; try{ j = e.data ? e.data.json() : {}; }catch(err){}
   const d = Object.assign({}, j.notification || {}, j.data || {});
   e.waitUntil((async () => {
     const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     if(wins.some(c => c.visibilityState === 'visible')){ wins.forEach(c => c.postMessage({ type: 'moonz-push', data: d })); return; }
+    if(d.ack) delivered(d.ack);
     const scope = self.registration.scope;
     const o = { body: d.body || '', icon: scope + 'icon-192.png', badge: scope + 'badge-96.png', dir: 'auto', vibrate: [200, 100, 200], data: { url: d.url || '#/' } };
     if(d.tag){ o.tag = d.tag; o.renotify = true; }
     await self.registration.showNotification(d.title || 'Moonz', o);
+    await acked;
   })());
 });
 self.addEventListener('notificationclick', e => {
