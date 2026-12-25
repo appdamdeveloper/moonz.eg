@@ -17,6 +17,7 @@ const CFG = {
   IMG_FOLDER_ID: '13lDvS027p92lnXDm-XJCWDmagrhLOPtD',   // public Drive folder for product/avatar/slider images
   IMG_MAX_BYTES: 520 * 1024,                            // client compresses to 500KB; small tolerance here
   PRIVACY_URL: 'https://sites.google.com/view/moonz-eg/home',   // privacy policy text is read from this page
+  FILE_MAX_BYTES: 10 * 1024 * 1024,   // one file attached in a chat
   AUDIO_MAX_BYTES: 450 * 1024,   // C5: one voice note (<= 60 s of low-bitrate opus / aac is ~250 KB)
   FCM_PROJECT_ID: 'moonz-b57be',   // Firebase project used for push notifications (service-account key lives in Script Properties: FCM_SERVICE_ACCOUNT)
   IMG_KINDS: ['avatar', 'product', 'category', 'slider', 'ad', 'chat', 'review']
@@ -25,7 +26,7 @@ const CFG = {
 /* ---------- Sheet structure ---------- */
 const SCHEMA = {
   Reviews: ['id', 'productId', 'userId', 'stars', 'text', 'images', 'createdAt', 'updatedAt'],
-  Users: ['id', 'name', 'passHash', 'role', 'avatarUrl', 'address', 'lat', 'lng', 'mustChange', 'createdAt'],
+  Users: ['id', 'name', 'passHash', 'role', 'avatarUrl', 'address', 'lat', 'lng', 'mustChange', 'createdAt', 'status'],   // status = the short line people write about themselves (max 50)
   ResetCodes: ['phone', 'code', 'used', 'createdAt'],
   Categories: ['id', 'nameAr', 'nameEn', 'covers', 'order', 'updatedAt'],
   Products: ['id', 'catId', 'nameAr', 'nameEn', 'descAr', 'descEn', 'dims', 'weight', 'price', 'colors', 'images', 'threads', 'accessories', 'bestSeller', 'active', 'updatedAt', 'tags', 'oldPrice', 'outOfStock'],   // outOfStock = TRUE: shown as unavailable, cannot be ordered · tags = admin's search words, space separated · oldPrice = price before discount (both added later, keep at the end)
@@ -38,8 +39,9 @@ const SCHEMA = {
   Inquiries: ['id', 'userId', 'msg', 'reply', 'createdAt'],
   // Chat (C1). One chat per order (chat id = order id). `at` / `lastAt` / `createdAt` are epoch milliseconds (numbers).
   // Messages.kind: text | product (stock request, body = JSON) | order (snapshot card, body = JSON) | system (body = status key) | image | audio (C4/C5: mediaUrl, dur = seconds)
-  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt', 'custClearedAt', 'adminClearedAt', 'custGotAt', 'custReadAt', 'adminGotAt', 'adminReadAt'],   // *GotAt / *ReadAt = epoch ms up to which that side received / read (✓✓ and blue ✓✓) · *ClearedAt = epoch ms: that side no longer sees messages up to then (added later)
-  Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at', 'cid'],   // cid = id given by the sender's device (a retry never posts twice)
+  Chats: ['orderId', 'userId', 'lastMsg', 'lastKind', 'lastAt', 'custUnread', 'adminUnread', 'createdAt', 'custClearedAt', 'adminClearedAt', 'custGotAt', 'custReadAt', 'adminGotAt', 'adminReadAt', 'adminId'],   // adminId = the admin who entered the chat last (shown on top for the customer) · adminClearedAt = JSON { adminId: at }, each admin clears only for himself
+    // *GotAt / *ReadAt = epoch ms up to which that side received / read (✓✓ and blue ✓✓) · *ClearedAt = epoch ms: that side no longer sees messages up to then (added later)
+  Messages: ['id', 'orderId', 'from', 'role', 'kind', 'body', 'mediaUrl', 'dur', 'at', 'cid', 'react'],   // react = JSON { userId: emoji }, one reaction per person · cid = id given by the sender's device (a retry never posts twice)
     // audio: mediaUrl = Media id (C5)
   // Voice notes (C5): base64 in chunks of <= 45k chars (a cell holds 50k). One note = rows with the same id, ordered by seq.
   Media: ['id', 'orderId', 'seq', 'mime', 'data'],
@@ -97,10 +99,10 @@ function setup() {
 }
 
 /**
- * RUN ONCE after pasting this version: adds ONLY the new header cells (Slider: fx fy zoom · Chats: custClearedAt adminClearedAt custGotAt custReadAt adminGotAt adminReadAt · Messages: cid · Products: oldPrice outOfStock · Notifications: removedAt). Safe to re-run.
+ * RUN ONCE after pasting this version: adds ONLY the new header cells (Users: status · Slider: fx fy zoom · Chats: custClearedAt adminClearedAt custGotAt custReadAt adminGotAt adminReadAt adminId · Messages: cid react · Products: oldPrice outOfStock · Notifications: removedAt). Safe to re-run.
  */
 function addNewColumns() {
-  ['Slider', 'Chats', 'Messages', 'Products', 'Notifications'].forEach(name => {
+  ['Users', 'Slider', 'Chats', 'Messages', 'Products', 'Notifications'].forEach(name => {
     const cols = SCHEMA[name], sh = sheet_(name);
     sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
   });
@@ -171,7 +173,7 @@ function runAfter_() {
 function noLock_(r) { return !!NO_LOCK[r.action] || (r.action === 'uploadImage' && r.kind !== 'avatar'); }   // photos only touch Drive (an avatar is also saved in Users)
 
 /* ---------- Actions ---------- */
-const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, listReviews: 1, syncPage: 1, catPage: 1, rtToken: 1 };   // strictly read-only (no sheet writes)
+const NO_LOCK = { chatUnread: 1, chatMessages: 1, chatMedia: 1, privacy: 1, listReviews: 1, syncPage: 1, catPage: 1, rtToken: 1, chatTyping: 1, chatProfile: 1, uploadFile: 1 };   // strictly read-only (no sheet writes)
 const ACTIONS = {
   ping: () => ({ pong: true }),
 
@@ -293,7 +295,7 @@ const ACTIONS = {
       if (String(u.id) === String(me.id)) throw E_('forbidden');
       if (findUser_(phone)) throw E_('phone_taken');
       patch.id = phone;
-      [['Orders', 'userId'], ['Notifications', 'toUser'], ['Inquiries', 'userId'], ['ResetCodes', 'phone'], ['Chats', 'userId'], ['Messages', 'from'], ['Tokens', 'userId']].forEach(x =>
+      [['Orders', 'userId'], ['Notifications', 'toUser'], ['Inquiries', 'userId'], ['ResetCodes', 'phone'], ['Chats', 'userId'], ['Chats', 'adminId'], ['Messages', 'from'], ['Tokens', 'userId']].forEach(x =>
         readAll_(x[0]).forEach(row => { if (String(row[x[1]]) === String(u.id)) { const pt = {}; pt[x[1]] = phone; updateRow_(x[0], row._row, pt); } }));
     }
     updateRow_('Users', u._row, patch);
@@ -727,6 +729,27 @@ const ACTIONS = {
     updateRow_('Users', u._row, { name: name, address: address });
     return { user: publicUser_(Object.assign({}, u, { name: name, address: address })) };
   },
+  saveStatus(r) {
+    const u = auth_(r);
+    let st = Array.from(String(r.status || '').replace(/\s+/g, ' ').trim()).slice(0, 50).join('');
+    updateRow_('Users', u._row, { status: /^[=+\-@']/.test(st) ? "'" + st : st });       // never let it become a sheet formula
+    return { status: st };
+  },
+  // Profile card opened from an avatar in the chat. A customer may only see an admin (name, photo, status: no phone).
+  // An admin also gets the customer's contact data and orders.
+  chatProfile(r) {
+    const u = auth_(r), admin = u.role === 'admin', p = findUser_(String(r.id || ''));
+    if (!admin && (!p || (p.role !== 'admin' && String(p.id) !== String(u.id)))) throw E_('forbidden');
+    if (!p) throw E_('user_not_found');
+    const out = { name: String(p.name || ''), avatarUrl: String(p.avatarUrl || ''), status: String(p.status || ''), role: String(p.role) };
+    if (admin && p.role !== 'admin') {
+      const iso = d => d instanceof Date ? d.toISOString() : String(d || '');
+      Object.assign(out, { phone: String(p.id), address: String(p.address || ''), lat: p.lat === '' ? '' : Number(p.lat) || '', lng: p.lng === '' ? '' : Number(p.lng) || '', createdAt: iso(p.createdAt) });
+      out.orders = readAll_('Orders').filter(o => String(o.userId) === String(p.id)).map(o => ({ id: String(o.id), total: Number(o.total) || 0, status: String(o.status || 'new'), createdAt: iso(o.createdAt) }))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50);
+    }
+    return out;
+  },
   // Customers only. Orders stay (store history); the person's reset codes, notifications and inquiries are removed.
   deleteMyAccount(r) {
     const u = auth_(r);
@@ -802,6 +825,7 @@ const ACTIONS = {
   chatOpen(r) {
     const u = auth_(r), o = orderFor_(u, r.orderId);
     const chat = ensureChat_(o);
+    enterAdmin_(chat, u);
     markRead_(chat, u);
     const msgs = withSenders_(msgsOf_(String(o.id), clearedOf_(chat, u)));
     return Object.assign({ me: String(u.id), order: orderBrief_(o, u), chat: chatOut_(chat, u, 0), messages: msgs, peer: peerOf_(o, u, msgs) }, chatLive_(String(o.id), String(o.userId), u, r, chat));
@@ -815,7 +839,7 @@ const ACTIONS = {
     const items = withSenders_(msgsOf_(id, eff));
     const out = Object.assign({ items: items, last: items.length ? items[items.length - 1].at : eff }, chatLive_(id, g.owner, u, r, ch));
     if (!hint && ch) cache.put('cm_' + id, String(Number(ch.lastAt) || 0), 20);    // short life: a message written at this very moment is only delayed, never missed
-    if (items.length && u.role !== 'admin' && items.some(m => m.role === 'admin')) out.peer = peerOf_({ userId: g.owner }, u, items);   // another admin may have answered
+    if (items.length && u.role !== 'admin' && items.some(m => m.role === 'admin')) out.peer = peerOf_({ id: id, userId: g.owner }, u, items);   // another admin may have answered
     return out;
   },
   // Realtime channel: a short-lived Firebase sign-in for this user. { off:true } = not set up yet, the app keeps polling.
@@ -861,14 +885,50 @@ const ACTIONS = {
     if (chat) markRead_(chat, u);
     return { ok: true };
   },
+  // Emoji on a message, like WhatsApp: one per person, e = '' takes it off. The message is found by id, or by cid while it is still brand new.
+  chatReact(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId), id = String(o.id), e = String(r.e || '');
+    if (e && !/^[\u200d\ufe0f\u2600-\u27bf\ud83c-\ud83e\udc00-\udfff]{1,10}$/.test(e)) throw E_('missing_fields');
+    const cache = CacheService.getScriptCache(), key = 'cr_' + u.id, n = Number(cache.get(key) || 0);
+    if (n >= 40) throw E_('too_many_attempts');                       // 40 reactions / minute / user
+    cache.put(key, String(n + 1), 60);
+    const sh = sheet_('Messages'), last = sh.getLastRow(), cols = SCHEMA.Messages, mid = String(r.id || ''), cid = cid_(r.cid);
+    const find = (name, v) => { const c = v && last > 1 ? sh.getRange(2, cols.indexOf(name) + 1, last - 1, 1).createTextFinder(v).matchEntireCell(true).matchCase(true).findNext() : null; return c ? c.getRow() : 0; };
+    const row = (/^g[0-9a-f]+$/.test(mid) ? find('id', mid) : 0) || find('cid', cid);
+    if (!row) throw E_('not_found');
+    const v = sh.getRange(row, 1, 1, cols.length).getValues()[0], m = {}; cols.forEach((c, j) => m[c] = v[j]);
+    if (String(m.orderId) !== id || m.kind === 'order' || m.kind === 'system') throw E_('not_found');
+    const rx = rxOf_(m.react), me = String(u.id), had = rx[me] || '';
+    if (e) rx[me] = e; else delete rx[me];
+    if (had !== e) updateRow_('Messages', row, { react: Object.keys(rx).length ? JSON.stringify(rx) : '' });
+    // the last changes of this chat: how open chats learn about a reaction on an old message
+    const log = JSON.parse(cache.get('rx_' + id) || '[]').filter(x => x.id !== String(m.id));
+    log.push({ id: String(m.id), cid: String(m.cid || ''), rx: rx, at: Math.max(Date.now(), log.length ? log[log.length - 1].at + 1 : 0) });
+    const list = log.slice(-25); cache.put('rx_' + id, JSON.stringify(list), 21600);
+    const c = findChat_(id);
+    if (c) {
+      const base = 'c/' + chatOwner_(c) + '/' + id + '/', up = {}; up[base + 'rx'] = JSON.stringify(list);
+      const live = cid_(r.live); if (live) up[base + 'live/' + live] = null;
+      rtPatch_(up);
+      const admin = u.role === 'admin';
+      if (e && had !== e && (String(m.role) === 'admin') !== admin) pushReact_(c, id, admin, u, e, m);      // only the side that wrote the message is told
+    }
+    return { rx: rx };
+  },
   chatSend(r) {
     const u = auth_(r), o = orderFor_(u, r.orderId);
-    const kind = r.kind === 'image' ? 'image' : 'text';                // C4: images. Voice = C5
-    const body = String(r.body || '').trim().slice(0, 1000);        // for an image: the optional caption
+    const kind = r.kind === 'image' || r.kind === 'file' ? r.kind : 'text';                // Voice = uploadAudio
+    let body = String(r.body || '').trim().slice(0, 1000);        // for an image: the optional caption
     let media = '';
     if (kind === 'image') {
       media = String(r.mediaUrl || '');
       if (media.length > 300 || !/^https:\/\/drive\.google\.com\/[A-Za-z0-9_\-\/?=&.%]+$/.test(media)) throw E_('image_invalid');
+    } else if (kind === 'file') {
+      const x = String(r.ref || '').split('.');
+      if (x.length !== 2 || !x[0] || sign_(x[0]) !== x[1]) throw E_('file_invalid');
+      const f = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(x[0])).getDataAsString());
+      if (!f.f || f.o !== String(o.id)) throw E_('file_invalid');
+      media = 'https://drive.google.com/file/d/' + f.f + '/view'; body = JSON.stringify({ name: f.n, size: f.z });
     } else if (!body) throw E_('missing_fields');
     const cid = cid_(r.cid), dup = cidHit_(u, String(o.id), cid, r.retry);
     if (dup) return { message: dup };                                 // the first try did arrive, only its answer was lost
@@ -877,6 +937,31 @@ const ACTIONS = {
     cache.put(key, String(n + 1), 60);
     ensureChat_(o);
     return { message: addMessage_(String(o.id), String(u.id), u.role === 'admin' ? 'admin' : 'customer', kind, body, media, 0, false, cid) };
+  },
+  // "typing": sent while the other side is not on the realtime channel (or I am not), so both kinds of device see each other
+  chatTyping(r) {
+    const g = chatGate_(r), me = g.u.role === 'admin' ? 'a' : 'c';
+    const cache = CacheService.getScriptCache(), k = 'ty_' + g.id + '_' + me;
+    if (r.stop) cache.remove(k); else cache.put(k, '1', 5);
+    rtPatch_({ ['c/' + g.owner + '/' + g.id + '/typ/' + me]: r.stop ? null : Date.now() });
+    return { ok: true };
+  },
+  // Any file: only stores it in Drive (no lock, it can take a while). The message is posted by chatSend { kind:'file', ref }; ref is signed, so nobody can post a file that was not uploaded here.
+  uploadFile(r) {
+    const u = auth_(r), o = orderFor_(u, r.orderId);
+    const cache = CacheService.getScriptCache(), key = 'cf_' + u.id, n = Number(cache.get(key) || 0);
+    if (n >= 10) throw E_('too_many_attempts');                       // 10 files / minute / user
+    cache.put(key, String(n + 1), 60);
+    const data = String(r.data || '');
+    if (!data) throw E_('file_invalid');
+    if (data.length > Math.ceil(CFG.FILE_MAX_BYTES / 3) * 4) throw E_('file_too_big');
+    let bytes; try { bytes = Utilities.base64Decode(data); } catch (e) { throw E_('file_invalid'); }
+    const name = String(r.name || '').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069\\\/]/g, ' ').trim().slice(-100) || 'file';
+    const mime = /^[\w.+-]{1,60}\/[\w.+-]{1,80}$/.test(String(r.mime || '')) ? String(r.mime) : 'application/octet-stream';
+    const file = DriveApp.getFolderById(CFG.IMG_FOLDER_ID).createFile(Utilities.newBlob(bytes, mime, name));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    const p = Utilities.base64EncodeWebSafe(JSON.stringify({ o: String(o.id), f: file.getId(), n: name, z: bytes.length }), Utilities.Charset.UTF_8);
+    return { ref: p + '.' + sign_(p), url: 'https://drive.google.com/file/d/' + file.getId() + '/view', body: JSON.stringify({ name: name, size: bytes.length }) };
   },
   // C5. Voice note: stores the audio (private, inside the sheet) AND posts the message in one call.
   // req: { token, orderId, mime:'audio/webm;codecs=opus'|'audio/mp4'|..., data:<base64>, dur:seconds } -> { message }  (message.mediaUrl = media id)
@@ -912,7 +997,7 @@ const ACTIONS = {
     const items = readAll_('Chats').filter(c => (admin || String(c.userId) === String(u.id)) && !(clearedOf_(c, u) && (Number(c.lastAt) || 0) <= clearedOf_(c, u))).map(c => {
       const o = O[String(c.orderId)] || {}, cu = U[String(c.userId)] || {};
       return Object.assign(chatOut_(c, u, 0), { name: String(cu.name || c.userId), avatarUrl: String(cu.avatarUrl || ''), status: String(o.status || (/^(CU|IQ)-/.test(String(c.orderId)) ? 'custom' : 'new')), total: Number(o.total) || 0 });
-    }).sort((a, b) => b.lastAt - a.lastAt).slice(0, 100);
+    }).sort((a, b) => b.lastAt - a.lastAt).slice(0, 300);
     return { items: items };
   },
   // "Clear chat": hides the messages for ME only (the other side keeps them). { orderId } or { all:true }.
@@ -923,8 +1008,10 @@ const ACTIONS = {
     else { const c = findChat_(orderFor_(u, r.orderId).id); list = c ? [c] : []; }
     const now = Date.now();
     list.forEach(c => {
-      const patch = {}; patch[admin ? 'adminClearedAt' : 'custClearedAt'] = Math.max(now, Number(c.lastAt) || 0); patch[admin ? 'adminUnread' : 'custUnread'] = 0;
-      if ((Number(admin ? c.adminUnread : c.custUnread) || 0) > 0) patch[admin ? 'adminReadAt' : 'custReadAt'] = Number(c.lastAt) || 0;
+      const at = Math.max(now, Number(c.lastAt) || 0);
+      if (admin) { const m = adminCleared_(c); m[String(u.id)] = at; updateRow_('Chats', c._row, { adminClearedAt: JSON.stringify(m) }); return; }     // the other admins keep the chat and its unread badge
+      const patch = { custClearedAt: at, custUnread: 0 };
+      if ((Number(c.custUnread) || 0) > 0) patch.custReadAt = Number(c.lastAt) || 0;
       updateRow_('Chats', c._row, patch); wmPublish_(Object.assign(c, patch));
     });
     return { cleared: list.length };
@@ -932,10 +1019,10 @@ const ACTIONS = {
   chatUnread(r) {
     const u = auth_(r), admin = u.role === 'admin', by = {};
     let n = 0, last = 0, g = 0;                                       // g = 1: something reached this device that is not marked delivered yet -> the app calls chatGot
-    seen_(u);
+    seen_(u, r);
     readAll_('Chats').forEach(c => {
       if (!admin && String(c.userId) !== String(u.id)) return;
-      const k = Number(admin ? c.adminUnread : c.custUnread) || 0;
+      const k = clearedOf_(c, u) >= (Number(c.lastAt) || 1) ? 0 : Number(admin ? c.adminUnread : c.custUnread) || 0;
       if (k > 0) { by[String(c.orderId)] = k; n += k; if (wmOf_(c, admin ? 'a' : 'c').g < (Number(c.lastAt) || 0)) g = 1; }
       last = Math.max(last, Number(c.lastAt) || 0);
     });
@@ -1026,11 +1113,11 @@ function auth_(r, needRole) {
 }
 function publicUser_(u) {
   return { id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl, address: u.address,
-           lat: u.lat, lng: u.lng, mustChange: u.mustChange === true || u.mustChange === 'TRUE' };
+           lat: u.lat, lng: u.lng, mustChange: u.mustChange === true || u.mustChange === 'TRUE', status: String(u.status || '') };
 }
 
 /* ---------- Sheet helpers ---------- */
-const TEXT_COLS = { Chats: [2], Messages: [3], Tokens: [2], Reviews: [3] };
+const TEXT_COLS = { Users: [11], Chats: [2, 15], Messages: [3], Tokens: [2], Reviews: [3] };
 let SS_ = null; const MEMO_ = {};      // live for ONE request only: the file is opened once and every tab is read at most once until it changes
 function sheet_(name) { return (SS_ || (SS_ = SpreadsheetApp.openById(CFG.SHEET_ID))).getSheetByName(name); }
 function delRow_(name, row) { delete MEMO_[name]; sheet_(name).deleteRow(row); }
@@ -1060,7 +1147,10 @@ function updateRow_(name, row, patch) {
   const sh = sheet_(name), cols = SCHEMA[name];
   Object.keys(patch).forEach(k => {
     const idx = cols.indexOf(k);
-    if (idx >= 0) sh.getRange(row, idx + 1).setValue(patch[k]);
+    if (idx < 0) return;
+    const cell = sh.getRange(row, idx + 1);
+    if (TEXT_COLS[name] && TEXT_COLS[name].indexOf(idx + 1) >= 0) cell.setNumberFormat('@');   // keeps the leading 0 of phone-like ids
+    cell.setValue(patch[k]);
   });
 }
 function findUser_(phone) {
@@ -1197,18 +1287,38 @@ function orderBrief_(o, viewer) {
 // number in [lo, hi] (blank / junk -> d)
 function pct_(v, d, lo, hi) { const n = Number(v); return v === '' || v === null || v === undefined || isNaN(n) ? d : Math.min(hi, Math.max(lo, Math.round(n * 100) / 100)); }
 // epoch ms up to which THIS viewer's side cleared the chat (0 = never)
-function clearedOf_(c, viewer) { return Number(viewer.role === 'admin' ? c.adminClearedAt : c.custClearedAt) || 0; }
+function clearedOf_(c, viewer) {
+  if (viewer.role !== 'admin') return Number(c.custClearedAt) || 0;
+  const m = adminCleared_(c); return Math.max(Number(m[String(viewer.id)]) || 0, Number(m._) || 0);
+}
+// { adminId: at, _: at }. "_" = for every admin: only the automatic welcome chat, hidden until the customer writes.
+// (Before, one admin's "clear" hid the chat from ALL admins; those old marks are ignored now, so everybody sees everything again.)
+function adminCleared_(c) {
+  const v = c.adminClearedAt;
+  if (String(v)[0] === '{') try { return JSON.parse(v); } catch (e) { return {}; }
+  const n = Number(v) || 0;
+  return n && n - (Number(c.createdAt) || 0) < 60000 ? { _: n } : {};
+}
 // The person on the other side, for the chat header. Admin sees the customer; the customer sees the admin who answered last (else the first admin).
 function peerOf_(o, viewer, msgs) {
   let u = null;
   if (viewer.role === 'admin') u = findUser_(String(o.userId));
   else {
-    const last = (msgs || []).filter(m => m.role === 'admin').pop();
-    u = last ? findUser_(String(last.from)) : null;
+    const c = findChat_(o.id), last = (msgs || []).filter(m => m.role === 'admin').pop();
+    u = c && c.adminId ? findUser_(String(c.adminId)) : null;           // the admin who entered (or wrote) last
+    if (!u && last) u = findUser_(String(last.from));
     if (!u) u = readAll_('Users').find(x => String(x.role) === 'admin') || null;
   }
   return u ? { id: String(u.id), name: String(u.name || ''), avatarUrl: String(u.avatarUrl || ''), role: viewer.role === 'admin' ? 'customer' : 'admin' }
            : { id: '', name: '', avatarUrl: '', role: viewer.role === 'admin' ? 'customer' : 'admin' };
+}
+// An admin opened the chat (or wrote in it): from now on the customer sees THIS admin on top.
+function enterAdmin_(c, u) {
+  if (!c || u.role !== 'admin') return;
+  if (String(c.adminId || '') !== String(u.id)) { updateRow_('Chats', c._row, { adminId: String(u.id) }); c.adminId = String(u.id); }
+  const p = { id: String(u.id), name: String(u.name || ''), avatarUrl: String(u.avatarUrl || ''), role: 'admin' };
+  CacheService.getScriptCache().put('pa_' + c.orderId, JSON.stringify(p), 21600);
+  rtPatch_({ ['c/' + chatOwner_(c) + '/' + c.orderId + '/adm']: p });
 }
 // adds the sending admin's name + avatar to each admin message
 function withSenders_(msgs) {
@@ -1249,7 +1359,7 @@ function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet, cid)
     body: kind === 'order' ? body : String(body), mediaUrl: mediaUrl || '', dur: dur || 0, at: at, cid: cid || '' };
   addRow_('Messages', m);
   if (c) {
-    const patch = { lastKind: kind, lastAt: at, lastMsg: kind === 'text' ? String(body).slice(0, 80) : kind === 'product' ? String(JSON.parse(body).nameAr || JSON.parse(body).nameEn).slice(0, 80) : '' };
+    const patch = { lastKind: kind, lastAt: at, lastMsg: kind === 'text' ? String(body).slice(0, 80) : kind === 'product' ? String(JSON.parse(body).nameAr || JSON.parse(body).nameEn).slice(0, 80) : kind === 'file' ? String(JSON.parse(body).name).slice(0, 80) : '' };
     if (!quiet) {
       if (role === 'admin') patch.custUnread = (Number(c.custUnread) || 0) + 1; else patch.adminUnread = (Number(c.adminUnread) || 0) + 1;
       const other = role === 'admin' ? 'c' : 'a';      // they had read everything so far: remember up to where, before this new message
@@ -1257,6 +1367,7 @@ function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet, cid)
     }
     updateRow_('Chats', c._row, patch);
     Object.assign(c, patch); wmCache_(c);
+    if (role === 'admin' && !quiet) { const au = findUser_(from); if (au) enterAdmin_(c, au); }
   }
   const cache = CacheService.getScriptCache();
   cache.put('cm_' + orderId, String(at), 21600);
@@ -1265,6 +1376,7 @@ function addMessage_(orderId, from, role, kind, body, mediaUrl, dur, quiet, cid)
   if (c) {                                             // realtime: tell both open chats (and the other side's app, wherever it is) that something was saved
     const own = chatOwner_(c), base = 'c/' + own + '/' + orderId + '/', up = {};
     up[base + 'last'] = at;
+    up[base + 'typ/' + (role === 'admin' ? 'a' : 'c')] = null;
     if (cid) up[base + 'live/' + cid] = null;          // the instant copy is not needed any more
     if (!quiet && kind !== 'system') up[role === 'admin' ? 'in/u/' + own : 'in/a/' + own] = { chat: String(orderId), cid: cid || '', t: at, at: at };
     rtPatch_(up);
@@ -1308,17 +1420,22 @@ function markGot_(c, side, at) {
   wmPublish_(Object.assign(c, patch));
 }
 // "I am in the app right now" (lasts 30 s; the app polls more often than that while it is visible)
-function seen_(u) { CacheService.getScriptCache().put(u.role === 'admin' ? 'on_a' : 'on_u_' + u.id, '1', 30); }
+function seen_(u, r) {
+  if (r.rt) return;            // this device is on the realtime channel, which knows exactly when it leaves
+  CacheService.getScriptCache().put(u.role === 'admin' ? 'on_a' : 'on_u_' + u.id, '1', 30); }
 // { w: what the OTHER side got / read, on: other side online, ty: other side typing }. r.ty = 1 when the caller is typing now. `c` = chat row if already loaded.
 function chatLive_(id, owner, u, r, c) {
   const admin = u.role === 'admin', cache = CacheService.getScriptCache(), me = admin ? 'a' : 'c', pe = admin ? 'c' : 'a';
-  seen_(u);
+  seen_(u, r);
   if (r.ty) cache.put('ty_' + id + '_' + me, '1', 5);
-  const kw = 'cw_' + id, ko = admin ? 'on_u_' + owner : 'on_a', kt = 'ty_' + id + '_' + pe, got = cache.getAll([kw, ko, kt]);
+  const kw = 'cw_' + id, ko = admin ? 'on_u_' + owner : 'on_a', kt = 'ty_' + id + '_' + pe, kp = 'pa_' + id, kx = 'rx_' + id, got = cache.getAll([kw, ko, kt, kp, kx]);
   let w = null;
   if (got[kw]) w = JSON.parse(got[kw]);
   else { c = c || findChat_(id); if (c) w = wmCache_(c, 20); }
-  return { w: w ? w[pe] : { g: 0, r: 0 }, on: !!got[ko], ty: !!got[kt] };
+  const out = { w: w ? w[pe] : { g: 0, r: 0 }, on: !!got[ko], ty: !!got[kt] };
+  if (!admin && got[kp]) out.peer = JSON.parse(got[kp]);      // the admin who is in the chat now
+  if (got[kx]) { const l = JSON.parse(got[kx]).filter(x => x.at > (Number(r.rx) || 0)); if (l.length) out.rx = l; }      // reactions changed since the caller last asked
+  return out;
 }
 // Cheap gate for the polling action: the full permission check runs once, then its result is remembered for 2 minutes.
 function chatGate_(r) {
@@ -1346,9 +1463,10 @@ function msgsOf_(orderId, since) {
   const rows = hits.map(h => h.getRow()), lo = Math.min.apply(null, rows), hi = Math.max.apply(null, rows);
   return sh.getRange(lo, 1, hi - lo + 1, cols.length).getValues().map(row => { const o = {}; cols.forEach((c, j) => o[c] = row[j]); return o; })
     .filter(m => String(m.orderId) === String(orderId) && Number(m.at) > since)
-    .map(m => ({ id: String(m.id), from: String(m.from), role: String(m.role), kind: String(m.kind), body: String(m.body), mediaUrl: String(m.mediaUrl || ''), dur: Number(m.dur) || 0, at: Number(m.at), cid: String(m.cid || '') }))
+    .map(m => ({ id: String(m.id), from: String(m.from), role: String(m.role), kind: String(m.kind), body: String(m.body), mediaUrl: String(m.mediaUrl || ''), dur: Number(m.dur) || 0, at: Number(m.at), cid: String(m.cid || ''), rx: rxOf_(m.react) }))
     .sort((a, b) => a.at - b.at);
 }
+function rxOf_(v) { if (String(v || '')[0] !== '{') return {}; try { return JSON.parse(v); } catch (e) { return {}; } }
 const MEDIA_CHUNK = 45000;
 function mediaPut_(id, orderId, mime, data) {
   const sh = sheet_('Media'), rows = [];
@@ -1481,11 +1599,17 @@ function dropTokens_(list) {
   } finally { lock.releaseLock(); }
 }
 // A chat message goes to the OTHER side: admin -> that customer, customer -> all admins.
+function pushReact_(c, orderId, admin, u, e, m) {
+  try {
+    const txt = 'تفاعل ' + e + ' على ' + (m.kind === 'text' ? '«' + String(m.body).slice(0, 80) + '»' : 'رسالتك');
+    pushTo_(admin ? String(c.userId) : 'admins', admin ? 'Moonz 💬' : '💬 ' + String(u.name || ''), txt, { type: 'chat', orderId: String(orderId), url: '#/chat/' + encodeURIComponent(orderId), tag: 'chat-' + orderId });
+  } catch (x) { console.error('pushReact_', x && x.stack || x); }
+}
 function pushForMessage_(c, orderId, role, kind, body, at) {
   try {
     const p = Utilities.base64EncodeWebSafe(JSON.stringify({ c: String(orderId), s: role === 'admin' ? 'c' : 'a', at: at || 0 })), ack = p + '.' + sign_(p);   // see chatAck
     const url = '#/chat/' + encodeURIComponent(orderId), tag = 'chat-' + orderId;
-    const txt = kind === 'image' ? '📷 صورة' + (body ? ' · ' + String(body).slice(0, 80) : '') : kind === 'audio' ? '🎤 رسالة صوتية' : kind === 'product' ? '🧶 ' + (JSON.parse(body).nameAr || JSON.parse(body).nameEn) + ' · ' + JSON.parse(body).msg : String(body || '').slice(0, 140);
+    const txt = kind === 'image' ? '📷 صورة' + (body ? ' · ' + String(body).slice(0, 80) : '') : kind === 'audio' ? '🎤 رسالة صوتية' : kind === 'file' ? '📎 ' + JSON.parse(body).name : kind === 'product' ? '🧶 ' + (JSON.parse(body).nameAr || JSON.parse(body).nameEn) + ' · ' + JSON.parse(body).msg : String(body || '').slice(0, 140);
     if (role === 'admin') { pushTo_(String(c.userId), 'Moonz 💬', txt, { type: 'chat', orderId: String(orderId), url: url, tag: tag, ack: ack }); return; }
     const u = findUser_(String(c.userId)), nm = u ? String(u.name) : 'عميلة';
     if (kind === 'order') pushTo_('admins', '🛍️ طلب جديد', nm + ' · #' + orderId, { type: 'order', orderId: String(orderId), url: url, tag: 'order-' + orderId, ack: ack });
