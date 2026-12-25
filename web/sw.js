@@ -1,6 +1,6 @@
 /* Moonz service worker — instant open: the app shell and photos are served from the device, then refreshed in the background.
    Bump VERSION to force every device to drop its old copies. The Apps Script API (POST) is never touched. */
-const VERSION = 'moonz-v59';
+const VERSION = 'moonz-v61';
 const SHELL = 'shell-' + VERSION, RUNTIME = 'rt-' + VERSION, IMG = 'img-v1', CFG = 'cfg-v1';   // CFG: the API address, saved by the page (used by the push receipt below)
 const SHELL_KEY = new URL('./index.html', self.registration.scope).href;
 const IMG_HOSTS = ['drive.google.com', 'lh3.googleusercontent.com', 'drive.usercontent.google.com'];
@@ -9,7 +9,7 @@ const LIB_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com', 'cd
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(async c => {
     await c.add(new Request(SHELL_KEY, { cache: 'reload' })).catch(() => {});
-    await Promise.all(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'badge-96.png'].map(f => c.add(new Request(new URL(f, self.registration.scope).href, { cache: 'reload' })).catch(() => {})));
+    await Promise.all(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'badge-96.png', 'emoji.webp'].map(f => c.add(new Request(new URL(f, self.registration.scope).href, { cache: 'reload' })).catch(() => {})));
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {

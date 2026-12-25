@@ -1027,22 +1027,61 @@ body.inchat main{padding-bottom:calc(10px + env(safe-area-inset-bottom))!importa
 .chb.me.tl{border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 .chb small{display:block;text-align:end;font-size:.66rem;opacity:.7;margin-top:1px}
 .chb small .tk{display:inline-flex;vertical-align:middle;margin-inline-start:5px}
-.chb small .tk svg{height:12px;width:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chb small .tk svg{height:8.5px;width:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chb.me small{opacity:1;color:#fffd}
-.chb small .tk.rd{color:#0b84ff;background:#fff;border-radius:99px;padding:1px 5px;animation:tkrd .35s cubic-bezier(.34,1.56,.64,1)}
+.chb small .tk.rd{color:#0a62ff;animation:tkrd .35s cubic-bezier(.34,1.56,.64,1)}
 @keyframes tkrd{from{transform:scale(.6)}}
 .chb.pending small .tk{animation:tkp 1s ease-in-out infinite}
-/* typing: three little yarn balls */
-.chty{align-self:flex-start;display:flex;align-items:flex-end;gap:7px;padding:13px 16px 11px;border-radius:20px 20px 20px 6px;background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,.05);transform-origin:0 100%}
-.chty.nw{animation:bounceIn .32s ease both}
-.chty i{display:block;width:15px;height:15px;animation:yarn 1.15s cubic-bezier(.45,.05,.4,1) infinite;animation-delay:calc(var(--k) * .16s)}
+/* typing: three little yarn balls on one smooth wave (only `transform` moves, so it stays fluid on slow phones) */
+.chty{align-self:flex-start;display:flex;align-items:center;gap:6px;height:42px;padding:0 15px;border-radius:20px 20px 20px 6px;background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,.05);transform-origin:0 100%}
+.chty.nw{animation:tyin .28s ease-out both}
+@keyframes tyin{from{opacity:0;transform:translateY(8px) scale(.85)}}
+.chty i{display:block;width:13px;height:13px;will-change:transform;animation:yarn .62s ease-in-out infinite alternate;animation-delay:calc(var(--k) * .2s - 1.24s)}
 .chty i svg{display:block;width:100%;height:100%}
-@keyframes yarn{0%,60%,100%{transform:none}28%{transform:translateY(-9px) rotate(200deg)}45%{transform:translateY(0) scale(1.12,.86) rotate(360deg)}}
+@keyframes yarn{from{transform:translateY(4px) rotate(-35deg)}to{transform:translateY(-5px) rotate(35deg)}}
+.pst .zap{font-style:normal;font-size:.7rem}
 .pst .dts{display:inline-flex;gap:3px;margin-inline-start:2px}.pst .dts i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:tkp 1s ease-in-out infinite;animation-delay:calc(var(--k) * .18s)}
 /* stock request card inside a bubble */
 .chpr{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 6px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--g) 12%,var(--card));color:var(--tx);text-align:start;font:inherit;border:0;cursor:pointer;white-space:normal}
 .chpr img,.chpr .ph0{width:58px;height:58px;border-radius:11px;object-fit:cover;flex:none;background:var(--bd);display:grid;place-items:center}
 .chpr span.t{display:grid;gap:1px;min-width:0;line-height:1.5}.chpr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chpr em{font-style:normal;font-size:.78rem;color:var(--mut)}
+/* emoji reactions. emoji.webp = Microsoft Fluent Emoji 3D (MIT licence), 12 per row; the same cute look on every phone */
+.em{display:inline-block;width:1em;height:1em;flex:none;background:url(emoji.webp) calc(var(--x) * 100% / 11) calc(var(--y) * 100% / 8)/1200% 900% no-repeat;font-style:normal;line-height:1}
+.em>b{display:none}.noem .em{background:none}.noem .em>b{display:block;font-weight:400;font-size:.82em;line-height:1.2}
+.chb{position:relative;touch-action:pan-y}
+@media(pointer:coarse){.chb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+.chb.hasrx{margin-bottom:17px}
+.rxb{position:absolute;bottom:-17px;inset-inline-start:auto;right:auto;left:10px;display:inline-flex;align-items:center;gap:2px;height:25px;padding:0 6px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);box-shadow:0 2px 7px -2px rgba(0,0,0,.18);font:700 .7rem/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.chb.me .rxb{left:auto;right:10px}
+.rxb .em{font-size:17px}.rxb span{padding-inline-start:2px}.rxb.mine{border-color:var(--g)}
+.rxb.pop{animation:rxpop .38s cubic-bezier(.34,1.7,.64,1)}@keyframes rxpop{from{transform:scale(.2)}}
+.rxl{position:fixed;inset:0;z-index:300;background:rgba(40,20,30,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:rxf .16s ease-out}@keyframes rxf{from{opacity:0}}
+.rxl .gh{position:fixed;margin:0!important;max-width:none;pointer-events:none;overflow:hidden}.rxl .gh .rxb{display:none}
+.rxs{position:fixed;left:50%;width:min(400px,calc(100vw - 20px));margin-left:calc(min(400px,100vw - 20px) / -2);height:62px;border-radius:99px;background:var(--card);border:1px solid var(--bd);box-shadow:0 14px 34px -12px rgba(0,0,0,.4);overflow:hidden;animation:rxs .26s cubic-bezier(.34,1.45,.64,1)}@keyframes rxs{from{transform:scale(.7) translateY(14px);opacity:0}}
+.rxs>div{display:flex;align-items:center;gap:2px;height:100%;padding:0 14px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;-webkit-mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent)}
+.rxs>div::-webkit-scrollbar{display:none}
+.rxs button{flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;font-size:36px;cursor:pointer;transition:transform .15s}.rxs button:active{transform:scale(1.28)}
+.rxs button.on{background:color-mix(in srgb,var(--g) 26%,var(--card))}
+.rxc{position:fixed;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:700 .84rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.4);left:50%;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.rxl,.rxs,.rxb.pop{animation:none}}
+/* attached file */
+.chfl{display:flex;align-items:center;gap:10px;min-width:190px;padding:7px 9px;margin:2px 0;border-radius:14px;background:color-mix(in srgb,var(--g) 13%,var(--card));color:var(--tx)!important;text-decoration:none;white-space:normal;text-align:start}
+.chfl .fx,.chprev .fx{flex:none;width:42px;height:46px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:.64rem;font-weight:800;overflow:hidden;direction:ltr}
+.chfl span.t{display:grid;min-width:0;line-height:1.45}.chfl b{font-size:.86rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.chfl em{font-style:normal;font-size:.72rem;color:var(--mut);direction:ltr;text-align:start}
+.chprev[data-f] img,.chprev:not([data-f]) .fx,.chprev:not([data-f]) .fn{display:none}.chprev .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;font-weight:700}
+.chbar .chatt+.chatt{margin-inline-start:-3px}
+/* profile card */
+button.pav{border:0;cursor:pointer;color:inherit;font:inherit}.chbyb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+.prf{display:grid;justify-items:center;gap:8px;margin:-28px -28px 0;padding:34px 20px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--g) 30%,var(--card)),color-mix(in srgb,var(--g2) 26%,var(--card)) 60%,var(--card));color:var(--tx)}
+.prf .pfr{width:116px;height:116px;padding:4px;border-radius:50%;background:conic-gradient(from 200deg,var(--g),var(--g2),#cdb8ee,var(--g));box-shadow:0 12px 28px -12px color-mix(in srgb,var(--g) 80%,transparent);animation:bounceIn .4s ease both}
+.prf .pfr .avatar{width:100%;height:100%;font-size:2.6rem;border:4px solid var(--card);overflow:hidden}.prf .pfr img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.prf h3{margin:4px 0 0;font-size:1.25rem}.prf .rl{padding:2px 12px;border-radius:99px;background:color-mix(in srgb,var(--g) 18%,var(--card));color:var(--g);font-size:.74rem;font-weight:800}
+.stb{position:relative;max-width:100%;padding:9px 18px;border-radius:18px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-size:.92rem;font-weight:600;line-height:1.6;color:var(--tx);overflow-wrap:anywhere}
+.stb.none{color:var(--mut);font-weight:500}
+.prfi{display:grid;gap:8px;margin-top:12px;text-align:start;color:var(--tx)}.prfi .rw{display:flex;justify-content:space-between;gap:14px;font-size:.9rem}.prfi .rw span{color:var(--mut);flex:none}.prfi .rw b{text-align:end;overflow-wrap:anywhere}.prfi a{color:var(--g);font-weight:700}
+.prfi h4{margin:8px 0 0;font-size:.95rem}.prfi .arow{margin:0;padding:9px 12px;cursor:pointer;color:var(--tx);font:inherit}.prfi .arow b{font-size:.86rem}
+button.stb{display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-family:inherit}button.stb svg.i{width:15px;height:15px;color:var(--g);flex:none}
+.stcnt{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut);font-size:.76rem}.stids{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .chsk{height:44px;border-radius:20px;width:58%}.chsk.r{align-self:flex-end;width:44%}
 @keyframes tkp{50%{opacity:.25}}
 .chday{align-self:center;margin:10px 0 4px;padding:3px 14px;border-radius:99px;background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut);font-size:.74rem;font-weight:700}
@@ -1270,6 +1309,9 @@ const I18N = {
     slFrame:'اختاري الجزء اللي هيظهر من الصورة', slFrameHint:'اسحبي الصورة لتحريكها، واستخدمي الشريط للتقريب. اللي جوه الإطار هو اللي هيظهر في السلايدر', slDrag:'اسحبي لتحريك الصورة', slReset:'إعادة ضبط',
     ntShare:'مشاركة الإشعار', shProdTtl:'مشاركة المنتج', ntCopy:'نسخ الرابط', ntCopied:'اتنسخ', pgFail:'الحفظ تم، بس صفحة الشير ما اتحدثتش', shProd:'شير المنتج', rvBtn:'قيّمي المنتج', rvText:'رأيك في المنتج (اختياري)', rvSend:'إرسال', rvPick:'اختاري عدد النجوم', rvAddImg:'ضيفي صورة', rvDelImg:'شيلي الصورة', rvList:'آراء العملاء', rvShowImg:'كبّري الصورة', rvClose:'إغلاق', rvDelOne:'مسح الكومنت', rvDelAsk:'الكومنت وتقييمه وصوره هيتمسحوا. متأكدة؟', rvDelOk:'امسح', rvDone:'شكراً على تقييمك 💕', ntWa:'واتساب', ntClearAskAdm:'الإشعارات العامة هتتمسح من عندك ومش هتظهر لأي حساب جديد. متأكدة؟', ntClear:'مسح كل الإشعارات', ntClearAsk:'هيتمسحوا كل الإشعارات اللي عندك. متأكدة؟', ntClearOk:'امسحي', ntDelOne:'مسح الإشعار',
     pOos:'<bdi dir="ltr">Out of stock?</bdi> (غير متوفر)', oos:'غير متوفر', oosHint:'المنتج ده غير متوفر حاليًا. ابعتيلنا طلب وهنرد عليكي في الشات 💕', reqBtn:'طلب توفير المنتج', reqMsg:'في إمكانية إن المنتج يتوفر؟', reqPrev:'طلب توفير', reqLogin:'سجلي دخول الأول عشان نبعت طلبك 💕', e_out_of_stock:'في منتج في السلة غير متوفر حاليًا، امسحيه الأول وكمّلي الطلب',
+    rxAdd:'تفاعل بإيموجي', rxCopy:'نسخ الرسالة', rxCopied:'اتنسخت', rxMine:'تفاعلك',
+    chFile:'إرفاق ملف', msgFile:'ملف', e_file_too_big:'الملف كبير، أقصى حجم 10 ميجا', e_file_invalid:'الملف ده مش نافع، جرّبي ملف تاني', prfOrders:'الطلبات', prfSince:'معانا من', prfPhone:'الموبايل', prfNoSt:'لسه مكتبش status', prfAdmin:'أدمن Moonz', prfOpen:'عرض البروفايل', chFast:'الشات اللحظي شغال',
+    myStTitle:'الـ Status بتاعك', myStPh:'اكتب حاجة دلوعة عنك ✨', myStHint:'بتظهر في بروفايلك جوه الشات', myStSave:'حفظ', myStIdeas:'مزاجي كروشيه النهارده 🧶|دلوعة وعارفة نفسي 💅|قهوتي وخيوطي وبس ☕|القمر بيغير مني 🌙',
     chOn:'متصل الآن', chOffl:'غير متصل', chTyping:'بيكتب', tkWait:'جاري الإرسال', tkSent:'اتبعتت', tkGot:'وصلت', tkRead:'اتشافت',
     chClear:'مسح المحادثة', chClearAsk:'الرسايل هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. ولو جت رسالة جديدة المحادثة هترجع تظهر.', chClearOk:'امسحي', chClearAll:'مسح كل الرسايل', chClearAllAsk:'كل المحادثات هتتمسح من عندك إنتي بس، والطرف التاني هيفضل شايفها. متأكدة؟', cleared:'تم المسح 🧹', chPeerAdmin:'من فريق Moonz 💕',
     pushTitle:'تابعي طلبك أول بأول 🔔', pushBody:'فعّلي الإشعارات عشان يوصلك كل تحديث على حالة طلبك (اتجهز · اتشحن · اتسلّم) ورسايل الشات والعروض، حتى لو التطبيق مقفول.', pushYes:'تفعيل', pushLater:'مش دلوقتي', pushOn:'تم تفعيل الإشعارات 🎉', pushDenied:'الإشعارات متقفلة من إعدادات المتصفح. فعّليها من هناك', pushNoSup:'المتصفح ده مبيدعمش الإشعارات', pushIos:'على iPhone ثبّتي Moonz على الشاشة الرئيسية الأول وبعدين فعّلي الإشعارات', pushFail:'مقدرناش نفعّل الإشعارات، حاولي تاني', dPush:'تفعيل الإشعارات',
@@ -1328,6 +1370,9 @@ const I18N = {
     slFrame:'Choose which part of the photo shows', slFrameHint:'Drag the photo to move it and use the slider to zoom. What is inside the frame is what the slider shows', slDrag:'Drag to move the photo', slReset:'Reset',
     ntShare:'Share notification', shProdTtl:'Share product', ntCopy:'Copy link', ntCopied:'Copied', pgFail:'Saved, but the share page was not updated', shProd:'Share product', rvBtn:'Rate this product', rvText:'Your comment (optional)', rvSend:'Send', rvPick:'Pick a star rating', rvAddImg:'Add photo', rvDelImg:'Remove photo', rvList:'Customer reviews', rvShowImg:'Enlarge photo', rvClose:'Close', rvDelOne:'Delete review', rvDelAsk:'The comment, its rating and photos will be removed. Are you sure?', rvDelOk:'Delete', rvDone:'Thanks for your review 💕', ntWa:'WhatsApp', ntClearAskAdm:'Announcements will be removed for you and will not appear for any new account. Are you sure?', ntClear:'Clear all notifications', ntClearAsk:'All your notifications will be deleted. Are you sure?', ntClearOk:'Clear', ntDelOne:'Delete notification',
     pOos:'Out of stock?', oos:'Out of stock', oosHint:'This product is out of stock right now. Send us a request and we will reply in the chat 💕', reqBtn:'Request this product', reqMsg:'Is it possible to make this product available?', reqPrev:'Stock request', reqLogin:'Log in first so we can send your request 💕', e_out_of_stock:'A product in your cart is out of stock. Remove it first, then continue',
+    rxAdd:'React with an emoji', rxCopy:'Copy message', rxCopied:'Copied', rxMine:'Your reaction',
+    chFile:'Attach a file', msgFile:'File', e_file_too_big:'The file is too big, 10 MB at most', e_file_invalid:'This file cannot be sent, try another one', prfOrders:'Orders', prfSince:'With us since', prfPhone:'Mobile', prfNoSt:'No status yet', prfAdmin:'Moonz admin', prfOpen:'Show profile', chFast:'Instant chat is on',
+    myStTitle:'Your status', myStPh:'Write something cute about you ✨', myStHint:'Shown on your profile in the chat', myStSave:'Save', myStIdeas:'In a crochet mood 🧶|Cute and I know it 💅|Coffee and yarn, that is all ☕|The moon is jealous of me 🌙',
     chOn:'Online', chOffl:'Offline', chTyping:'typing', tkWait:'Sending', tkSent:'Sent', tkGot:'Delivered', tkRead:'Read',
     chClear:'Clear chat', chClearAsk:'The messages are removed for you only; the other side keeps them. If a new message arrives the chat shows up again.', chClearOk:'Clear', chClearAll:'Clear all messages', chClearAllAsk:'All chats are removed for you only; the other side keeps them. Are you sure?', cleared:'Cleared 🧹', chPeerAdmin:'Moonz team 💕',
     pushTitle:'Track your order 🔔', pushBody:'Turn on notifications to follow every update on your order status (preparing · shipped · delivered), plus chat messages and offers, even when the app is closed.', pushYes:'Enable', pushLater:'Not now', pushOn:'Notifications are on 🎉', pushDenied:'Notifications are blocked in your browser settings. Enable them there', pushNoSup:'This browser does not support notifications', pushIos:'On iPhone, add Moonz to your Home Screen first, then enable notifications', pushFail:'Could not enable notifications, please try again', dPush:'Enable notifications',
@@ -1448,6 +1493,7 @@ const ICONS = {
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   share:'<circle cx="18" cy="5.5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="M8.5 10.7l7-3.9M8.5 13.3l7 3.9"/>',
   bin:'<path d="M4.5 7h15"/><path d="M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.2 7l.8 11.3A2 2 0 0 0 9 20.2h6a2 2 0 0 0 2-1.9L17.8 7"/><path d="M9.8 11.6h.01M14.2 11.6h.01"/><path d="M10.2 14.6c1 .9 2.6.9 3.6 0"/>',
+  clip:'<path d="M19.5 11.500l-7.8 7.800a4.8 4.8 0 0 1-6.800-6.800l8.300-8.300a3.2 3.2 0 0 1 4.6 4.600l-8.2 8.200a1.6 1.6 0 0 1-2.300-2.300l7.400-7.400"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   minus:'<path d="M5 12h14"/>',
@@ -1781,7 +1827,7 @@ function saveAccount(a){
 }
 function forgetAccount(id){ store.set('accounts', accounts().filter(x => x.id !== id)); }
 function saveSession(token, u){
-  const s = { token, id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl || '', mustChange: !!u.mustChange };
+  const s = { token, id: u.id, name: u.name, role: u.role, avatarUrl: u.avatarUrl || '', mustChange: !!u.mustChange, status: u.status || '' };
   store.set('session', s); saveAccount(s);
 }
 // forget=true: also drop it from the saved accounts (logout / expired token); false: just step out (used by "add account")
@@ -1793,7 +1839,7 @@ async function api(action, data = {}, opts = {}){
   const s = session();
   const call = async () => {
     let res;
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), CONFIG.API_TIMEOUT_MS);
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), opts.timeout || CONFIG.API_TIMEOUT_MS);
     try{
       // no custom headers -> simple request, no CORS preflight (Apps Script)
       const r = await fetch(CONFIG.API_URL, { method: 'POST', credentials: 'omit', signal: ctl.signal,
@@ -2728,6 +2774,7 @@ async function loadAdmProds(){
   paintProdAdm();
 }
 function paintProdAdm(){
+  if(!$('#prHead')) return;
   const c = ((catData && catData.categories) || []).find(x => x.id === hubCatId());
   $('#prHead').innerHTML = `<h2 class="sech">${esc(c ? pickL(c, 'name') : '')}</h2>`;
   $('#prAdm').innerHTML = admProds.map(p => { const im = (p.images || [])[0];
@@ -3371,7 +3418,8 @@ async function initNotifs(){
 const acctPage = () => { const s = session() || {}; return `<section class="pfhero">
   <button type="button" class="avatar pfav2" id="pfAv" aria-label="${t('avChange')}">${s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(String(s.name || '').trim().charAt(0).toUpperCase())}</span>`}<i class="avb">${ico('camera')}</i></button>
   <h2 class="pfn" id="pfNm">${esc(s.name || '')}</h2>
-  <span class="pfph"><bdi dir="ltr">${esc(s.id || '')}</bdi></span></section>
+  <span class="pfph"><bdi dir="ltr">${esc(s.id || '')}</bdi></span>
+  <button type="button" class="stb${s.status ? '' : ' none'}" id="pfSt"><span dir="auto">${esc(s.status || t('myStPh'))}</span>${ico('edit')}</button></section>
   <section class="card auth pfbox"><h2>${t('pfTitle')}</h2>
   ${Fields.text('pfName', t('pfName'), '', 'maxlength="40"')}${Fields.text('pfAddr', t('pfAddr'), '', 'maxlength="300"')}
   <div class="pfbtns"><button class="btn" id="pfSave" type="button">${t('pfSave')}</button>
@@ -3388,9 +3436,37 @@ function changePwPopup(){
       try{ await api('changePassword', { oldPassword: Fields.normPw(o), newPassword: Fields.normPw(n) }); pop.close(); toast(t('pwChanged'), 'ok'); }
       catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
 }
+/* my status: one cute line, 50 characters at most */
+function paintStatus(){ const b = $('#pfSt'), v = (session() || {}).status || ''; if(!b) return; b.classList.toggle('none', !v); b.firstElementChild.textContent = v || t('myStPh'); }
+function editStatus(){
+  const len = v => Array.from(v).length;
+  const pop = Popup.open({ icon: 'sparkle', title: t('myStTitle'), html: `<div class="field"><input id="stIn" type="text" dir="auto" autocomplete="off" aria-label="${t('myStTitle')}" placeholder="${t('myStPh')}"></div><div class="stcnt"><span>${t('myStHint')}</span><bdi dir="ltr" id="stN"></bdi></div>
+    <div class="stids">${t('myStIdeas').split('|').map(x => `<button type="button" class="chq" data-st="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,
+    actions: [{ label: t('cancel'), kind: 'ghost', onClick: () => {} }, { label: t('myStSave'), keep: true, onClick: async p => {
+      try{ const d = await api('saveStatus', { status: $('#stIn').value }); const s = session(); s.status = d.status; store.set('session', s); paintStatus(); p.close(); toast(t('saved'), 'ok'); }
+      catch(e){ toast(errMsg(e), 'err'); return false; } } }] });
+  const i = $('#stIn'), upd = () => { if(len(i.value) > 50) i.value = Array.from(i.value).slice(0, 50).join(''); $('#stN').textContent = len(i.value) + '/50'; };
+  i.value = (session() || {}).status || ''; i.oninput = upd; upd();
+  pop.el.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if(b){ i.value = b.dataset.st; upd(); } });
+}
+/* profile card, opened from an avatar in the chat. Name + photo show at once, the rest comes from the server (chatProfile decides who may see what) */
+async function openProfile(id, known){
+  if(!id) return;
+  const html = (p, full) => `<div class="prf"><span class="pfr">${avatarHtml({ name: p.name || '?', avatarUrl: String(p.avatarUrl || '') })}</span><h3 dir="auto">${esc(p.name || '')}</h3>
+      <span class="rl">${t(p.role === 'admin' ? 'prfAdmin' : 'msgCust')}</span>${full ? `<div class="stb${p.status ? '' : ' none'}" dir="auto">${esc(p.status || t('prfNoSt'))}</div>` : '<i class="sk" style="width:60%;height:42px"></i>'}</div>` +
+    (p.orders ? `<div class="prfi"><div class="rw"><span>${t('prfPhone')}</span><b><a href="tel:${esc(p.phone)}"><bdi dir="ltr">${esc(p.phone)}</bdi></a></b></div>
+      <div class="rw"><span>${t('ordAddr')}</span><b>${esc(p.address || '—')}</b></div>${p.lat !== '' && p.lng !== '' ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(p.lat)},${esc(p.lng)}">${t('ordMap')}</a>` : ''}
+      <div class="rw"><span>${t('prfSince')}</span><b>${fmtDate(p.createdAt)}</b></div>
+      <h4>${t('prfOrders')} (${p.orders.length})</h4>${p.orders.length ? p.orders.map(o => `<button type="button" class="arow" data-ord="${esc(o.id)}"><div class="ain"><b><bdi dir="ltr">#${esc(o.id)}</bdi></b><small>${fmtDate(o.createdAt)}</small></div>${stChip(o.status)}<b>${fmtPrice(o.total)}</b></button>`).join('') : `<p class="lochint" style="text-align:center">${t('pfNoOrders')}</p>`}</div>` : '');
+  const pop = Popup.open({ closeX: true, html: html(known, false) }), body = pop.el.querySelector('.mbody');
+  body.addEventListener('click', e => { const o = e.target.closest('[data-ord]'); if(o){ pop.close(); goChat(o.dataset.ord); } });
+  try{ const p = await api('chatProfile', { id }, { silent: true }); body.innerHTML = html(p, true); }
+  catch(e){ pop.close(); toast(errMsg(e), 'err'); }
+}
 function initAcct(){
+  $('#pfSt').onclick = editStatus;
   const s = session(); $('#pfName').value = s.name;
-  api('me', {}, { silent: true }).then(d => { const el = $('#pfAddr'); if(el) el.value = d.user.address || ''; }).catch(() => {});
+  api('me', {}, { silent: true }).then(d => { const el = $('#pfAddr'); if(el) el.value = d.user.address || ''; const ss = session(); if(ss && ss.id === d.user.id){ ss.status = d.user.status || ''; store.set('session', ss); paintStatus(); } }).catch(() => {});
   $('#pfSave').onclick = async () => {
     const name = $('#pfName').value.trim();
     if(name.length < 2){ Fields.err('pfName', t('errReq')); return; }
@@ -3473,7 +3549,7 @@ async function loadChatUnread(){
   if(chBusy){ chBusyAgain = true; return; }
   chBusy = true;
   try{
-    const d = await api('chatUnread', {}, { silent: true });
+    const d = await api('chatUnread', { rt: RT.on ? 1 : undefined }, { silent: true });
     if(d.g) api('chatGot', {}, { silent: true }).catch(() => {});                 // it reached my device: ✓✓ for the sender
     if(chViewing(chOid) && d.by && d.by[chOid]){ d.n -= d.by[chOid]; delete d.by[chOid]; }   // I'm reading that chat right now
     const grew = d.n > chatState.n, changed = d.last !== chatState.last || d.n !== chatState.n;
@@ -3505,6 +3581,7 @@ async function chClearAll(){
 function chPreview(c){
   if(c.lastKind === 'text') return esc(c.lastMsg);
   if(c.lastKind === 'image') return '📷 ' + t('msgPhoto');
+  if(c.lastKind === 'file') return '📎 ' + esc(c.lastMsg);
   if(c.lastKind === 'product') return '🧶 ' + t('reqPrev') + ': ' + esc(c.lastMsg);
   if(c.lastKind === 'audio') return '🎤 ' + t('msgVoice');
   if(c.lastKind === 'system') return t('msgStatus') + ': ' + ordSt(c.status);
@@ -3538,15 +3615,15 @@ function initChats(){
 
 /* ----- /chat/<orderId> : chat screen (C3: collapsible order bar, day dividers, jump-down, local cache, keyboard) ----- */
 let chOid = '', chMe = '', chOrder = null, chMsgs = [], chLast = 0, chSeen = new Set(), chOpen = false, chNew = 0, chHeadKey = '', chPeer = null;
-let chW = { g: 0, r: 0 }, chAck = {}, chSrv = { on: null, ty: false }, chOpened = false;   // chW: up to where the other side got / read (server time) · chAck: cid -> 1 got, 2 read (instant) · chSrv: online / typing as told by the server
+let chW = { g: 0, r: 0 }, chAck = {}, chSrv = { on: null, ty: false }, chOpened = false, chSrvTy = 0, chSrvTm = null;   // chW: up to where the other side got / read (server time) · chAck: cid -> 1 got, 2 read (instant) · chSrv: online / typing as told by the server
 // chPeer = the person on the other side: { name, avatarUrl, role }
 const chatOid = () => decodeURIComponent(curPath().slice('/chat/'.length));
 const chatPage = () => `<div class="chat"><div class="chord" id="chOrd"></div><div class="chnote"${isCustomChat(chatOid()) ? ' style="display:none"' : ''}><span class="ni">📌</span><span>${t('chPayNote').replace(/\*(.+?)\*/g, '<b>$1</b>')}</span></div><div class="chmsgs" id="chMsgs"><i class="sk chsk"></i><i class="sk chsk r"></i><i class="sk chsk"></i></div>
   <form class="chbar empty" id="chForm" autocomplete="off">${role() === 'admin' ? '' : `<div class="chquick"><button type="button" class="chq" id="chPayQ">💳 ${t('chPayQ')}</button></div>`}<button class="chdown" id="chDown" type="button" aria-label="${t('chDown')}">${ico('chev')}</button>
-    <div class="chprev" id="chPrev" hidden><img alt=""><button type="button" class="chx" id="chPrevX" aria-label="${t('chRemove')}">${ico('x')}</button></div>
-    <button class="chatt" id="chAtt" type="button" aria-label="${t('chAttach')}">${ico('camera')}</button><textarea id="chIn" rows="1" maxlength="1000" placeholder="${t('msgPh')}"></textarea>
+    <div class="chprev" id="chPrev" hidden><img alt=""><span class="fx"></span><span class="fn" dir="auto"></span><button type="button" class="chx" id="chPrevX" aria-label="${t('chRemove')}">${ico('x')}</button></div>
+    <button class="chmic" id="chMic" type="button" aria-label="${t('vcMic')}">${ico('mic')}</button><button class="chsend" type="submit" aria-label="${t('msgSend')}">${ico('send')}</button><textarea id="chIn" rows="1" maxlength="1000" placeholder="${t('msgPh')}"></textarea>
     <div class="chrec"><button type="button" class="rx" id="chRx" aria-label="${t('vcCancel')}">${ico('trash')}</button><span class="rdot"></span><span class="rt" id="chRt">0:00</span><span class="rbars">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span></div>
-    <button class="chmic" id="chMic" type="button" aria-label="${t('vcMic')}">${ico('mic')}</button><button class="chsend" type="submit" aria-label="${t('msgSend')}">${ico('send')}</button></form></div>`;
+    <button class="chatt" id="chFil" type="button" aria-label="${t('chFile')}">${ico('clip')}</button><button class="chatt" id="chAtt" type="button" aria-label="${t('chAttach')}">${ico('camera')}</button></form></div>`;
 function chOrderHtml(m){
   let c = {}; try{ c = JSON.parse(m.body); }catch(e){ /* keep {} */ }
   const map = c.lat !== '' && c.lat != null && c.lng !== '' && c.lng != null ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(c.lat)},${esc(c.lng)}">${t('ordMap')}</a>` : '';
@@ -3556,6 +3633,13 @@ function chOrderHtml(m){
 function chProductHtml(m){
   let c = {}; try{ c = JSON.parse(m.body); }catch(e){ /* keep {} */ }
   return `<button type="button" class="chpr" data-pid="${esc(c.id || '')}">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph0">🧶</span>'}<span class="t"><b>${esc(pickL(c, 'name'))}</b><em>${fmtPrice(c.price)} · ${t('reqPrev')}</em></span></button>${esc(c.msg || '')}`;
+}
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const fileExt = n => { const m = /\.([A-Za-z0-9]{1,5})$/.exec(n || ''); return m ? m[1].toUpperCase() : 'FILE'; };
+const isDrive = u => /^https:\/\/drive\.google\.com\/[\w\-\/?=&.%]+$/.test(u || '');
+function chFileHtml(m){
+  let c = {}; try{ c = JSON.parse(m.body); }catch(e){ /* keep {} */ }
+  return `<a class="chfl"${isDrive(m.mediaUrl) ? ` href="${esc(m.mediaUrl)}" target="_blank" rel="noopener"` : ''}><span class="fx">${esc(fileExt(c.name))}</span><span class="t"><b dir="auto">${esc(c.name || t('msgFile'))}</b><em>${fmtSize(Number(c.size) || 0)}</em></span></a>`;
 }
 const isBub = m => m && m.kind !== 'order' && m.kind !== 'system';
 const dayKey = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toDateString(); };
@@ -3581,16 +3665,86 @@ function chParts(m, i){
   if(m.kind === 'order') return [{ k: key, cls: 'chcard', html: chOrderHtml(m), nw }];
   if(m.kind === 'system') return [{ k: key, cls: 'chsys', html: `${ico('orders')}<span>${t('msgStatus')}: ${ordSt(m.body)}</span>`, nw }];
   const src = m.localUrl || m.mediaUrl || '', out = [];
-  const body = m.kind === 'audio' ? chAudioHtml(m) : m.kind === 'product' ? chProductHtml(m) : m.kind === 'image' && src ? `<img class="chimg" src="${esc(src)}" alt="${t('msgPhoto')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${m.body ? `<div class="chcap">${esc(m.body)}</div>` : ''}`
+  const body = m.kind === 'audio' ? chAudioHtml(m) : m.kind === 'product' ? chProductHtml(m) : m.kind === 'file' ? chFileHtml(m) : m.kind === 'image' && src ? `<img class="chimg" src="${esc(src)}" alt="${t('msgPhoto')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${m.body ? `<div class="chcap">${esc(m.body)}</div>` : ''}`
     : m.kind === 'image' ? '📷 ' + t('msgPhoto') : esc(m.body);
   const prev = chMsgs[i - 1], next = chMsgs[i + 1];
   const sameP = isBub(prev) && prev.from === m.from && dayKey(prev.at) === dayKey(m.at), sameN = isBub(next) && next.from === m.from && dayKey(next.at) === dayKey(m.at);
   const mine = m.from === chMe;
   const side = mine || (role() === 'admin' && m.role === 'admin');          // all admins are one side
-  if(!mine && !sameP && m.by) out.push({ k: 'by' + key, cls: 'chby' + (side ? ' me' : ''), html: `${avatarHtml(m.by)}<b>${esc(m.by.name)}</b>`, nw: '' });
-  out.push({ k: key, id: m.id, nw, html: body, sm: `${m.failed ? t('msgFailed') : fmtHM(m.at)}${side ? chTick(m) : ''}`,
-    cls: `chb${side ? ' me' : ''}${m.kind === 'image' && src ? ' img' : ''}${m.kind === 'audio' ? ' aud' : ''}${sameN ? '' : ' tl'}${sameP ? '' : ' gap'}${m.pending && !m.sent ? ' pending' : ''}${m.failed ? ' failed' : ''}` });
+  if(!mine && !sameP && m.by) out.push({ k: 'by' + key, cls: 'chby' + (side ? ' me' : ''), html: `<button type="button" class="chbyb" data-prof="${esc(m.from)}" aria-label="${t('prfOpen')}: ${esc(m.by.name)}">${avatarHtml(m.by)}<b>${esc(m.by.name)}</b></button>`, nw: '' });
+  const rx = chRxHtml(m);
+  out.push({ k: key, id: m.id, nw, html: body, rx, sm: `${m.failed ? t('msgFailed') : fmtHM(m.at)}${side ? chTick(m) : ''}`,
+    cls: `chb${side ? ' me' : ''}${m.kind === 'image' && src ? ' img' : ''}${m.kind === 'audio' ? ' aud' : ''}${sameN ? '' : ' tl'}${sameP ? '' : ' gap'}${m.pending && !m.sent ? ' pending' : ''}${m.failed ? ' failed' : ''}${rx ? ' hasrx' : ''}` });
   return out;
+}
+/* ----- emoji reactions (press and hold a message) ----- */
+const EMO = '❤️ 🌷 😀 😃 😄 😁 😆 🥹 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😶‍🌫️ 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🫡 🤫 🫠 🤥 😶 🫥 😐 🫤 😑 🫨 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😮‍💨 😵 😵‍💫 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈'.split(' ');     // same order as emoji.webp
+const EMO_I = new Map(EMO.map((e, i) => [e, i]));
+const emoHtml = e => { const i = EMO_I.get(e); return i === undefined ? `<i class="em" style="background:none"><b style="display:block">${esc(e)}</b></i>` : `<i class="em" style="--x:${i % 12};--y:${Math.floor(i / 12)}"><b>${e}</b></i>`; };
+{ const im = new Image(); im.onerror = () => { if(navigator.onLine) document.documentElement.classList.add('noem'); }; setTimeout(() => { im.src = 'emoji.webp'; }, 3000); }      // picture missing: the phone's own emojis
+let chRxAt = 0; const chRxMine = new Map();                              // chRxMine: message key -> my choice, still on its way to the server
+function chRxOf(m){ const r = Object.assign({}, m.rx); if(chRxMine.has(chKey(m))){ const e = chRxMine.get(chKey(m)); if(e) r[chMe] = e; else delete r[chMe]; } return r; }
+function chRxHtml(m){
+  const r = chRxOf(m), v = Object.values(r); if(!v.length) return '';
+  const u = [...new Set(v)];
+  return `<button type="button" class="rxb${r[chMe] ? ' mine' : ''}" aria-label="${t('rxAdd')}: ${esc(u.join(' '))}">${u.slice(0, 4).map(emoHtml).join('')}${v.length > 1 ? `<span>${v.length}</span>` : ''}</button>`;
+}
+const chRxOk = m => m && isBub(m) && !m.failed && (!m.pending || m.sent);
+// what the server says about reactions: [{ id, rx, at }]
+function chRxMerge(list){
+  let ch = false;
+  (list || []).forEach(x => { chRxAt = Math.max(chRxAt, Number(x.at) || 0); const m = chMsgs.find(y => y.id === x.id || (x.cid && y.cid === x.cid)); if(m && JSON.stringify(m.rx || {}) !== JSON.stringify(x.rx || {})){ m.rx = x.rx || {}; ch = true; } });
+  return ch;
+}
+async function chReact(m, e){
+  const oid = chOid, k = chKey(m), live = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); chRxMine.set(k, e); paintChat(false);
+  const rt = chRt && RT.on && chRt.oid === oid ? chRt.base + 'live/' + live : '';                       // straight to the other phone, the server saves it after that
+  if(rt) RT.update({ [rt]: { from: chMe, s: RT.side, kind: 'react', body: JSON.stringify({ id: m.id, cid: m.cid || '', e }), at: Date.now() } }).catch(() => {});
+  const go = () => api('chatReact', { orderId: oid, id: m.id, cid: m.cid || '', e, live: rt ? live : '' }, { silent: true });
+  try{
+    let d; try{ d = await go(); }catch(x){ if(x.code !== 'not_found') throw x; await new Promise(r => setTimeout(r, 3000)); d = await go(); }      // the message itself was still being saved
+    const n = oid === chOid && chMsgs.find(y => chKey(y) === k); if(n && chRxMine.get(k) === e) n.rx = d.rx;
+  }catch(x){ if(rt) RT.update({ [rt]: null }).catch(() => {}); if(oid === chOid) toast(errMsg(x), 'err'); }
+  if(chRxMine.get(k) === e) chRxMine.delete(k);
+  if(oid === chOid && $('#chMsgs')){ paintChat(false); chSave(); }
+}
+function chRxOpen(m, el){
+  if(!chRxOk(m) || document.querySelector('.rxl')) return;
+  const box = el.getBoundingClientRect(), H = innerHeight, mine = chRxOf(m)[chMe] || '', L = document.createElement('div'); L.className = 'rxl';
+  const top = Math.max(70, Math.min(box.top, H - 150)), h = Math.min(box.height, Math.max(60, H - 280)), sy = top >= 150 ? top - 72 : Math.min(top + h + 24, H - 140);
+  const text = m.kind === 'text' || (m.kind === 'image' && m.body) ? m.body : '';
+  const gh = el.cloneNode(true); gh.classList.add('gh'); gh.classList.remove('nw'); gh.removeAttribute('data-id'); gh.setAttribute('aria-hidden', 'true');
+  gh.style.cssText = `top:${top}px;left:${box.left}px;width:${box.width}px;height:${h}px;direction:${getComputedStyle(el).direction}`;
+  L.innerHTML = `<div class="rxs" role="dialog" aria-label="${t('rxAdd')}" style="top:${sy}px"><div>${EMO.map(e => `<button type="button" data-e="${e}" class="${e === mine ? 'on' : ''}" aria-label="${e}">${emoHtml(e)}</button>`).join('')}</div></div>${text ? `<button type="button" class="rxc" style="top:${Math.min(sy > top ? sy + 74 : top + h + 16, H - 52)}px">${t('rxCopy')}</button>` : ''}`;
+  L.prepend(gh); document.body.appendChild(L);
+  const born = Date.now(), close = () => { document.removeEventListener('keydown', key); L.remove(); }, key = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key); L._close = close;
+  L.oncontextmenu = e => e.preventDefault();
+  const on = L.querySelector('.on'), row = L.querySelector('.rxs>div'); if(on) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - row.clientWidth / 2 + 24;
+  row.addEventListener('wheel', e => { if(e.deltaY && !e.deltaX){ e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
+  L.onclick = async e => {
+    if(Date.now() - born < 350 && !e.target.closest('[data-e]')) return;      // the finger that opened it is only now lifted
+    const b = e.target.closest('[data-e]'), c = e.target.closest('.rxc');
+    if(e.target.closest('.rxs') && !b) return;
+    close();
+    if(b) chReact(m, b.dataset.e === mine ? '' : b.dataset.e);
+    else if(c) try{ await navigator.clipboard.writeText(text); toast(t('rxCopied'), 'ok'); }catch(x){ toast(t('e_server_error'), 'err'); }
+  };
+}
+// press and hold (or right click) on a bubble. A scroll or a moving finger cancels it; the tap that follows a hold is swallowed
+function chHoldInit(host){
+  let tm = 0, x0 = 0, y0 = 0, held = 0;
+  const of = e => { const el = e.target.closest('.chb'); return el && host.contains(el) ? { el, m: chMsgs.find(m => el.dataset.id && m.id === el.dataset.id) } : null; };
+  const stop = () => clearTimeout(tm), open = o => { held = Date.now(); if(navigator.vibrate) try{ navigator.vibrate(18); }catch(x){} chRxOpen(o.m, o.el); };
+  host.addEventListener('pointerdown', e => { stop(); held = 0; if(e.button || !e.isPrimary || e.target.closest('input')) return; const o = of(e); if(!o || !chRxOk(o.m)) return; x0 = e.clientX; y0 = e.clientY; tm = setTimeout(() => open(o), 420); });
+  host.addEventListener('pointermove', e => { if(Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => host.addEventListener(n, stop));
+  host.addEventListener('contextmenu', e => { const o = of(e); if(!o || !chRxOk(o.m)) return; e.preventDefault(); stop(); if(!document.querySelector('.rxl')) open(o); });
+  host.addEventListener('dragstart', e => { if(of(e)) e.preventDefault(); });
+  host.addEventListener('click', e => {
+    if(held){ held = 0; e.preventDefault(); e.stopPropagation(); return; }
+    const b = e.target.closest('.rxb'), o = b && of(e); if(o){ e.preventDefault(); e.stopPropagation(); chRxOpen(o.m, o.el); }
+  }, true);
 }
 const YARN = ['#ee86a8', '#e9b45f', '#b58ad6'].map((c, k) => `<i style="--k:${k}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${c}"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 9.5c5 3.4 12 3.4 17 0"/><path d="M3 14.5c5.5 3.6 12.5 3.6 18 0"/><path d="M9 2.5c3.5 5.5 3.5 13.5 0 19"/></g></svg></i>`).join('');
 const chNear = () => innerHeight + scrollY >= document.body.scrollHeight - 140;
@@ -3616,6 +3770,12 @@ function chReconcile(host, items){
     if(n.cls !== it.cls){ n.cls = it.cls; el.className = it.cls + (fresh ? it.nw : el.classList.contains('nw') ? ' nw' : ''); }
     if(n.html !== it.html){ n.html = it.html; n.sm = it.sm; el.innerHTML = it.html + (it.sm === undefined ? '' : `<small>${it.sm}</small>`); }
     else if(n.sm !== it.sm){ n.sm = it.sm; el.querySelector(':scope > small').innerHTML = it.sm; }
+    const old = el.querySelector(':scope > .rxb');
+    if((it.rx || '') !== (n.rx || '') || (it.rx && !old)){                 // the reaction is its own piece: a playing voice note or a photo is not redrawn
+      if(old) old.remove();
+      if(it.rx){ el.insertAdjacentHTML('beforeend', it.rx); if(n.rx !== undefined && n.rx !== it.rx) el.lastElementChild.classList.add('pop'); }
+    }
+    n.rx = it.rx || '';
     if(it.id && el.dataset.id !== it.id) el.dataset.id = it.id;
     if(el === ref) ref = ref.nextSibling; else host.insertBefore(el, ref);
   });
@@ -3637,7 +3797,7 @@ function paintChat(stick){
 const chCvKey = () => chCvKeyOf(chOid);
 function chSave(){
   if(!chOrder) return;
-  const list = chMsgs.filter(m => !m.pending && !m.failed && !m.live && String(m.id).indexOf('tmp') !== 0).slice(-60).map(m => { const c = Object.assign({}, m); ['blob', 'localUrl', 'sent'].forEach(k => delete c[k]); return c; });
+  const list = chMsgs.filter(m => !m.pending && !m.failed && !m.live && String(m.id).indexOf('tmp') !== 0).slice(-60).map(m => { const c = Object.assign({}, m); ['blob', 'localUrl', 'sent', 'ref'].forEach(k => delete c[k]); return c; });
   store.set(chCvKey(), { me: chMe, order: chOrder, messages: list, peer: chPeer, w: chW });
 }
 const isCustomChat = id => /^(CU|IQ)-/.test(String(id));
@@ -3657,17 +3817,17 @@ function chProdTitle(o){
 function chPeerHtml(){
   const adm = role() === 'admin', p = chPeer || {};
   const nm = String(p.name || (adm ? (chOrder && chOrder.name) || '' : 'Moonz') || '?');
-  return `<div class="chpeer" id="chPeerB"><span class="pav">${avatarHtml({ name: nm, avatarUrl: p.avatarUrl || '' })}</span>
+  return `<div class="chpeer" id="chPeerB"><button type="button" class="pav" id="chPav" aria-label="${t('prfOpen')}">${avatarHtml({ name: nm, avatarUrl: p.avatarUrl || '' })}</button>
     <div class="pin"><b>${esc(nm)}</b><small class="pst" id="chPst" role="status"></small></div>
     <button type="button" class="binb" id="chClr" aria-label="${t('chClear')}">${ico('bin')}</button></div>`;
 }
 /* online / typing line under the name (null = not known yet: shows who it is) */
-const chIsTyping = () => chRt ? chRt.ty : chSrv.ty;
+const chIsTyping = () => !!(chRt && chRt.ty) || Date.now() < chSrvTy;       // realtime channel, or the server (held a few seconds, so it never flickers between two answers)
 function paintPst(){
   const b = $('#chPeerB'), el = $('#chPst'); if(!b || !el) return;
-  const ty = chIsTyping(), on = ty || (chRt && chRt.on !== null && RT.on ? chRt.on : chSrv.on);
+  const ty = chIsTyping(), on = ty || !!(chRt && RT.on && chRt.on) || (chSrv.on === null && chRt && RT.on ? chRt.on : chSrv.on);
   b.classList.toggle('on', !!on); b.classList.toggle('ty', ty);
-  const h = ty ? t('chTyping') + '<span class="dts"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></span>' : on === null ? (role() === 'admin' ? t('msgCust') : t('chPeerAdmin')) : t(on ? 'chOn' : 'chOffl');
+  const h = (role() === 'admin' && chRt && RT.on ? `<i class="zap" title="${t('chFast')}">⚡</i>` : '') + (ty ? t('chTyping') + '<span class="dts"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></span>' : on === null ? (role() === 'admin' ? t('msgCust') : t('chPeerAdmin')) : t(on ? 'chOn' : 'chOffl'));
   if(el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
 }
 function paintChatHead(force){ paintChatHead0(force); paintPst(); }
@@ -3819,7 +3979,7 @@ function chOutDel(cid){ const a = store.get(outKey(), []); if(a.some(x => x.cid 
 const newMsg = (kind, body, extra) => { const cid = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); return Object.assign({ id: 'tmp' + cid, cid, from: chMe, role: role() === 'admin' ? 'admin' : 'customer', kind, body, at: Date.now(), pending: true }, extra); };
 let chQ = Promise.resolve();
 const chQueue = fn => { const p = chQ.then(fn, fn); chQ = p.catch(() => {}); return p; };      // one at a time, so messages are saved in the order they were written
-const CH_FATAL = ['forbidden', 'not_found', 'missing_fields', 'image_invalid', 'audio_invalid', 'audio_too_big', 'unauthorized', 'token_expired'];
+const CH_FATAL = ['forbidden', 'not_found', 'missing_fields', 'image_invalid', 'audio_invalid', 'audio_too_big', 'file_invalid', 'file_too_big', 'unauthorized', 'token_expired'];
 async function chSend(m){
   const oid = chOid, uid = chMe, again = m.tried ? 1 : undefined;
   m.pending = true; m.failed = false; m.sent = false; m.tried = true;
@@ -3832,10 +3992,14 @@ async function chSend(m){
         const up = await api('uploadImage', { kind: 'chat', orderId: oid, mime: 'image/jpeg', data: await ImageTool.b64(m.blob) }, { silent: true });
         m.mediaUrl = up.url;
       }
+      if(m.kind === 'file' && !m.ref){
+        const up = await api('uploadFile', { orderId: oid, name: JSON.parse(m.body).name, mime: m.blob.type, data: await ImageTool.b64(m.blob) }, { silent: true, timeout: 300000 });
+        m.ref = up.ref; m.mediaUrl = up.url; m.body = up.body;
+      }
       chRtSend(oid, m);
       d = await chQueue(() => {
         if((session() || {}).id !== uid) throw { code: 'forbidden' };                                            // switched account meanwhile: never send as somebody else
-        return api('chatSend', { orderId: oid, cid: m.cid, retry: again, kind: m.kind, mediaUrl: m.mediaUrl, body: m.body }, { silent: true });
+        return api('chatSend', { orderId: oid, cid: m.cid, retry: again, kind: m.kind, mediaUrl: m.mediaUrl, ref: m.ref, body: m.body }, { silent: true });
       });
     }
     chConfirm(m, d.message);                        // chLast is NOT moved here: the poll must still fetch anything the other side wrote meanwhile
@@ -3865,33 +4029,39 @@ async function chPoll(oid){
   if(chPolling){ chAgain = true; return; }
   chPolling = true;
   try{
-    const d = await api('chatMessages', { orderId: oid, since: chLast, ty: Date.now() - chTypedAt < 3000 ? 1 : undefined }, { silent: true });
+    const d = await api('chatMessages', { orderId: oid, since: chLast, ty: Date.now() - chTypedAt < 3000 ? 1 : undefined, rt: RT.on ? 1 : undefined, rx: chRxAt }, { silent: true });
     if(oid !== chOid || !$('#chMsgs')) return;
-    if(d.peer && (!chPeer || d.peer.id !== chPeer.id)){ chPeer = d.peer; paintChatHead(); }     // another admin answered
     const live = chLiveState(d);
     if(!d.items.length){ if(d.last > chLast) chLast = d.last; if(live) paintChat(false); return; }       // (after "clear chat" the server tells us where to continue from)
     chLast = Math.max(chLast, d.last); chAct = Date.now();
     const near = chNear(), n = chMerge(d.items);
-    if(n.other) chSrv.ty = false;
+    if(n.other) chSrvTy = 0;
     if(!near) chNew += n.fresh;
     paintChatHead(); paintChat(false); chSave();
     if(n.other) api('chatRead', { orderId: oid }, { silent: true }).then(loadChatUnread).catch(() => {});
   }catch(e){ /* next tick */ }
   finally{ chPolling = false; if(chAgain){ chAgain = false; chPoll(chOid); } }
 }
+// the admin who entered the chat last is the one on top (customer side)
+function chSetPeer(p){
+  if(!p || (chPeer && p.id === chPeer.id && p.name === chPeer.name && p.avatarUrl === chPeer.avatarUrl)) return;
+  chPeer = p; paintChatHead(); chSave();
+}
 // ticks / online / typing that came with a server answer. true = the messages area must be repainted
 function chLiveState(d){
   const k = [chW.g, chW.r, chIsTyping()].join();
   if(d.w) chW = { g: Math.max(chW.g, d.w.g), r: Math.max(chW.r, d.w.r) };
-  if(d.on !== undefined) chSrv = { on: d.on, ty: !!d.ty };
-  if(d.ty) chAct = Date.now();
+  if(d.on !== undefined) chSrv = { on: d.on && !(chRt && RT.on && !d.ty && Date.now() - (chRt.offAt || 0) < 32000), ty: !!d.ty };
+  if(d.ty){ chAct = Date.now(); chSrvTy = Date.now() + 3000; clearTimeout(chSrvTm); chSrvTm = setTimeout(() => { paintPst(); paintChat(false); }, 3050); }
+  chSetPeer(d.peer);
+  const rx = chRxMerge(d.rx); if(rx) chSave();
   paintPst();
-  return k !== [chW.g, chW.r, chIsTyping()].join();
+  return rx || k !== [chW.g, chW.r, chIsTyping()].join();
 }
 /* realtime on: a slow safety check only. Off (not set up / blocked network): asks again right after each answer while the chat is active */
 function chLoop(oid){
   clearTimeout(chTimer);
-  const wait = chRt && RT.on ? 25000 : Date.now() - Math.max(chAct, chTypedAt) < 60000 || chSrv.on ? 1200 : 3500;
+  const wait = chRt && RT.on && !(chSrv.on && !chRt.on) ? 25000 : Date.now() - Math.max(chAct, chTypedAt) < 60000 || chSrv.on ? 1200 : 3500;
   chTimer = setTimeout(async () => { await chPoll(oid); if(oid === chOid && $('#chMsgs')) chLoop(oid); }, wait);
 }
 
@@ -3900,7 +4070,7 @@ function chLoop(oid){
    Not set up on the server (rtToken -> off) or unreachable: everything keeps working through chPoll.
    ===================================================== */
 const RT = (() => {
-  let db = null, auth = null, uid = '', side = '', on = false, busy = null, pres = null, offs = [], timer = null;
+  let db = null, auth = null, uid = '', side = '', on = false, busy = null, pres = null, offs = [], timer = null, skew = 0;
   const now = () => firebase.database.ServerValue.TIMESTAMP;
   async function signIn(id){
     let c = store.get('rt', null);
@@ -3911,7 +4081,7 @@ const RT = (() => {
     const u = auth.currentUser || await new Promise(ok => { const x = auth.onAuthStateChanged(v => { x(); ok(v); }); });
     if(u && u.uid === id && c && c.u === id && c.s === role() && c.until - Date.now() > 24 * 36e5) return c;       // still signed in from last time: no server call
     const d = await api('rtToken', {}, { silent: true });
-    if(d.off){ store.set('rt', { u: id, off: Date.now() + 10 * 6e4 }); return null; }
+    if(d.off){ store.set('rt', { u: id, off: Date.now() + 6e4 }); return null; }
     await auth.signInWithCustomToken(d.token);
     c = { u: id, s: role(), url: d.url, until: d.until }; store.set('rt', c);
     return c;
@@ -3932,6 +4102,7 @@ const RT = (() => {
       if(on){ pres = null; show(); chRtJoin(); } else pres = null;
       paintPst(); if(chOid && $('#chMsgs')) chLoop(chOid);
     }));
+    offs.push(listen(db.ref('.info/serverTimeOffset'), 'value', x => { skew = Number(x.val()) || 0; }));
     const inbox = (own, v) => {                                          // something new for me, wherever I am in the app
       if(!v || !v.chat) return;
       if(chViewing(v.chat)) return;
@@ -3954,13 +4125,13 @@ const RT = (() => {
     if(busy) return busy;
     const s = session(), want = s && !s.mustChange && CONFIG.API_URL ? String(s.id) : '';
     if(want === uid && (!uid || side === (role() === 'admin' ? 'a' : 'c'))) return Promise.resolve();
-    busy = (async () => { try{ if(uid || db) await stop(); if(want) await start(); }catch(e){ console.warn('[moonz rt]', e && (e.message || e.code)); } finally{ busy = null; } })();
+    busy = (async () => { try{ if(uid || db) await stop(); if(want) await start(); }catch(e){ console.warn('[moonz rt]', e && (e.message || e.code)); } finally{ busy = null; } clearTimeout(timer); if(want && !uid) timer = setTimeout(() => { if(!document.hidden) sync(); }, 2e4); })();      // not connected: try again shortly
     return busy.then(() => { const n = session(); if(uid && String((n || {}).id || '') !== uid) return sync(); });
   }
   document.addEventListener('visibilitychange', () => { if(document.hidden) hide(); else if(uid) show(); else sync(); });
   addEventListener('pagehide', () => hide());
   setInterval(() => { if(uid && !document.hidden) signIn(uid).catch(() => {}); else if(!document.hidden) sync(); }, 15 * 6e4);         // renews the sign-in before it ends
-  return { sync, now, listen, get on(){ return on; }, get side(){ return side; }, get uid(){ return uid; }, ref: p => db.ref(p), update: up => db.ref().update(up) };
+  return { sync, now, listen, time: () => Date.now() + skew, get on(){ return on; }, get side(){ return side; }, get uid(){ return uid; }, ref: p => db.ref(p), update: up => db.ref().update(up) };
 })();
 /* the open chat on the realtime channel: { oid, base, on, ty, off } */
 let chRt = null;
@@ -3972,11 +4143,19 @@ function chRtJoin(){
   const me = RT.side, pe = me === 'a' ? 'c' : 'a', base = 'c/' + own + '/' + oid + '/';
   const r = chRt = { oid, own, base, on: null, ty: false, off: [], tm: 0, typ: RT.ref(base + 'typ/' + me), typSet: false };
   const L = (p, ev, fn) => r.off.push(RT.listen(RT.ref(p), ev, x => { if(chRt === r) fn(x); }));
-  L(me === 'a' ? 'on/u/' + own : 'on/a', 'value', x => { r.on = x.exists(); paintPst(); });
-  L(base + 'typ/' + pe, 'value', x => { clearTimeout(r.tm); chTyping(x.exists()); if(r.ty) r.tm = setTimeout(() => chTyping(false), 7000); });
+  L(me === 'a' ? 'on/u/' + own : 'on/a', 'value', x => {
+    const v = x.exists(); if(r.on && !v){ r.offAt = Date.now(); chSrv.on = false; }      // just left: the server's own mark (30 s) is older news than this
+    r.on = v; paintPst();
+  });
+  L(base + 'typ/' + pe, 'value', x => {
+    clearTimeout(r.tm); const v = Number(x.val()) || 0;
+    chTyping(!!v && RT.time() - v < 9000); if(r.ty) r.tm = setTimeout(() => chTyping(false), 7000);      // (an old mark left behind is ignored)
+  });
+  if(me === 'c') L(base + 'adm', 'value', x => { const p = x.val(); if(p && p.id) chSetPeer({ id: String(p.id), name: String(p.name || ''), avatarUrl: String(p.avatarUrl || ''), role: 'admin' }); });
   L(base + 'st/' + pe, 'value', x => { const v = x.val(); if(v && chLiveState({ w: { g: Number(v.g) || 0, r: Number(v.r) || 0 } })) paintChat(false); });
   const ack = x => { const v = x.val(); if(!((chAck[x.key] || 0) >= v)){ chAck[x.key] = v; paintChat(false); } };
   L(base + 'ack/' + pe, 'child_added', ack); L(base + 'ack/' + pe, 'child_changed', ack);
+  L(base + 'rx', 'value', x => { let l = []; try{ l = JSON.parse(x.val() || '[]'); }catch(e){ return; } if(chRxMerge(l)){ paintChat(false); chSave(); } });
   L(base + 'live', 'child_added', x => chLiveIn(x.key, x.val()));
   L(base + 'last', 'value', x => {                                       // saved on the server: fetch it (unless it is my own message and I already have it)
     const at = Number(x.val()) || 0; if(at <= chLast) return;
@@ -3987,12 +4166,19 @@ function chRtJoin(){
 function chTyping(v){ if(!chRt || chRt.ty === v) return; chRt.ty = v; paintPst(); paintChat(false); }
 // a message straight from the other phone, before the server has it
 function chLiveIn(cid, v){
+  if(v && v.kind === 'react'){
+    if(v.from === chMe || Math.abs(Date.now() - v.at) > 3e5) return;
+    let x; try{ x = JSON.parse(v.body); }catch(e){ return; }
+    const m = chMsgs.find(y => y.id === x.id || (x.cid && y.cid === x.cid)); if(!m) return;
+    m.rx = Object.assign({}, m.rx); if(EMO_I.has(x.e)) m.rx[v.from] = x.e; else delete m.rx[v.from];
+    paintChat(false); return;
+  }
   if(!v || Math.abs(Date.now() - v.at) > 3e5 || chMsgs.some(m => m.cid === cid)) return;
-  const img = v.kind === 'image'; if(img ? !/^https:\/\/drive\.google\.com\/[\w\-\/?=&.%]+$/.test(v.mediaUrl || '') : v.kind !== 'text') return;
+  const img = v.kind === 'image' || v.kind === 'file'; if(img ? !isDrive(v.mediaUrl) : v.kind !== 'text') return;
   const m = { id: 'live' + cid, cid, from: String(v.from), role: v.s === 'a' ? 'admin' : 'customer', kind: v.kind, body: String(v.body || ''), mediaUrl: img ? v.mediaUrl : '', at: Math.min(Number(v.at) || 0, Date.now()), live: true };
   if(v.s === 'a' && v.by && m.from !== chMe) m.by = { name: String(v.by.name || ''), avatarUrl: String(v.by.avatarUrl || '') };
   const near = chNear(), mine = v.s === RT.side; chMsgs.push(m); chAct = Date.now(); if(!near && !mine) chNew++;
-  if(!mine && chRt) chRt.ty = false;
+  if(!mine && chRt){ chRt.ty = false; chSrvTy = 0; }
   paintPst(); paintChat(false); if(!mine) chSeenLive();
 }
 // ✓✓ at once (blue when the chat is really on the screen)
@@ -4011,20 +4197,23 @@ function chRtSend(oid, m){
   up[me === 'a' ? 'in/u/' + chRt.own : 'in/a/' + chRt.own] = { chat: oid, cid: m.cid, t: RT.now() };
   RT.update(up).then(() => { if(m.pending){ m.sent = true; if(oid === chOid) paintChat(false); } }).catch(e => console.warn('[moonz rt]', e && e.message));
 }
-let chTyT = null, chTyAt = 0;
-function chTypeNow(){                                                    // called on every key press; tells the other side at most every 3 s
-  chTypedAt = Date.now(); clearTimeout(chTyT); chTyT = setTimeout(chTypeStop, 3500);
-  if(!chRt || !RT.on || Date.now() - chTyAt < 3000) return;
+let chTyT = null, chTyAt = 0, chTySrv = 0;
+function chTypeNow(){                                                    // called on every key press; tells the other side every 2.5 s
+  chTypedAt = Date.now(); clearTimeout(chTyT); chTyT = setTimeout(chTypeStop, 5000);
+  if(!(chRt && RT.on && chRt.on) && chSrv.on !== false && Date.now() - chTySrv > 3500){       // one of us is not on the realtime channel: the server passes it on
+    chTySrv = Date.now(); api('chatTyping', { orderId: chOid }, { silent: true }).catch(() => {});
+  }
+  if(!chRt || !RT.on || Date.now() - chTyAt < 2500) return;
   chTyAt = Date.now(); if(!chRt.typSet){ chRt.typSet = true; chRt.typ.onDisconnect().remove().catch(() => {}); }
   chRt.typ.set(RT.now()).catch(() => {});
 }
-function chTypeStop(){ clearTimeout(chTyT); const was = chTyAt; chTyAt = 0; chTypedAt = 0; if(was && chRt && RT.on) chRt.typ.remove().catch(() => {}); }
+function chTypeStop(){ clearTimeout(chTyT); const was = chTyAt, srv = chTySrv; chTyAt = 0; chTySrv = 0; if(srv && chOid && session()) api('chatTyping', { orderId: chOid, stop: 1 }, { silent: true }).catch(() => {}); chTypedAt = 0; if(was && chRt && RT.on) chRt.typ.remove().catch(() => {}); }
 let chOff = null;
-function chUnbind(){ if(chOff){ chOff(); chOff = null; } chTypeStop(); chRtLeave(); chMsgs.forEach(m => { if(m.kind === 'image' && m.localUrl && m.mediaUrl && !m.pending){ URL.revokeObjectURL(m.localUrl); m.localUrl = ''; } }); document.querySelectorAll('.chlb').forEach(x => x.remove()); chRecEnd(); chAudStopAll(); }
+function chUnbind(){ const rl = document.querySelector('.rxl'); if(rl) rl._close(); chRxAt = 0; chRxMine.clear(); if(chOff){ chOff(); chOff = null; } chTypeStop(); chRtLeave(); chMsgs.forEach(m => { if(m.kind === 'image' && m.localUrl && m.mediaUrl && !m.pending){ URL.revokeObjectURL(m.localUrl); m.localUrl = ''; } }); document.querySelectorAll('.chlb').forEach(x => x.remove()); chRecEnd(); chAudStopAll(); }
 async function initChat(){
   chUnbind();
   const oid = chOid = chatOid(); chMsgs = []; chLast = 0; chOrder = null; chSeen = new Set(); chOpen = false; chNew = 0; chHeadKey = ''; chPeer = null;
-  chMe = String((session() || {}).id || ''); chW = { g: 0, r: 0 }; chAck = {}; chSrv = { on: null, ty: false }; chOpened = false; chAct = Date.now(); chNodes = new Map();
+  chMe = String((session() || {}).id || ''); chW = { g: 0, r: 0 }; chAck = {}; chSrv = { on: null, ty: false }; chSrvTy = 0; chOpened = false; chAct = Date.now(); chNodes = new Map();
   const cached = store.get(chCvKey(), null), hasCopy = !!(cached && cached.order && cached.messages);
   if(hasCopy){                                                         // instant open from the device, refreshed below
     chOrder = cached.order; chPeer = cached.peer || null; chMsgs = cached.messages.slice(); chW = cached.w || chW;
@@ -4037,7 +4226,7 @@ async function initChat(){
   waiting.forEach(m => chSend(m));
   RT.sync(); chRtJoin();
   try{
-    const d = await api('chatOpen', { orderId: oid }, { silent: true });
+    const d = await api('chatOpen', { orderId: oid, rt: RT.on ? 1 : undefined }, { silent: true });
     if(oid !== chOid || !$('#chMsgs')) return;
     const ids = new Set(d.messages.map(m => m.id)), last = d.messages.length ? d.messages[d.messages.length - 1].at : 0;
     d.messages.forEach(m => { const x = m.cid && chMsgs.find(y => y.cid === m.cid && y.from === m.from); if(x && !ids.has(x.id)) chConfirm(x, m); });
@@ -4062,7 +4251,7 @@ function bindChat(oid){
   inp.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches){ e.preventDefault(); form.requestSubmit(); } });
   let att = null;                                                  // photo waiting in the composer: { blob, url }
   const upd = () => { if(!chRec) form.classList.toggle('empty', !inp.value.trim() && !att); };      // empty composer -> mic, otherwise -> send
-  const prev = $('#chPrev'), clearAtt = () => { if(att){ URL.revokeObjectURL(att.url); att = null; } prev.hidden = true; inp.placeholder = t('msgPh'); upd(); };
+  const prev = $('#chPrev'), clearAtt = () => { if(att){ URL.revokeObjectURL(att.url); att = null; } prev.hidden = true; delete prev.dataset.f; inp.placeholder = t('msgPh'); upd(); };
   inp.addEventListener('input', upd);
   inp.addEventListener('input', () => { if(inp.value.trim()) chTypeNow(); else chTypeStop(); });
   inp.addEventListener('blur', chTypeStop);
@@ -4073,6 +4262,18 @@ function bindChat(oid){
     clearAtt(); att = { blob: r.blob, url: URL.createObjectURL(r.blob) };
     prev.querySelector('img').src = att.url; prev.hidden = false; inp.placeholder = t('chCap'); upd(); inp.focus();
     if(chNear()) window.scrollTo(0, document.body.scrollHeight);
+  };
+  $('#chFil').onclick = () => {                                   // any file: shown above the composer first, sent with the send button
+    const fi = document.createElement('input'); fi.type = 'file'; fi.style.display = 'none'; document.body.appendChild(fi);
+    fi.addEventListener('cancel', () => fi.remove());
+    fi.addEventListener('change', () => {
+      const f = fi.files && fi.files[0]; fi.remove(); if(!f || oid !== chOid || !$('#chMsgs')) return;
+      if(!f.size){ toast(t('e_file_invalid'), 'err'); return; }
+      if(f.size > 10 * 1048576){ toast(t('e_file_too_big'), 'err'); return; }
+      clearAtt(); att = { file: f, url: '' }; prev.dataset.f = '1'; prev.querySelector('.fx').textContent = fileExt(f.name); prev.querySelector('.fn').textContent = f.name + ' · ' + fmtSize(f.size);
+      prev.hidden = false; upd();
+    });
+    fi.click();
   };
   $('#chPrevX').onclick = clearAtt;
   const payQ = $('#chPayQ');
@@ -4090,10 +4291,17 @@ function bindChat(oid){
     }
     const v = inp.value.trim(); if(!v && !att) return;
     inp.value = ''; grow(); inp.focus();
+    if(att && att.file){                                           // the file, then what was typed as a normal message after it
+      const f = att.file; clearAtt();
+      const fm = newMsg('file', JSON.stringify({ name: f.name.slice(-100), size: f.size }), { blob: f }); chMsgs.push(fm); chSend(fm);
+      if(v){ const tm = newMsg('text', v); chMsgs.push(tm); chSend(tm); }
+      return;
+    }
     const m = newMsg(att ? 'image' : 'text', v);
     if(att){ m.blob = att.blob; m.localUrl = att.url; att = null; prev.hidden = true; inp.placeholder = t('msgPh'); }   // the bubble now owns the blob url
     upd(); chMsgs.push(m); chSend(m);
   };
+  chHoldInit($('#chMsgs'));
   $('#chMsgs').onclick = e => {
     const f = e.target.closest('.chb.failed'), m = f && chMsgs.find(x => x.id === f.dataset.id);
     if(m){ chSend(m); return; }
@@ -4105,11 +4313,16 @@ function bindChat(oid){
       else if(e.target.closest('.chwv')){ const r = au.querySelector('.chwv').getBoundingClientRect(); chAudSeek(key, (e.clientX - r.left) / r.width, Number(au.dataset.dur)); }
       return;
     }
+    const pf = e.target.closest('[data-prof]');
+    if(pf){ const m = chMsgs.find(x => x.from === pf.dataset.prof && x.by); openProfile(pf.dataset.prof, { name: m && m.by.name, avatarUrl: m && m.by.avatarUrl, role: 'admin' }); return; }
     const pr = e.target.closest('.chpr'); if(pr){ if(pr.dataset.pid) openProduct(pr.dataset.pid); return; }
     const im = e.target.closest('.chimg'); if(im) chLightbox(im.getAttribute('src'));
   };
   $('#chDown').onclick = () => { chNew = 0; window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); };
   $('#chOrd').onclick = async e => {
+    if(e.target.closest('#chPav')){
+      const adm = role() === 'admin', p = chPeer || {}; openProfile(p.id || (adm && chOrder ? chOrder.userId : ''), { name: p.name || (chOrder && chOrder.name), avatarUrl: p.avatarUrl, role: adm ? 'customer' : 'admin' }); return;
+    }
     if(e.target.closest('#chClr')){
       if(await chClear(oid) && oid === chOid){ chMsgs = []; chSeen = new Set(); chLast = 0; chNew = 0; paintChat(true); }
       return;
