@@ -2323,7 +2323,7 @@ function reviewHtml(x){
 }
 function paintReviews(id){
   const box = $('#pRevs'); if(!box || box.dataset.id !== String(id)) return;      // she already moved to another page
-  const list = revCache[id] || [];
+  const list = (revCache[id] || []).filter(x => String(x.text || '').trim() || (x.images || []).length);   // stars-only ratings count in the average but aren't listed
   box.hidden = !list.length;
   box.innerHTML = list.length ? `<h2 class="sech">${t('rvList')}</h2>${list.map(reviewHtml).join('')}` : '';
   box.onclick = async e => {
